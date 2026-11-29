@@ -75,7 +75,7 @@ class FeatureStore:
         output = output if type(output) is int and output >= 0 else 0
         steps = body.get("agent_steps", DEFAULT_AGENT_STEPS) if path == "/chat" else 0
         steps = min(steps, MAX_AGENT_STEPS + 1) if type(steps) is int and steps > 0 else 0
-        return {
+        features = {
             "is_chat": int(path == "/chat"), "is_login": int(path == "/login"),
             "is_products": int(path == "/products"),
             "is_other": int(path not in {"/chat", "/login", "/products"}),
@@ -93,3 +93,6 @@ class FeatureStore:
             "task_token_budget": reserve_tokens(prompt, output, steps) if steps else 0,
             "history_source": source,
         }
+        if self.cfg.use_ebpf_signals:
+            features.update((await self.state.sensor_reader.read(ip)).features())
+        return features

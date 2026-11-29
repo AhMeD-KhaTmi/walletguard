@@ -1,0 +1,74 @@
+{
+  "kind": "measured_benign_holdout",
+  "sensor_origin": "real_scoped_ebpf",
+  "separate_run_and_request_ids": true,
+  "overall": {
+    "requests": 200,
+    "base_flags": 0,
+    "candidate_flags": 0,
+    "base_rate": 0.0,
+    "candidate_rate": 0.0,
+    "benign_gate_passed": true
+  },
+  "by_style": {
+    "persistent": {
+      "requests": 100,
+      "base_flags": 0,
+      "candidate_flags": 0,
+      "base_rate": 0.0,
+      "candidate_rate": 0.0,
+      "benign_gate_passed": true
+    },
+    "reconnect": {
+      "requests": 100,
+      "base_flags": 0,
+      "candidate_flags": 0,
+      "base_rate": 0.0,
+      "candidate_rate": 0.0,
+      "benign_gate_passed": true
+    }
+  },
+  "by_style_and_route": {
+    "persistent /chat": {
+      "requests": 25,
+      "base_flags": 0,
+      "candidate_flags": 0,
+      "base_rate": 0.0,
+      "candidate_rate": 0.0,
+      "benign_gate_passed": true
+    },
+    "persistent /products": {
+      "requests": 75,
+      "base_flags": 0,
+      "candidate_flags": 0,
+      "base_rate": 0.0,
+      "candidate_rate": 0.0,
+      "benign_gate_passed": true
+    },
+    "reconnect /chat": {
+      "requests": 25,
+      "base_flags": 0,
+      "candidate_flags": 0,
+      "base_rate": 0.0,
+      "candidate_rate": 0.0,
+      "benign_gate_passed": true
+    },
+    "reconnect /products": {
+      "requests": 75,
+      "base_flags": 0,
+      "candidate_flags": 0,
+      "base_rate": 0.0,
+      "candidate_rate": 0.0,
+      "benign_gate_passed": true
+    }
+  },
+  "scores_sha256": "d915a2b76ffc0c0a5edccaf226c5ee2d82a2cabd9d290d0ce0d1e1e18d006fc9",
+  "benign_gate_passed": true,
+  "eligible_for_independent_threat_validation": false,
+  "normal_c4_enabled": false,
+  "candidate_sha256": "6386a73961be3360a4ee93fef02cec21fd137314e9e680840277f27e110bfddd",
+  "metadata_sha256": "29fb383e31e1c91e89c00655385332a319e20781dcc6e0f661d2a9cc8ff5718e",
+  "base_sha256": "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3",
+  "protocol_sha256": "3e810b28ea5d5b4ea210cea5e51415bd8f9469945290e7786d7d5f3a203f9bff",
+  "plan_sha256": "0b23a01825b7882ba2b72a41ffc58e703c285e47574aff07582f26a844a9ef01"
+}

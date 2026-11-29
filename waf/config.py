@@ -21,6 +21,14 @@ class Config:
     enable_honeypot: bool = True
     enable_ml: bool = False
     use_ebpf_signals: bool = False
+    c4_qualify: bool = False
+    c4_qualification_manifest: str = ""
+    c4_eval_retry_s: float = .5
+    c4_redis_operation_s: float = .2
+    sensor_ip_max_age_ms: int = 3000
+    sensor_host_max_age_ms: int = 5000
+    sensor_future_tolerance_ms: int = 0
+    sensor_read_timeout_ms: int = 100
     run_id: str = "development"
     model_path: str = "ml/artifacts/model_base_volume_v1.joblib"
     honeypot_paths: tuple[str, ...] = ("/admin-backup", "/internal/export", "/.env")
@@ -59,6 +67,12 @@ class Config:
     })
 
     def __post_init__(self):
+        for name, maximum in (("sensor_ip_max_age_ms", 3000), ("sensor_host_max_age_ms", 5000),
+                              ("sensor_read_timeout_ms", 1000)):
+            if type(getattr(self, name)) is not int or not 0 < getattr(self, name) <= maximum:
+                raise ValueError("invalid sensor freshness/timeout bound")
+        if type(self.sensor_future_tolerance_ms) is not int or not 0 <= self.sensor_future_tolerance_ms <= 100:
+            raise ValueError("invalid sensor clock tolerance")
         if self.mode not in {"off", "observe", "enforce"}:
             raise ValueError("invalid WAF mode")
         for value in (self.ban_ttl_s, self.strike_limit, self.strike_window_s,
@@ -102,6 +116,11 @@ class Config:
             enable_honeypot=flag("WAF_HONEYPOT", "1"),
             enable_ml=flag("WAF_ML", "0"),
             use_ebpf_signals=flag("WAF_EBPF_SIGNALS", "0"),
+            c4_qualify=flag("WAF_C4_QUALIFY", "0"),
+            c4_qualification_manifest=os.getenv("WAF_C4_QUALIFICATION_MANIFEST", ""),
+            sensor_read_timeout_ms=int(os.getenv("WAF_SENSOR_READ_TIMEOUT_MS", "100")),
+            sensor_future_tolerance_ms=int(os.getenv("WAF_SENSOR_FUTURE_TOLERANCE_MS", "0")),
+            ban_ttl_s=int(os.getenv("WAF_BAN_TTL_S", "600")),
             run_id=os.getenv("P20_RUN_ID", "development"),
             model_path=os.getenv("WAF_MODEL_PATH", "ml/artifacts/model_base_volume_v1.joblib"),
             telemetry_limit=int(os.getenv("WAF_TELEMETRY_LIMIT", "10000")),

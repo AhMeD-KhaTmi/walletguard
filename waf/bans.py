@@ -104,7 +104,7 @@ class BanStore:
         if expiry <= now:
             count, expiry = 0, now+self.cfg.strike_window_s
         try:
-            count, ttl = await self.state.r.eval(STRIKE_LUA, 1, key,
+            count, ttl = await self.state.eval(STRIKE_LUA, 1, key,
                                                 self.cfg.strike_window_s*1000, count,
                                                 max(1, math.floor((expiry-now)*1000)))
             expiry = now+ttl/1000

@@ -21,6 +21,13 @@ Timeouts leave the remaining generation uncertain and keep the reservation.
 Features are version 3. Use freshly collected C1 data and matching models.
 The earlier single-call data and benchmarks are retained as historical evidence.
 
+2026-11-23 bridge update: observe+ML-off may enable `WAF_EBPF_SIGNALS=1` to collect
+actual schema2 signals. Other sensor-enabled modes remain rejected. `/health`
+returns503 while the required host byte channel is unavailable; distinguish API
+liveness from sensor readiness when starting API then sensor. Passive Redis
+polling avoids mock control traffic during measured windows. Dashboard readings
+are age-checked and null when unknown. See `../docs/SENSOR_INTEGRATION_RESULTS.md`.
+
 Independent application handoff, 2026-11-16. See `../README.md` for launch/reset steps
 and `../docs/MASTER_PLAN.md` for experiment rules. `openapi.json` is exported from
 the current baseline app. It does not certify completed WAF or kernel integration.

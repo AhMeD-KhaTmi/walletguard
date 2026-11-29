@@ -19,6 +19,10 @@ function unavailable() {
   chip("mock-status", "unavailable");
   $("waf-detail").textContent = "Snapshot unavailable";
   $("waf-status").textContent = "Unverified";
+  $("sensor-state").textContent = "Sensor status unavailable";
+  $("sensor-detail").textContent = "No current measurements.";
+  $("model-detail").textContent = "Snapshot unavailable";
+  $("model-status").textContent = "Unverified";
   $("decision-table").hidden = true;
   $("decision-empty").hidden = false;
   $("bans-list").replaceChildren();
@@ -37,13 +41,30 @@ async function refresh() {
     chip("redis-status", data.dependencies.redis);
     chip("mock-status", data.dependencies.mock_llm);
     $("dashboard-notice").textContent = data.mode === "off"
-      ? "C0 · Intentionally vulnerable baseline. Usage is live; verified defenses and Person A’s components are not connected."
+      ? "C0 · Intentionally vulnerable baseline. Application defenses are switched off."
       : `WAF mode: ${data.mode}. Application checks are implemented; joint attack and kernel validation are pending.`;
     $("dashboard-notice").classList.toggle("warning", Object.values(data.dependencies).some((v) => v !== "ok"));
     if (Object.values(data.dependencies).some((v) => v !== "ok")) {
       $("dashboard-notice").textContent = "A dependency is unavailable. This snapshot may be partial; unavailable readings are shown as —. Integration remains disconnected.";
     }
     $("waf-detail").textContent = `Configured mode: ${data.mode}`;
+    const sensor = data.sensor;
+    $("model-detail").textContent = data.controls.ml_loaded ? "Application detector active" : "Augmented model awaits qualification";
+    $("model-status").textContent = data.controls.ml_loaded ? "Base model loaded" : "ML off / C4 gated";
+    $("model-status").classList.toggle("good", data.controls.ml_loaded);
+    $("model-status").classList.toggle("pending", !data.controls.ml_loaded);
+    $("sensor-state").textContent = sensor?.collection_enabled
+      ? `Observe collection · ${sensor.status.replaceAll("_", " ")}`
+      : "Sensor collection disabled";
+    if (sensor?.collection_enabled) {
+      $("dashboard-notice").textContent = "Observing real sensor measurements. Requests are not blocked in this mode; C4 acceptance is pending.";
+    }
+    const ipSignal = sensor?.ip_signal;
+    const hostSignal = sensor?.host_signal;
+    const observed = (value) => value === null || value === undefined ? "—" : value.toLocaleString();
+    $("sensor-detail").textContent = sensor?.collection_enabled
+      ? `Client ${sensor.last_client || "—"}: ${observed(ipSignal?.values?.conn_rate_10s)} connections / 10s · API → mock: ${observed(hostSignal?.values?.egress_bytes_llm_60s)} bytes / 60s · C4 enforcement gated`
+      : "Enable sensor collection in observe mode to inspect real measurements.";
     $("waf-status").textContent = data.mode === "off" ? "Off / baseline" : data.mode === "observe" ? "Observe / no blocking" : "Enforcing / app layer";
     $("snapshot-time").textContent = `Snapshot ${new Date(data.updated_ms).toLocaleTimeString()} · ${$("auto-refresh").checked ? "Auto-refresh on" : "Manual refresh"}`;
     $("usage-requests").textContent = data.usage ? data.usage.requests.toLocaleString() : "—";

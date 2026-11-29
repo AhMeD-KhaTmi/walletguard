@@ -35,19 +35,25 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
     policy = waf_config or Config.from_env(mode=cfg.waf_mode, redis_url=cfg.redis_url)
     if policy.mode != cfg.waf_mode or policy.redis_url != cfg.redis_url:
         raise ValueError("application and WAF configuration must agree")
-    if policy.use_ebpf_signals:
-        raise ValueError("eBPF signal integration is pending; use C0–C3 for now")
+    if policy.c4_qualify and not (policy.mode == "enforce" and policy.use_ebpf_signals and policy.enable_ml and policy.enable_buckets and policy.enable_honeypot and policy.c4_qualification_manifest):
+        raise ValueError("qualification requires enforce, all controls, and an explicit manifest")
+    if policy.use_ebpf_signals and not policy.c4_qualify and (policy.mode != "observe" or policy.enable_ml):
+        raise ValueError("eBPF enforcement/model integration is pending; sensor collection requires observe mode with ML off")
     runtime = State(policy)
     if policy.enable_ml and policy.mode != "off":
         from waf.scoring import Scorer
         runtime.scorer = Scorer(policy.model_path)
+        if policy.c4_qualify:
+            from waf.qualification import Qualification
+            runtime.qualification = Qualification(policy, runtime.scorer)
 
     @asynccontextmanager
     async def lifespan(api: FastAPI):
         async with (
             aioredis.from_url(
                 cfg.redis_url, decode_responses=True,
-                socket_connect_timeout=2, socket_timeout=2,
+                socket_connect_timeout=.2 if policy.c4_qualify else 2,
+                socket_timeout=.2 if policy.c4_qualify else 2,
                 retry=Retry(NoBackoff(), 0),
             ) as redis_client,
             httpx.AsyncClient(
@@ -55,8 +61,12 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
                 trust_env=False,
             ) as llm_client,
         ):
-            api.state.redis = redis_client
-            runtime.r = redis_client
+            protected_redis = redis_client
+            if policy.c4_qualify:
+                from waf.redis_guard import QualificationRedis
+                protected_redis = QualificationRedis(redis_client,timeout_s=policy.c4_redis_operation_s,cooldown_s=policy.c4_eval_retry_s)
+            api.state.redis = protected_redis
+            runtime.r = protected_redis
             if policy.mode != "off":
                 try:
                     await redis_client.set("p20:meta:schema_version", "2", nx=True)
@@ -92,6 +102,16 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
                 dependencies["mock_llm"] = "ok"
         except (httpx.HTTPError, ValueError, AttributeError):
             pass
+        sensor = {"collection_enabled": runtime.sensor_reader is not None, "host_status": "not_used"}
+        if runtime.sensor_reader is not None:
+            snapshot = await runtime.sensor_reader.read()
+            available = snapshot.host_signal.values["egress_bytes_llm_60s"] is not None
+            dependencies["sensor_host"] = "ok" if available else snapshot.host_signal.status
+            sensor["host_status"] = snapshot.host_signal.status
+        if policy.c4_qualify:
+            from waf.qualification import loader_telemetry
+            sensor["loader_telemetry"] = await loader_telemetry(runtime)
+            dependencies["loader_telemetry"] = "ok" if sensor["loader_telemetry"]["status"] == "fresh" else sensor["loader_telemetry"]["status"]
         ready = all(v == "ok" for v in dependencies.values())
         response.status_code = 200 if ready else 503
         return {
@@ -101,6 +121,8 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
             "cost_is_simulated": True,
             "agent_version": AGENT_VERSION, "tokenizer": TOKENIZER_VERSION,
             "active_agent_tasks": runtime.active_agent_tasks,
+            "sensor": sensor,
+            "qualification_only": policy.c4_qualify,
             "controls": {"buckets": policy.enable_buckets and policy.mode == "enforce",
                          "honeypot": policy.enable_honeypot and policy.mode == "enforce",
                          "ml": runtime.scorer is not None, "kernel": False},

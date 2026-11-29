@@ -1,0 +1,23 @@
+{
+  "protocol_sha256": "c8907cbf71395a608acd93d96f6d539257498f762ee014d505da390c5959ca97",
+  "policy_sha256": "393da3a9e25acd3251b8c3f9100b36ecb782fcf9b79f56d159cac2ea3f8eab77",
+  "connections_10s": 100,
+  "requests_10s": 20,
+  "base_sha256": "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3",
+  "traces_sha256": {
+    "8201.json": "e334303007df332b9c998eb56e908acdc99db8076372b6f32f3d823560bea29d",
+    "8202.json": "2d0c071441c28d1e425d9cf1ad65a9bf7369eb51dd92ce58dba2a3f394b84cdb",
+    "8203.json": "d12fcffd4ff2c671f204c52a6a2b0f6ecbded20cc20a87fc453c11f84b3648dc"
+  },
+  "workload_sha256": {
+    "locust/benign.py": "95d03545be35807ae4f5473d4c7431f49d7329372a964dc0493c63fcb57fc6bc",
+    "scripts/agent_benign_workload.py": "4134573f9001e20171d4fad3097abcbb1bad18e2890d498343e5d996d9f6beec",
+    "locust/attack_credential_stuffing.py": "9fb7cbcbd8e2703c070139dc6f4accb4279c37b9b5b209513dd180c90208d532",
+    "locust/attack_scraping.py": "2568c97ab486f9820f7b4018032b9785db53e6b4ebdfd1af0dcb13dd9c64a030",
+    "locust/attack_dow.py": "b77a9f11ca97cddeaa200cd720db104a26e24fc34503a4e76143bde0f780da50"
+  },
+  "frozen_ms": 1795690443837,
+  "model_fitting": false,
+  "held_out_groups_collected": 0,
+  "c4_enabled": false
+}

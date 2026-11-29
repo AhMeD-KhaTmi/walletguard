@@ -349,3 +349,7 @@ Both members share contracts, integration tests, final measurements and presenta
 Work on separate branches and submit pull requests into `main`; review and test
 the other track in an isolated checkout before merging. The next handoff is A's
 attack scripts, realistic multi-IP benign traffic and run labels.
+
+## Augmented detector handoff
+
+See [Member A’s detector handoff](docs/MEMBER_A_AUGMENTED_DETECTOR_HANDOFF.md) for collection, fitting and acceptance.

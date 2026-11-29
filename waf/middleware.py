@@ -115,6 +115,7 @@ class WAFMiddleware:
                 before = time.perf_counter()
                 score = await self.state.score_features(extracted)
                 scoring_ms = (time.perf_counter()-before)*1000
+        composed = self.state.qualification.compose(extracted, score) if self.state.qualification is not None and score is not None else None
         if cfg.mode == "observe":
             await self.state.log(cfg.features_stream, {
                 **extracted, "run_id": cfg.run_id, "request_id": request_id,
@@ -123,7 +124,7 @@ class WAFMiddleware:
                 "body_truncated": int(oversize),
             }, 500_000)
         verdict = await self._decide(ip, user, method, path, parsed, oversize, score,
-                                    query=scope.get('query_string',b''),request_id=request_id)
+                                    query=scope.get('query_string',b''),request_id=request_id,composed=composed)
         decision_ms = int(time.time()*1000)
         downstream = 0.0
         status = 0
@@ -195,16 +196,20 @@ class WAFMiddleware:
                 "anomaly_score": score if score is not None else "",
                 "llm_tokens_charged": charged, "tokens_reserved": verdict.reserved[1] if verdict.reserved else 0,
                 "tokens_refunded": refunded, "accounting_status": ("known" if known else "uncertain") if path == "/chat" else "not_applicable",
-                "sensor_status": "not_used", "latency_ms": round((time.perf_counter()-started-downstream)*1000, 3),
+                "sensor_status": extracted.get("sensor_status", "not_used"), "latency_ms": round((time.perf_counter()-started-downstream)*1000, 3),
+                "sensor_detail": extracted.get("sensor_detail", "not_used"),
                 "agent_steps_completed": scope.get("p20.agent_steps_completed", 0),
                 "tokenizer": TOKENIZER_VERSION,
             }
+            if composed is not None:
+                fields.update(self.state.qualification.telemetry(composed, extracted))
+                fields["qual_corroboration"] = "kernel" if composed.kernel_anomaly else "ip_budget" if verdict.reason == "anomaly" else ""
             await self.state.log(cfg.decisions_stream, fields, 200_000)
             self.state.timing({"request_id": request_id, "run_id": cfg.run_id,
                                        "waf_overhead_ms": (time.perf_counter()-started-downstream)*1000,
                                        "scoring_ms": scoring_ms, "degraded": self.tb.degraded})
 
-    async def _decide(self, ip, user, method, path, body, oversize, score, *, query=b'',request_id=None):
+    async def _decide(self, ip, user, method, path, body, oversize, score, *, query=b'',request_id=None,composed=None):
         cfg = self.cfg
         budget_kind = "budget" if cfg.account_pressure_bans else "ip_budget"
         if oversize:
@@ -222,9 +227,9 @@ class WAFMiddleware:
             return verdict
         if verdict.decision != "allow":
             return verdict
-        if score is not None and self.state.scorer.is_anomalous(score):
+        if score is not None and (composed.anomaly if composed is not None else self.state.scorer.is_anomalous(score)):
             count = await self.bans.strike(ip, "anomaly")
-            if count >= cfg.strike_limit and await self.bans.has_budget_strike(ip, budget_kind):
+            if count >= cfg.strike_limit and ((composed is not None and composed.kernel_anomaly) or await self.bans.has_budget_strike(ip, budget_kind)):
                 return Verdict("ban", "anomaly", 403, reserved=verdict.reserved,
                                wallet_reserved=verdict.wallet_reserved,spend_reserved=verdict.spend_reserved)
             verdict.reason = "anomalous_strike"

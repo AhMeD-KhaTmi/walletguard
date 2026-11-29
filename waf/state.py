@@ -4,13 +4,14 @@ import time
 import asyncio
 from collections import OrderedDict, deque
 
-from redis.exceptions import RedisError
+from redis.exceptions import RedisError, ConnectionError
 
 
 class State:
     def __init__(self, config):
         self.config = config
         self.r = None
+        self.eval_retry_after = 0.0
         self.sessions = OrderedDict()
         self.revoked = OrderedDict()
         self.allowed = OrderedDict()
@@ -21,12 +22,17 @@ class State:
         self.dropped_timings = 0
         self.cache_evictions = 0
         self.scorer = None
+        self.qualification = None
+        self.sensor_reader = None
+        if config.use_ebpf_signals:
+            from waf.signals import SensorReader
+            self.sensor_reader = SensorReader(self)
         self.scoring_queue = None
         self.waf = None
         self.active_agent_tasks = 0
 
     async def score_features(self, features):
-        if self.config.scoring_batch_size == 1 or not hasattr(self.scorer, "score_many"):
+        if self.qualification is None and (self.config.scoring_batch_size == 1 or not hasattr(self.scorer, "score_many")):
             return await asyncio.to_thread(self.scorer.score, features)
         if self.scoring_queue is None:
             from waf.scoring_queue import ScoringQueue
@@ -40,7 +46,15 @@ class State:
             self.scoring_queue = None
 
     async def eval(self, *args):
-        return await self.r.eval(*args)
+        if self.config.c4_qualify and time.monotonic()<self.eval_retry_after:
+            raise ConnectionError("qualification eval retry cooldown")
+        try:
+            result=await self.r.eval(*args)
+        except RedisError:
+            if self.config.c4_qualify:self.eval_retry_after=time.monotonic()+self.config.c4_eval_retry_s
+            raise
+        self.eval_retry_after=0.0
+        return result
 
     def cache(self, cache, key, value):
         cache[key] = value

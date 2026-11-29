@@ -1,0 +1,12 @@
+{
+  "stage": "design_frozen_before_collection",
+  "artifact_fitted": false,
+  "independent_qualification_passed": false,
+  "normal_c4_enabled": false,
+  "file_sha256": {
+    "docs/CONDITIONAL_SPENDING_PROTOCOL.md": "9316a9a4024c89b4823ce86ef5733df096a433e93578c034e2d7a63e80f1ddf0",
+    "ml/conditional_spending.py": "f46895839ef7da01a8cac31acccacac3b16d435dace59fcca2a12dfcef163342",
+    "tests/test_conditional_spending.py": "8bdc03be097a3d215e9893e47051173c1c4212142aab051a0391b204b14e6e57",
+    "docs/evidence/augmented_transport/reservation_history/miss_diagnostic.json": "06be0b4b45851dbed32ea2d49a1c286f49b44a6d1981b76641730c791f8b84b5"
+  }
+}

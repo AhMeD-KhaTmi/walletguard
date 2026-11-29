@@ -57,17 +57,33 @@ does not mean failed HTTP logins. `bytes_in_10s` is received TCP payload bytes f
 the API/source IP; document retransmission handling.
 
 `egress_bytes_llm_60s` is API→mock TCP payload bytes over 60s, filtered to the
-configured mock connection. `egress_conns_llm_60s` counts API→mock connections.
+configured mock connection. `egress_conns_llm_60s` counts scoped API→mock
+`connect()` attempts, including pending/EINPROGRESS and failed returns; it does
+not establish that a TCP connection completed. The sensor records the return
+status in event detail. TCP payload bytes include HTTP serialization but exclude
+TCP/IP headers.
 `unexpected_exec_count` is a rolling 60s count of process executions attributed
 to the app PID/cgroup that violate the configured execution policy. A's sensor
 specification must define attribution and event boundaries, then test them.
 Bidirectional mock byte details needed by IT-3 go in scoped `ebpf_events` detail
 records and archived telemetry; do not reinterpret the outgoing byte field.
+The optional `type=mock_reply_bytes` diagnostic records API-delivered TCP payload
+from the configured mock port: detail has `src_ip`, `src_port`,
+`tcp_payload_bytes` and `retransmissions="excluded (TCP delivered)"`. Its top-level
+`ip` is empty (host scoped), with API `pid` and `run_id`. Availability follows the
+sensor stdout `mock_reply_bytes_probe` status and loss records; no host-hash
+field, TTL, model feature, byte-as-money claim or fabricated client attribution
+is added. See [IT-3 protocol](../docs/TRAFFIC_TOKEN_CROSSCHECK_PROTOCOL.md).
 
 `available_fields` is a JSON array of actually measured field names. Required
 numeric fields may use `0` as a serialization placeholder only when absent from
 this array; readers must never interpret such placeholders as measured zero.
 Old writers without availability metadata are not v2 compliant.
+The producer waits for a complete clean observation window after attachment or
+event loss: ten seconds for IP channels (including the shared accepted channel)
+and sixty for host channels. A fresh `updated_ms` alone does not validate a
+partial/loss-contaminated window. This clarifies existing field semantics;
+schema version, field names and TTLs remain unchanged.
 B accepts IP signals at age 0–3s and host signals at age 0–5s. Missing, stale or
 future-dated values beyond a documented clock tolerance are unavailable, even if
 the Redis TTL has not expired. Test and record clock alignment.
@@ -96,6 +112,20 @@ Version 2 additionally requires `run_id`, server-generated `request_id`,
 `sensor_status` (`fresh`, `unavailable`, or `not_used`). Do not trust arbitrary
 client request IDs as authoritative. A must capture API-returned IDs when present;
 requests dropped before ASGI are tracked with A's separate client attempt IDs.
+
+Optional `sensor_detail` explains collection state (for example partial, stale,
+warming_up, clock_mismatch, redis_unavailable or schema_mismatch), while required
+`sensor_status` retains exactly the three values above. Feature records may also
+carry per-group timestamps, ages and JSON valid-field lists. Unknown feature
+values use a numeric serialization placeholder only with availability0; the
+management snapshot retains null. Base feature order/version and model inputs
+are unchanged. Sensor-enabled collection is observe+ML-off until C4 qualification.
+
+Kernel diagnostics now log successful map-update syscall bounds in monotonic
+nanoseconds and first-drop monotonic times from a BPF map, scoped to the current
+attachment and joined by run_id/IP. A UTC estimate includes its clock-sampling
+span. These are stdout evidence, not new shared Redis fields or keys; observed
+syscall completion is not mislabeled as an exact kernel insertion instant.
 
 Observe decisions describe hypothetical enforcement only. No real bans/strikes or
 enforcement bucket mutation are permitted. Actual API status and client outcomes
@@ -221,3 +251,11 @@ Explicitly zero all SMALL fields to select a pooled positive allowance. Historic
 replay must set wallet/SMALL/products0, IP30 and the recorded account-pressure flag;
 B's historical remedy adapter now sets those flags explicitly. Private strike
 namespace ip_budget remains; existing ban keys stay authoritative until expiry.
+
+Qualification-only optional WAF decision diagnostics (schema2 meanings unchanged):
+`qual_policy`, `qual_base_sha256`, `qual_manifest_sha256`, `qual_threshold`,
+`qual_base_flag`, `qual_kernel_flag`, `qual_combined_flag`, `qual_selection`,
+`qual_fallback_detail`, `qual_corroboration`. Flags are0/1; raw base score remains
+`anomaly_score`; latency_ms remains WAF overhead. These do not change ban keys,
+reasons or TTLs and are not proof of a packet drop. They are emitted only by the
+explicit lab qualification path; ordinary C0–C3/observe behavior stays unchanged.

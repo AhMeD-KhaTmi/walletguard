@@ -1,0 +1,9 @@
+{
+  "family": "base-preserving-compound-v1",
+  "connections_10s": 100,
+  "requests_10s": 20,
+  "frozen_file": "frozen.json",
+  "frozen_sha256": "3e42f01e7e77887513f8c7730d65a87b4d5c46ca52c88dc7216a594bb1858cb0",
+  "evaluation_file": "evaluation.json",
+  "evaluation_sha256": "a501f552793a8781ffa0b1331f24c00cfc69365c9d608eb74773287b310be569"
+}

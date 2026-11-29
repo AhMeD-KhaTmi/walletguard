@@ -1,5 +1,12 @@
 # AGENTS.md
 
+## Current detector handoff
+
+Read docs/MEMBER_A_AUGMENTED_DETECTOR_HANDOFF.md before working on the
+augmented detector. The conditional scorer is an offline prototype.
+Member A can take the collection and model work on this topic branch.
+Review independent validation and C4 acceptance jointly.
+
 Guidance for Codex (or any AI coding assistant) working in this repository.
 
 ## Current execution context

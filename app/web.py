@@ -1,4 +1,4 @@
-"""Local UI and read-only management views, before the Member A integration."""
+"""Local UI and read-only management views with explicit integration status."""
 
 import ipaddress
 import json
@@ -65,7 +65,16 @@ def web_router() -> APIRouter:
                          "ml_loaded": request.app.state.runtime.scorer is not None},
             "validation": "application_checks_only; joint_attack_and_kernel_checks_pending",
             "outage_usage": request.app.state.runtime.outage_usage,
+            "sensor": {"collection_enabled": False, "status": "not_used", "last_client": None},
         }
+        reader = request.app.state.runtime.sensor_reader
+        if reader is not None:
+            last_ip = reader.last_ip
+            snapshot = await reader.read(last_ip)
+            result["integration"] = "sensor_qualification" if request.app.state.waf_config.c4_qualify else "sensor_observe"
+            result["sensor"] = {"collection_enabled": True, "enforcement_enabled": request.app.state.waf_config.c4_qualify,
+                                "packet_enforcement_verified": False,
+                                "last_client": last_ip, **snapshot.as_dict()}
         try:
             await r.ping()
             result["dependencies"]["redis"] = "ok"
@@ -77,7 +86,7 @@ def web_router() -> APIRouter:
             if any(not math.isfinite(value) or value < 0 for value in usage.values()):
                 raise ValueError("invalid usage counters")
             result["usage"] = usage
-            # Read only B-owned application output. Never connect to A's signal/map state.
+            # Application decisions do not establish kernel map/drop state.
             rows = await r.xrevrange("p20:stream:waf_decisions", count=20)
             if rows and all(row.get("schema_version") == "2" for _, row in rows):
                 fields = ("ts_ms", "ip", "route", "decision", "reason", "anomaly_score")
