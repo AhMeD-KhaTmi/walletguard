@@ -2439,3 +2439,13 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   fixed before any follow-up traffic. This is a *plan*, not a pass or a
   permission to enable C4. New workload/evaluator implementation, unit
   tests, dry-runs, and fresh VM captures are still pending.
+- Began the prospective implementation without collecting traffic:
+  `locust/varied_journey.py` fixes twelve browse/chat actions, supported
+  agent steps 1/3/5/8, output sizes 64..1,024, and deterministic
+  0.5/2.5/5-second gaps with declared keep-alive/close requests.
+  `eval/harness.py` records its script hash/step/output/schedule metadata;
+  `ml/evaluate_conditional.py` allows the new script hash in *test* loading
+  without changing `ml/conditional_spending.py` or the frozen artifact.
+  Static syntax/plan checks passed on Windows; VM pytest and dry-run are
+  pending. The kernel-pair journey, non-chat fallback and collector are
+  **not yet implemented**, so no new run may be opened on this commit.

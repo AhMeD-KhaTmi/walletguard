@@ -330,6 +330,15 @@ observe-mode C1 cannot establish enforcement false positives or benign autobans.
 Joint IT-1..IT-6, exact-candidate integration and matched C0-C4 validation
 remain open. Do not enable C4 on this evidence alone.
 
+The separate prospective `docs/CONDITIONAL_FOLLOWUP_PLAN.md` declares new
+varied benign and controlled-kernel runs before collection. `varied-v1` has
+its own recorded script hash, mixed keep-alive/close requests and scripted
+0.5/2.5/5-second gaps; it is **not** a replacement for the `fixed-v1`
+fit/calibration journey and is not yet measured. The evaluator checks the
+declared benign journey script hash and the unchanged frozen model; when
+scoring on a later code commit, `--allow-revision-mismatch` must be
+explicitly recorded as a deviation from the original freeze revision.
+
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four
 archived fit/calibration directories from the evidence commit into its

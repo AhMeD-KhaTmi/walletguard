@@ -41,6 +41,10 @@ from waf.scoring import Scorer  # noqa: E402
 SCHEMA = "p20-conditional-evaluation"
 SCHEMA_VERSION = 1
 C3_DEFAULT = ROOT / "ml/artifacts/model_base_volume_v1.joblib"
+BENIGN_JOURNEYS = {
+    "fixed-v1": ROOT / "locust/fixed_journey.py",
+    "varied-v1": ROOT / "locust/varied_journey.py",
+}
 
 
 class EvaluationError(ValueError):
@@ -138,9 +142,10 @@ def load_test_run(runs_dir: pathlib.Path, run_id: str) -> dict:
 
     features = read_jsonl(features_path)
     if manifest["workload"] == "benign":
-        if manifest.get("journey") != "fixed-v1":
-            raise EvaluationError(f"{run_id}: benign held-out rows must use fixed-v1")
-        journey_sha = sha256_file(ROOT / "locust/fixed_journey.py")
+        journey = manifest.get("journey")
+        if journey not in BENIGN_JOURNEYS:
+            raise EvaluationError(f"{run_id}: undeclared benign held-out journey {journey!r}")
+        journey_sha = sha256_file(BENIGN_JOURNEYS[journey])
         if manifest.get("journey_script_sha256") != journey_sha:
             raise EvaluationError(f"{run_id}: journey script changed since the capture")
     attempts = read_attempts(run_dir)

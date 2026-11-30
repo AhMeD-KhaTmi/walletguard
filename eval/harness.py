@@ -95,6 +95,20 @@ WORKLOADS = {
     # 9 attacker identities, no setup phase (MASTER_PLAN 7.1)
     "combined": ("locust/mixed.py", 9, "combined"),
 }
+JOURNEYS = {
+    "fixed-v1": {
+        "script": "locust/fixed_journey.py",
+        "steps": [1, 3, 5, 8],
+        "outputs": [64, 192, 320, 480],
+    },
+    "varied-v1": {
+        "script": "locust/varied_journey.py",
+        "steps": [1, 3, 5, 8],
+        "outputs": [64, 192, 320, 480, 768, 1024],
+        "wait_s": [0.5, 2.5, 5.0],
+        "connection_styles": ["keepalive", "close"],
+    },
+}
 SETUP_GATED_WORKLOADS = {"dow"}
 SETUP_TIMEOUT_S = 45.0
 
@@ -210,12 +224,15 @@ def preflight(args, data: dict) -> list[str]:
     if getattr(args, "journey", None):
         if args.workload != "benign":
             problems.append("--journey is only valid with --workload benign")
-        if args.journey != "fixed-v1":
-            problems.append(f"unknown journey plan {args.journey!r}; only fixed-v1 is defined")
-        if not (REPO / "locust" / "fixed_journey.py").is_file():
-            problems.append("fixed journey workload missing: locust/fixed_journey.py")
+        if args.journey not in JOURNEYS:
+            problems.append(f"unknown journey plan {args.journey!r}")
+        elif not (REPO / JOURNEYS[args.journey]["script"]).is_file():
+            problems.append(f"journey workload missing: {JOURNEYS[args.journey]['script']}")
         if not math.isfinite(args.journey_cadence) or args.journey_cadence <= 0:
             problems.append("--journey-cadence must be positive and finite")
+        elif args.journey == "varied-v1" and args.journey_cadence != 2.5:
+            problems.append("varied-v1 has a fixed scripted gap schedule; "
+                            "do not override --journey-cadence")
     if getattr(args, "sensor", False):
         if args.config != "C1":
             problems.append("--sensor requires --config C1 (the C1+sensor data-collection variant)")
@@ -513,7 +530,7 @@ def invalid_reasons(results: list[dict], late_traffic: bool) -> list[str]:
 def workload_command(args, entry: dict, run_dir: pathlib.Path) -> tuple[list[str], dict, pathlib.Path]:
     script, users, _ = WORKLOADS[args.workload]
     if getattr(args, "journey", None):
-        script = "locust/fixed_journey.py"
+        script = JOURNEYS[args.journey]["script"]
     per_identity = max(1, args.users // max(1, len(identities.identities_for(args.data, args.workload))))
     target = args.target
     python = args.python
@@ -710,19 +727,20 @@ def _seconds(duration: str) -> float:
 
 def workload_metadata(args) -> dict:
     """Record effective DoW spacing without inventing it for older manifests."""
+    journey = JOURNEYS.get(getattr(args, "journey", None))
     return {
         "profile": args.profile if args.workload == "dow" else None,
         "dow_pace_s": max(0.0, args.dow_pace) if args.workload == "dow" else None,
         "journey": getattr(args, "journey", None) or None,
         "journey_cadence_s": (args.journey_cadence
-                              if getattr(args, "journey", None) else None),
-        "journey_script_sha256": (manifest_mod.sha256_file(REPO / "locust/fixed_journey.py")
-                                  if getattr(args, "journey", None) else None),
-        "journey_agent_steps": ([1, 3, 5, 8]
-                                if getattr(args, "journey", None) == "fixed-v1" else None),
-        "journey_max_output_tokens": ([64, 192, 320, 480]
-                                      if getattr(args, "journey", None) == "fixed-v1"
-                                      else None),
+                              if getattr(args, "journey", None) == "fixed-v1" else None),
+        "journey_script_sha256": (manifest_mod.sha256_file(REPO / journey["script"])
+                                  if journey else None),
+        "journey_agent_steps": journey["steps"] if journey else None,
+        "journey_max_output_tokens": journey["outputs"] if journey else None,
+        "journey_wait_s": journey.get("wait_s") if journey else None,
+        "journey_connection_styles": (journey.get("connection_styles")
+                                      if journey else None),
         "sensor_variant": bool(getattr(args, "sensor", False)),
         "sensor_warmup_s": (args.sensor_warmup if getattr(args, "sensor", False) else None),
     }
@@ -1065,8 +1083,8 @@ def main() -> int:
     run_parser.add_argument("--sensor-perf-pages", type=int, default=64,
                             help="perf ring pages per CPU; keep the production default")
     run_parser.add_argument("--journey", default=None,
-                            help="benign only: deterministic fixed journey plan name "
-                                 "(e.g. fixed-v1) from locust/fixed_journey.py")
+                            help="benign only: declared deterministic journey "
+                                 "(fixed-v1 or varied-v1)")
     run_parser.add_argument("--journey-cadence", type=float, default=2.5,
                             help="fixed journey: seconds between actions (must be positive)")
     args = parser.parse_args()
