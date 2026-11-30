@@ -31,7 +31,7 @@ def test_descendant_exec_contains_no_prompt_or_client_ip():
     assert row["type"] == "execve"
     assert json.loads(row["detail"]) == {"attribution": "API descendant exec"}
     with pytest.raises(ValueError, match="unknown kernel event"):
-        event_record(SimpleNamespace(kind=8), "probe")
+        event_record(SimpleNamespace(kind=9), "probe")
 
 
 def test_accepted_socket_has_real_peer_ip_not_backend_destination():

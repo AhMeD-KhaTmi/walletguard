@@ -240,11 +240,12 @@ def acceptance(groups: list[dict]) -> list[dict]:
             "passed": candidate_rate <= 0.10,
         })
         for group in benign:
+            group_rate = group["candidate_flags"] / group["rows"]
             checks.append({
                 "check": f"benign_false_alerts_at_most_10pct_steps_{group['agent_steps']}",
                 "candidate_flags": group["candidate_flags"], "rows": group["rows"],
-                "candidate_rate": group["candidate_rate"],
-                "passed": group["candidate_rate"] <= 0.10,
+                "candidate_rate": group_rate,
+                "passed": group_rate <= 0.10,
             })
         checks.append({
             "check": "benign_rate_within_one_point_of_c3",
