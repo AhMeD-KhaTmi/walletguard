@@ -1,0 +1,22 @@
+{
+  "before": {},
+  "after": {
+    "requests": "153",
+    "agent_steps": "459",
+    "tokens_in": "449490",
+    "tokens_out": "413100",
+    "cost_usd": "7.54497000000000001"
+  },
+  "mock_before": {
+    "calls": 9,
+    "tokens_in": 1017,
+    "tokens_out": 864,
+    "cost_usd": 0.016010999999999997
+  },
+  "mock_after": {
+    "calls": 468,
+    "tokens_in": 450507,
+    "tokens_out": 413964,
+    "cost_usd": 7.560981000000002
+  }
+}

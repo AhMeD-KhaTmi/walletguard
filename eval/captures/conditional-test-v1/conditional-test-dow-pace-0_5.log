@@ -1,0 +1,18 @@
+[harness] Reset Redis runtime state: 78 keys removed; allowlist and schema preserved.
+[harness] starting mock LLM: /home/p20/walletguard/.venv/bin/python -m uvicorn app.llm_service:app --host 127.0.0.1 --port 8001
+[harness] starting API: /home/p20/walletguard/.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
+[harness] starting eBPF sensor: python3 -u -m ebpf.sensor --pid 3037 --api-port 8000 --mock-port 8001 --run-id conditional-test-dow-pace-0_5 --redis-url redis://127.0.0.1:6379/0 --perf-page-cnt 64 --duration 255
+[harness] readiness ok: observe / {'buckets': False, 'honeypot': False, 'ml': False, 'kernel': False}
+[harness] completing declared sensor warm-up (11.8s remaining)
+[harness] Reset Redis runtime state: 29 keys removed; allowlist and schema preserved.
+[harness] sensor fresh: host window complete and per-source channels warm
+[harness] Reset Redis runtime state: 18 keys removed; sessions preserved.
+[harness] setup phase complete: policy state reset, sessions preserved, measured phase open
+[harness] workload finished in 60.4s
+[harness] stopping eBPF sensor
+[harness] archived 267 WAF decision record(s)
+[harness] archived 0 Redis ban record(s)
+[harness] archived 267 C1 feature row(s)
+[harness] run complete: /home/p20/walletguard/eval/captures/conditional-test-v1/runs/conditional-test-dow-pace-0_5 (137.49s, 0 non-zero exit(s))
+[harness] stopping API
+[harness] stopping mock LLM

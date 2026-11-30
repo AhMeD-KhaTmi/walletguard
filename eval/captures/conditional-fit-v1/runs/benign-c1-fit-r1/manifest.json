@@ -1,0 +1,353 @@
+{
+  "accounts": {
+    "attacker": "user50",
+    "benign_pool": "user1..user49"
+  },
+  "agent_version": "context-loop-v1",
+  "app_evidence_archived": false,
+  "attack": null,
+  "bans_archived": 0,
+  "client_timeout_s": 3.0,
+  "code_revision": {
+    "commit": "035b9e3f2c737c437a18341a664b514a5950de39",
+    "dirty": false,
+    "status": "ok"
+  },
+  "config": "C1",
+  "datasets": [
+    {
+      "bytes": 215182,
+      "exists": true,
+      "path": "/home/p20/walletguard/locust/data/creds_seed42.json",
+      "sha256": "0dad1e8d53d0fb963386ea036e109e46877bbf990ffa101d0e1ce3ecd1278e21"
+    }
+  ],
+  "default_agent_steps": 3,
+  "dow_pace_s": null,
+  "duration_requested": "120s",
+  "duration_s": 120.26,
+  "ended_utc": null,
+  "environment": {
+    "btf_available": true,
+    "cpu_count": 4,
+    "hostname": "p20",
+    "kernel": "6.8.0-149-generic",
+    "machine": "x86_64",
+    "os_release": {
+      "BUG_REPORT_URL": "https://bugs.launchpad.net/ubuntu/",
+      "HOME_URL": "https://www.ubuntu.com/",
+      "ID": "ubuntu",
+      "ID_LIKE": "debian",
+      "LOGO": "ubuntu-logo",
+      "NAME": "Ubuntu",
+      "PRETTY_NAME": "Ubuntu 24.04.5 LTS",
+      "PRIVACY_POLICY_URL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+      "SUPPORT_URL": "https://help.ubuntu.com/",
+      "UBUNTU_CODENAME": "noble",
+      "VERSION": "24.04.5 LTS (Noble Numbat)",
+      "VERSION_CODENAME": "noble",
+      "VERSION_ID": "24.04"
+    },
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39"
+  },
+  "feature_version": 3,
+  "features": {
+    "file": "features.jsonl",
+    "rows": 480,
+    "sha256": "9ec0912e89c8754d6b01781763ca7a74a649bcb3d1cd110dbb83aab42081e4e6",
+    "status": "ok",
+    "stream": "p20:stream:waf_features"
+  },
+  "flags": {
+    "WAF_BUCKETS": "1",
+    "WAF_EBPF_SIGNALS": "1",
+    "WAF_HONEYPOT": "1",
+    "WAF_ML": "0",
+    "WAF_MODE": "observe"
+  },
+  "identities": [
+    {
+      "accounts": [
+        "user1",
+        "user2",
+        "user3",
+        "user4",
+        "user5",
+        "user6",
+        "user7",
+        "user8",
+        "user9",
+        "user10"
+      ],
+      "ip": "10.20.0.11",
+      "ns": "ns1",
+      "role": "benign"
+    },
+    {
+      "accounts": [
+        "user11",
+        "user12",
+        "user13",
+        "user14",
+        "user15",
+        "user16",
+        "user17",
+        "user18",
+        "user19",
+        "user20"
+      ],
+      "ip": "10.20.0.12",
+      "ns": "ns2",
+      "role": "benign"
+    },
+    {
+      "accounts": [
+        "user21",
+        "user22",
+        "user23",
+        "user24",
+        "user25",
+        "user26",
+        "user27",
+        "user28",
+        "user29",
+        "user30"
+      ],
+      "ip": "10.20.0.13",
+      "ns": "ns3",
+      "role": "benign"
+    },
+    {
+      "accounts": [
+        "user31",
+        "user32",
+        "user33",
+        "user34",
+        "user35",
+        "user36",
+        "user37",
+        "user38",
+        "user39",
+        "user40"
+      ],
+      "ip": "10.20.0.14",
+      "ns": "ns4",
+      "role": "benign"
+    },
+    {
+      "accounts": [
+        "user41",
+        "user42",
+        "user43",
+        "user44",
+        "user45",
+        "user46",
+        "user47",
+        "user48",
+        "user49"
+      ],
+      "ip": "10.20.0.15",
+      "ns": "ns5",
+      "role": "benign"
+    }
+  ],
+  "invalid": false,
+  "invalid_reasons": [],
+  "journey": "fixed-v1",
+  "journey_agent_steps": [
+    1,
+    3,
+    5,
+    8
+  ],
+  "journey_cadence_s": 2.5,
+  "journey_max_output_tokens": [
+    64,
+    192,
+    320,
+    480
+  ],
+  "journey_script_sha256": "c7b81ba73fff55e84c8d575c9af114bb7a6fc151d40484d38a40b512348370ac",
+  "late_traffic": false,
+  "mock": {
+    "backend": "synthetic",
+    "cost_is_simulated": true,
+    "latency": {
+      "base_ms": 0.0,
+      "cap_s": 2.0,
+      "jitter_ms": 0.0,
+      "seed": 42,
+      "tokens_per_s": 20000.0
+    },
+    "status": "ok",
+    "tokenizer": "synthetic-whitespace-v1"
+  },
+  "model_hash": null,
+  "nonzero_exit": [],
+  "notes": [],
+  "overran": [],
+  "per_identity": [
+    {
+      "ip": "10.20.0.11",
+      "ns": "ns1",
+      "overran": false,
+      "returncode": 0
+    },
+    {
+      "ip": "10.20.0.12",
+      "ns": "ns2",
+      "overran": false,
+      "returncode": 0
+    },
+    {
+      "ip": "10.20.0.13",
+      "ns": "ns3",
+      "overran": false,
+      "returncode": 0
+    },
+    {
+      "ip": "10.20.0.14",
+      "ns": "ns4",
+      "overran": false,
+      "returncode": 0
+    },
+    {
+      "ip": "10.20.0.15",
+      "ns": "ns5",
+      "overran": false,
+      "returncode": 0
+    }
+  ],
+  "policy_hash": "c8faa38abed5e9e26a6da9dae141bf22f60ed32edcfa9b912db7ac0386f50a53",
+  "profile": null,
+  "readiness": "ok",
+  "repetition": 1,
+  "resources": {
+    "agent": {
+      "cpu_pct": null,
+      "rss_mb_peak": null,
+      "status": "not_used_in_this_run"
+    },
+    "app": {
+      "cpu_pct": 3.03,
+      "interval_s": 1.001,
+      "rss_mb_peak": 62.7,
+      "samples": 121,
+      "status": "ok"
+    },
+    "cpu_count": 4,
+    "sampling_interval_requested_s": 1.0,
+    "xdp_dropped_packets": null,
+    "xdp_status": "not_used_in_this_run"
+  },
+  "run_id": "benign-c1-fit-r1",
+  "schema": "p20-run-manifest",
+  "schema_version": 1,
+  "seed": 42,
+  "sensor": {
+    "attached": {
+      "api_port": 8000,
+      "egress_bytes_probe": "attached",
+      "failed_conn_probe": "attached",
+      "inbound_bytes_probe": "attached",
+      "loss_detector": "perf_submit_return",
+      "mock_port": 8001,
+      "mock_reply_bytes_probe": "attached",
+      "perf_page_cnt": 64,
+      "pid": 2406,
+      "run_id": "benign-c1-fit-r1",
+      "sensor": "attached",
+      "signals": "IP channels after 10s; host channels after 60s without loss",
+      "syn_probe": "attached",
+      "unexpected_exec_policy": "all post-attach API-descendant execs"
+    },
+    "log_file": "sensor.log",
+    "log_sha256": "93b35f338e9531e722734aac6242ad5ab3606305bcee4bc4eeb95e6e8e238031",
+    "lost_events": 0,
+    "status": "stopped",
+    "stopped": {
+      "lost_perf_events": 0,
+      "perf_lost_records": 0,
+      "sensor": "stopped"
+    }
+  },
+  "sensor_events": {
+    "file": "sensor-events.jsonl",
+    "rows": 5036,
+    "sha256": "4ea556a6b08418e2bc33e36a3c7ea326fb145ca53f923c0127976d9b8f79d567",
+    "status": "ok",
+    "stream": "p20:stream:ebpf_events"
+  },
+  "sensor_variant": true,
+  "sensor_warmup_s": 75.0,
+  "software": {
+    "fastapi": "0.163.1",
+    "locust": "2.47.0",
+    "pytest": "9.2.0",
+    "python": "3.12.3",
+    "python_implementation": "cpython",
+    "redis": "6.4.0",
+    "scikit-learn": "1.9.1",
+    "uvicorn": "0.54.0"
+  },
+  "spawn_rate": 5,
+  "started_utc": "2026-11-30T17:59:00Z",
+  "target": "http://10.20.0.1:8000",
+  "tokenizer": "synthetic-whitespace-v1",
+  "users": 10,
+  "waf_decisions_archived": 480,
+  "wall_duration_s": 196.28,
+  "workers": [
+    {
+      "attack": null,
+      "client_timeout_s": 3.0,
+      "configured_seed": 42,
+      "derived_seed": 9949934953024974044,
+      "ip": "10.20.0.11",
+      "pid": 2436,
+      "target": "http://10.20.0.1:8000",
+      "workload": "benign"
+    },
+    {
+      "attack": null,
+      "client_timeout_s": 3.0,
+      "configured_seed": 42,
+      "derived_seed": 14890649172144647621,
+      "ip": "10.20.0.12",
+      "pid": 2437,
+      "target": "http://10.20.0.1:8000",
+      "workload": "benign"
+    },
+    {
+      "attack": null,
+      "client_timeout_s": 3.0,
+      "configured_seed": 42,
+      "derived_seed": 3085016547392948523,
+      "ip": "10.20.0.13",
+      "pid": 2438,
+      "target": "http://10.20.0.1:8000",
+      "workload": "benign"
+    },
+    {
+      "attack": null,
+      "client_timeout_s": 3.0,
+      "configured_seed": 42,
+      "derived_seed": 12209857050389524509,
+      "ip": "10.20.0.14",
+      "pid": 2439,
+      "target": "http://10.20.0.1:8000",
+      "workload": "benign"
+    },
+    {
+      "attack": null,
+      "client_timeout_s": 3.0,
+      "configured_seed": 42,
+      "derived_seed": 8102450439699930696,
+      "ip": "10.20.0.15",
+      "pid": 2440,
+      "target": "http://10.20.0.1:8000",
+      "workload": "benign"
+    }
+  ],
+  "workload": "benign"
+}

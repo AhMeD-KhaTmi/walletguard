@@ -1,0 +1,2752 @@
+{
+  "acceptance": [
+    {
+      "c3_flags": 390,
+      "c3_rate": 0.48148148148148145,
+      "candidate_flags": 0,
+      "candidate_rate": 0.0,
+      "check": "benign_false_alerts_fewer_than_c3",
+      "passed": true
+    },
+    {
+      "candidate_flags": 0,
+      "candidate_rate": 0.0,
+      "check": "benign_false_alerts_at_most_10pct",
+      "passed": true,
+      "rows": 810
+    },
+    {
+      "candidate_flags": 0,
+      "candidate_rate": 0.0,
+      "check": "benign_false_alerts_at_most_10pct_steps_1",
+      "passed": true,
+      "rows": 210
+    },
+    {
+      "candidate_flags": 0,
+      "candidate_rate": 0.0,
+      "check": "benign_false_alerts_at_most_10pct_steps_3",
+      "passed": true,
+      "rows": 210
+    },
+    {
+      "candidate_flags": 0,
+      "candidate_rate": 0.0,
+      "check": "benign_false_alerts_at_most_10pct_steps_5",
+      "passed": true,
+      "rows": 210
+    },
+    {
+      "candidate_flags": 0,
+      "candidate_rate": 0.0,
+      "check": "benign_false_alerts_at_most_10pct_steps_8",
+      "passed": true,
+      "rows": 180
+    },
+    {
+      "c3_rate": 0.48148148148148145,
+      "candidate_rate": 0.0,
+      "check": "benign_rate_within_one_point_of_c3",
+      "passed": true
+    },
+    {
+      "c3_recall": 1.0,
+      "candidate_recall": 1.0,
+      "check": "aggregate_threat_recall_within_one_point_of_c3",
+      "passed": true
+    },
+    {
+      "c3_flags": 267,
+      "c3_only": 0,
+      "candidate_flags": 267,
+      "check": "dow_recall_preserved_pace_0.5",
+      "dow_pace_s": 0.5,
+      "passed": true
+    },
+    {
+      "c3_flags": 153,
+      "c3_only": 0,
+      "candidate_flags": 153,
+      "check": "dow_recall_preserved_pace_1.0",
+      "dow_pace_s": 1.0,
+      "passed": true
+    },
+    {
+      "c3_flags": 84,
+      "c3_only": 0,
+      "candidate_flags": 84,
+      "check": "dow_recall_preserved_pace_2.0",
+      "dow_pace_s": 2.0,
+      "passed": true
+    }
+  ],
+  "aggregate": {
+    "c3": {
+      "attack_rows": 504,
+      "benign_rows": 810,
+      "false_alert_rate": 0.48148148148148145,
+      "false_negative": 0,
+      "false_positive": 390,
+      "precision": 0.5637583892617449,
+      "recall": 1.0,
+      "true_positive": 504
+    },
+    "candidate": {
+      "attack_rows": 504,
+      "benign_rows": 810,
+      "false_alert_rate": 0.0,
+      "false_negative": 0,
+      "false_positive": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "true_positive": 504
+    },
+    "kernel_contribution": {
+      "changed_attack_flags": 0,
+      "changed_benign_flags": 0,
+      "mean_score_delta_on_changed_rows": null,
+      "rows": 1314,
+      "rows_whose_flag_changed_when_masked": 0
+    },
+    "masked": {
+      "attack_rows": 504,
+      "benign_rows": 810,
+      "false_alert_rate": 0.0,
+      "false_negative": 0,
+      "false_positive": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "true_positive": 504
+    }
+  },
+  "c3": {
+    "model": "ml/artifacts/model_base_volume_v1.joblib",
+    "model_sha256": "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3",
+    "threshold": -0.4738787278010676
+  },
+  "created_utc": "2026-11-30T18:50:41Z",
+  "disagreements": {
+    "c3_only": [
+      {
+        "dow_pace_s": null,
+        "request_id": "81f422064dcc422db6b92e686a67b7f9",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "08cfb6041e1d4b0a9a4b5220796261fe",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3d6fab46aef94cd098dd388f92d61076",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c8361dbcc6db483e9c637e085e3ef3ed",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "abad57ddbac94784a8eef2d5ec49db1c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4434ef42a0ec4ef8b03d4e2ecf947f20",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d84d52b2d07340ce94cbc464614a6300",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "dbe740684bd64fafb0c3b9707c3fa6a5",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a8c468d3520a4179ae9269d49da82b18",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4707b72e812e42639d4b6cab2b7ef38c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "37882c0d73af43b5932ff8abf9547604",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1e72747e32a34c1c8d2c71caac58ac9b",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0636eb336a0243f9bc5b67ee2fa9ce13",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0b5e8e234bee48ce99be7c1665e6f04f",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c883a5f1984e43c5b72af5a4d8abb63e",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "50b94b09afeb4365bbbf0e142d7f0f50",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "11baed87e7254320b8b48cffb535758f",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "820fe010f07a40c1bc44f074cd3a577f",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "81cf062a61f6448393031023faa30d2d",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "97f96574fe6144939af5e568b29b47a0",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "af49576cdd654e998f70b47d6005fcde",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ed05aa1512904d0f912ad6bec251e58f",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c5c69f25c1b14773a9a5a21698209cd2",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d52a1cea36564a018420298bf359a2ab",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1a23f2af6dc94e9c9acf1b3739d808d9",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "15e91cba337340f3b1647573ab5c8bae",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d3b11e67809e48e2ac64176cbd705dbc",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c6c04e0608d342ffb6b5b17d7350fc0c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3f50aae5d55b4964855d975a70223c3b",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1b9c761761654f7b9373ebbe83ba5f34",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "df45c13a7b2244febe06fea3d9a1ddf7",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c55cade248314f3ba4e719247c405120",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b2d98172723b44c38059464cc42dde9b",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "69dc6020efe5471291da7f7183ea31ee",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "15a970204a764197a85c77ef5e99110c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ce4fd112b4a0457c96ce8f07141256e5",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ea9de48020804b0da89e7705bc713ba7",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9628bcd8c504437da0ca4017a156a934",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4f3530fa1a2740cf8655a46a0d9383e5",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d509eb56992d4afab2a3539f0076cc69",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "fdbb972e5d4445619067adda809e8801",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c7cef3a88320475fbd5a74ab05db64e5",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "96575fc8078e4e05a3888ce7b6980436",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "343a6628bd4c4f5293d8fc916b62d95f",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "031e993c24934e939322ad4bbc0f0de9",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4de4d0bc0bd3416188ed8fca0f4b5dc7",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "90c3882532184d60b98fe53dfe100741",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "801232b9694141929173a48ebac30f67",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1befb3d6af544b009ca43e0a5e4d7c38",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "08b93eac66314fd8baa65248c6ec1abf",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b4899e0e2f3a49b98a881aae355979ba",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0936209909e04f65a11605d2a996b0af",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f4107630144f4e78a8341f3616dd6c57",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a3415ee098a44d5abdac11e1330c1b02",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9aaf5036c9f843488f76322bedca6d27",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9c3c6ae72b3b48e98b0c34b3dccebf19",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3f49890d2caa400a880ab0a269222a54",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "29f04f18da04416982f790aa4876bb57",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "98feaf1420044a8b9e35e1bf17adcf6c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "88bd0bd6284e41e5be37ff6eb50e9430",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8ee81e91a7084913a61f0c478a166f58",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c2b27b819ef24594a6c2580c5a7b80aa",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "df83acd1f8004f3fbf4ff217de1a0675",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "002da28278a844a28e3848e3925a8310",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e0376260ea4443b4bc1a2269c2fdf19b",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e3bf58676cfe499e84dae310db159312",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "07c15c1aa11247488f92d6b37ba100b4",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "90e9002227274ed9a6347790b42aa8fd",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3be623bfe0d74d6e9d7e83ff7a5a8c7a",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "566c8828f017462ebbb8864ffd12090a",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ed9279b4b9554027b532a33843431e03",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "91ed0881784f40749150798097080fc2",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c9d07b51cf7243408ed6d19a8605d3a0",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "16183397cc7b48bfa5817b5ef18b6e1e",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "574dff3bd4194ec1aceb0b2d074a541e",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ba79127a4ca549f0b9ada46ba5aa0fd9",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "73d2faa75eca46b58f4b1a1f18efb7c2",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "57a5c5d6eab0431db2774b15ca0f6c50",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c44e3f96362140b0859de8e48dc2020e",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "cea1a2b0225640c2be6a8ddd18852cb3",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4e0cd697d15c4458b63565e356497780",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6385826482bf4455870f067081fa55d6",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a5773d1854b34abdb2ddc5f7a683c9cb",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a2aa753888dd4ceaab9cffd34beec893",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4d638a4bff674eefb0e3b106d555cdb4",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6b7bbb7fbeb44518bfcd9df6cd382dce",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b13799b3bd7a45b8a58d45935e75cf9c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1196e3d695044e2282fbb18b8c4f9bf5",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "013d5e6e9247409b8bff1263d6dbe08f",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6e6f3beb2c7a4e818aaf52c5d9bf379d",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "163dd1c5e0344e549c8514d786582233",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "97e8d39fefa64986a4a408d436688fe4",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "65b3a29ff10a440d82502ba9dc00394d",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "23a3a580b2724568a4b5d69834b50f1a",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "127d6e3023b543e8a972ce785231c068",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "dd39a4b7dd83482ab170c58642df616c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3152e5219cb34002aac9a9d57f0e6f80",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3abfa2acfea040abaa370d75c51b8aa3",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d078af58b6c84d789d8b52449baac020",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7cb92433435c4ab88d809bef3f5bf0d2",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1b02da107fa84049ae589cabaadea195",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "94a0de194be84850b08edc5f6c9d7fcd",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8fa3ba902e504c3fa3a546885e6247ed",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "92289b9a6ff14f20b28a5f310b851394",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "afcd792458a64b909a17854ca673eb0a",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "910b49bb613142acb1652f3fa6a5d742",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b1c6aedf762e4eeaad4b786c0d26742e",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "595c5141a4e14ff1904b407601265abe",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "2cfbb8f9f092427da66a838ae197a67c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "229ea8c1dc574f418f0e491fd88fb902",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "2355fd94e2b242d883747656ebf4eba0",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "30d37bfe34bd402b8a174861c065d684",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d574ba2da49845daa82888255b72f3be",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9d93e06b89b84439ba066cf751ad3f9f",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9973da9bff16490eb95ed642e249c743",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "64b1a115842746118a1757f221961338",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "45940dc707264b4889be1197d713a27a",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1ccae377dcc34fbba015e50e7e95f147",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0eb9bb77b43041b6b59fcd5d6cdf40e7",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d39cd261234f4203b02167226b1877d8",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5040e26fd34b4c1a89c904e955ad6246",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0444afa16f3746bc88bf284a3329aae7",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "cae46c9282c34d6695c45780e8800a3c",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3a1daaab7830482c9245b7571db6ad2b",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7680b84f8a6c4d7cba733f3d5dfca03d",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "43854a9e3b7c487da6bf500eb4369f59",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0cf60012f17b4a2d8781d2a7f6fabca1",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3984fd84443d4bc08db13698afe5867f",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8e846da8d27544d2921f8420bad71dbe",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "991969476d8e4121b04109f7a8b84ad2",
+        "run_id": "conditional-test-benign-r1",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f1300ad820f847dbb82073cb4caeaefa",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "39def44fb69f4452aec9b2df8c6eef80",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b587a9350d604332aea75c5b3e6faba8",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4edf3f50b680408b82c997eab4aa9b55",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "418e6a794c7f487491fd60559cbcc2a7",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "085b71d0a41846d39684b97168fce9af",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c8cd0ad222bf449c9cc9278497adc6c2",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6c20c4bc2112410c812302ac5b431a38",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "cfc2f40987994e05b1ed806b9ad59afc",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f40a323aa4094537819d70a4f22a8116",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d2fc5e9db2214d08b43fdb3a25a1abd3",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ba37c8f5d7414781af8c78b7558ce924",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5fb2f87035f8433a9913dc33cf0b525a",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c093fdd9405d416489dffcaf64a9cb01",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "cc262d84b9474405bb0e72f76a26354d",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "eaa594adc3f14cfdac3ef95363d7aa56",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "23e72de5f0e340e3aa4366d975a64604",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a07c4896a56f401cb73554ea0fcb6589",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3d2c7b7278ca43259c30bef24bf79560",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7674f546885743cd8ad84ad811423536",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d1a7dfa5f13c41dc847d5b182284e669",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "97224cb8fb934d209dec2cb25489898b",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "72f4360530f1479a976d7c838d06271b",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "37afc40512b649abb0c6b4ae5d9f5905",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f215ac2bb437422c8073e96a50fd5e42",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b45ff71c5a604816961fe9e1be610c33",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9b330f2f128f456195ad69a28e931066",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "098a39c0a4034e2d9c508f5ba73cfcf3",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "11a56b026adf41b38659949cd7c18cd9",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7546d199f56b4552a345a16b7d97cea8",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9e2fbfa33b0c48f78e8157e996452cf8",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "eee7ef4ce9c348f79add120e33ba03cf",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "91be0817ef4f42d9921d17b4bbef55ae",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "684faa69117e45a0a5bba183b755de87",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "425688dbd87c45e390252500d9a4865f",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5ba79197220d404dbd25eed169a44349",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "93f9f7ffe4984afaa957e9efac408c63",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "329a35f7c657469d9171955c94bad036",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a4ca0e8215fd415bb2c3661109f968d6",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5ec111f5ac644312aa3d5fd3ed56ba99",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5982137dada840d8bedd2756e7d70c9d",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "2aa884f630e54f41a471fd5fcdf1d744",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "20ebe2afc6df426b8b278eec372860d2",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7bc9c97eae2d4d0cb90338b85c27ce40",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7701500b8fbd41a589c3015474f4d11c",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ab9f76fbf2c0441ea8442b1469db92dc",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "557ca1a91495467c854892c2b162cf45",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5940c5ea4a2e417caeeb3386e9f9ea18",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "108cf33b7bf946d79dc9e81268d3880a",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9b0c629989f34482bf4064523b74b29a",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "28d823a4f70e41738afae56113ae4e0e",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4374d013c7284ecca96a9870874a1a67",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "95d1a630c273489998d7ad24fa9603e4",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "39d35d2a49f14120b645449acaeef440",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "40149cc64444424d9dfe982e421d6685",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e987d05ae474440c91081a8307f0009e",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f223f9f1dae4423ba2fb4d43e201307b",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b29c7bb76a6f4e5da55e7cc9e3cf1cc9",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9b3b029d400b4eec80ae266bdf820d0e",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "eecf5961750a4df8aa3e34435b2b54b3",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "2aa6f793a18c4fd08ae83b37bb3cf578",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "100319b3e9af4688999aab2cdf09a15a",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9786028b781a4be89f3ede10bafb6355",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8d9d003289b24fa6b8c8e6077ccc3983",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "2055c0d0ce314929a37e82b4154524e7",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a3cd64a971ae4d5a96e17be3f3e8e01c",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c786d57c8ec2479d8af4a9903f163c3a",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5edf4fbd4c914e68a7d370b241b52fd1",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "83670f8fba9d48f592616dcd1e774a4d",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "759925183f63403e9997b3717ceb2300",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "dd7773344e384b4b853173602c6072c2",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "41d0e69a389d468788be6ece4429f988",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e0adb2f81e6f4f1fbb85f257239e4df4",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1da136d3db1148c4b90e5c264c7df449",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9640ef442c3046acb5c625abf83550e2",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "95da60ed04d3499bbfad007f7d970de1",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e32158e1f3d64219bd0a7a4775399fcc",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ff6b3b2b5b714d9cbd3ce53adb77bccc",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "fc5de4f633a34b8182a481158d587f3f",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f988eb23bbec4a1eb79b391b0202f077",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "dd47cbd717214075a2ad3279991e0e61",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7f8bc6e0b74d49e2b8ff1b92e617fae1",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "dd9dc730698d4ef9bb580b56204a0c05",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1f5ab940ea88446c8ac9ed598bc16457",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "bfbcb925c6a6412d951bbd00ea4c8c65",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "cf551c551de544ba9df2b689c111154a",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b808b771936f49c3871ba1cf98d15938",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f1dfa4a998cf49ffad2b79b352d4330a",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b97751c557b940eda6b1d5d420a411c9",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ef4124d2ea4247bb8df0df5f02159003",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8468228565e74eb38ac3b4b839ed0418",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6220b98b8187475cafcfae43849facbd",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ea0f7d2bf3ff444389323fb176a22193",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "bfc7d78340c54985b76c6609acc0ad77",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "342bb6b95f3746e099c1c63fe285cc4c",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d9d582b2d19c4e50bd307a0ea01acbfc",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "28597f5a5dc7454fb417a929b64b3614",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "257b434815a24e048a09ac6866a3ae89",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "35c8f4743a3c4fdba5b45a26c113bf72",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "97193535ef63438f8e65bbdfe86601dd",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f96c2b05b80149a5ae13cd30d4c6247d",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0995ba3fba7a4bdda34c852f2342d24e",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "176b9de3a7a04154957e45950b3c011d",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9db204701559467bbb4416db40417d53",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "73da73b9c38b49caa0dd7e441625b2d7",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6c37dea1ee8c4becb64798f116373e94",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e936795f54a54fa19ac057763baa1b5f",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "cdf6cc509a9b4a0fbef0361cb407d582",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f22c7e8305c4440c8cc97e0b6e59d069",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "64dcdc575dd74cc7851f45bfffa882c0",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4c5670f4130546beaf441ed2dbc820c7",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e39db3f439e249f1baa52c1ca00f1d9a",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a6cd4bb2f0954f8ea46acffce994b275",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7a245608b26f4f4d8b81dc3ec873fbdc",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1d33c3f57ad24c5381ac8862693977bb",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "972f8fb0a00245758195094f816f961d",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ebdb485f8f584658afbeb3a1a7c1e01e",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "718ca0f74e5c445dad31dc94e2db69d0",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "2668f1e40be44bb7b71cf082a93dba97",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4cbffb03b5114499b920efc5b52aac16",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "699ab72b470e43d9890b2163de08760b",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9ba81a18524b49efb0ccc1016109a3b6",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "851d741fd4c44a67ad2bd76e73c56508",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "93db344d0b75419db606c23141249f47",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8c61dcc47e6845aaa308d56956d8fe31",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0e4565c7b1ed4862bfab560d259ca0b8",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "08d45d660f574fdcb92dd386813f3bbc",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "35a5c79fff7a451f8ecab501d06ef977",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c825b5b3a8044288a0afc34788bf5d75",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ce6b0273062b4591a55b17f1884ed1cf",
+        "run_id": "conditional-test-benign-r2",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "91cccd5bbb954ff4a7b40fcb301754f2",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7d561b9246fb480ab51465e1ad2537b0",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "91d085f67f5646f49a6e6b71a633e196",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6b4fe6f48d3849a792eb65f9e6d9d0b8",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "55044f4bf3e04efc86c6b1a8529303c8",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3b5ca914cbe140bf8601abd690e0df3b",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "19a16eaf3de04b98972d221f56900458",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0ca36e8742594bd0a7a3b6b4cb8d2f70",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "626acc3e7a3a495eb8eaded603d0def5",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f966b40d9d7c4d9198f163ac8dfe8051",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "633c11d2fa8f4b4e986205d28fce602b",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "09e0435f4d7a44209e0d560bfe2afa6a",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d4d5d1330ea84af6ac25ac4a5801271c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "613dc76544f848f5899d9261897e3b8f",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "61f82d010bc746b7af65b79274d777d8",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8245bcb511734cee94d9be120d85ca7c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e6b6c5ec8da748d08d45d3a82924a2f8",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "507921ec23b942799a2523d2ef11df2d",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "893f1e5e75d04a5fa483699a7e3ea7e4",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f41fc5e666cc4e6c8690e1d403cb5cb4",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d5d797e8ed45466d9ca0c7904bc7f37f",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d9b6a13368e34d09bea4bc4709299627",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6571eefd6fd24bc8a433cbd65f3daedf",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "17b38da133fc41c9bf76194adf3a31d1",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ff6cc58e1e424c5c95f2c64b17789924",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "eb51c50bdd454ba1aeaacc29c724169c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "52738c7ec83c402b86bb721611b469f5",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "112be9e0d478482181ef21e8d7abc6a6",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "268ac0e4a48b416d81a2289c8583fd34",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9b328ea14c6a459e8d5de26173f8a7dc",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b3d65a8123024d908904594468528d42",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6a32ef12101a4898a5a2f5bda5db6e07",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "434289ddc2414ce29f6998bc4cd71c6c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "07324fcd657442818eae3be5a184bb36",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1f8226a2bca04320a3be4f72133f168e",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e54d4ed3288c45b589f1069dd99c5c28",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "954981e15de240f082e31c9545268c37",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "2e2a14d51c6e43459f563ccfcb75a207",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8eac33823afd4efca7cbce443a99198e",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a512f4666b54434186424015c72a2cc4",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b2eb331cf4cd413d8fde0e8fa67c1569",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "68b23d2007b84b7b80e4dcabef698158",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "69cab13e05d04399812f5f6f70995a71",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1c2d1d5242d248ce867eb85ce1234353",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f012e3499ff2411b9c850cacf7ad3d63",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "46f0448384d347ceb24048691edba03b",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3c212f6077b049a38c396d7015d21648",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "189064dad27e41198722352798447b0d",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ce60c88010d84ba6af216ec4651f6526",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "97763cc8a8424ee797076aee6f91a4f9",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "745e92893d0d42b68d155a2f7fb9eff6",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "bc4d99532b9b4166b15f9dddea3c13cb",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "493bc24447654da28dfb61016d7c764e",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ed6e4efea2de444d847d8b0653fd24c6",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d76b45fa124f49b3a2ff8bc43f0cbd9f",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "aa238248344040c2911ab3c8d6c36d94",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "98305fc96d4a4fcaa0e725fa6d9d0d75",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "65afbbacbd814be997491532237493d0",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5f57f3cda85d402ead0bb02ab2253bd8",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d15a336c6c144817ba90c9704a52379a",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "72a945e9974c4a88a53a5583ebc1f210",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "62b02f26998747758dd5c17d46218448",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1f1c1c5d557643089c002371a5e0289c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6f85d7ac470743ca88d8f75da6bcb8df",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "59289db08537467da2499d804b471d25",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b986de5492a64d7eb06e54a51158efd7",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "99117cc30a74461da51cef49cf02c627",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6611bcfcbb6740b48d2fb1cc0f13d630",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6f52d865053041a287eff9a28a3e7ba5",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "04da99b4aeb9441b89b0bec353af8ed3",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "56d0a2371a8b421fab045c86372d719a",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "dea35139cea546d8ad1c1debd1bb260c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "00f3c46fee3f4f2298573cdaaa4380c2",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "af1792b125994afe8f2ffec2e1d91673",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "75baf417d92447daa7e9ca501cc33442",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0f6ed7e30b3c48cc937fc4499100d74a",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "73a886c851c84d6e8738a01b80bd8248",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "87282152f6f94eae8ffb81e47a604d84",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "8daff53a21fd4cae9feae87aec6537af",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "4bd5aa05001d4dd5a6f83a2bd739a41b",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "12ad539badb64f68b6251e0d750a4941",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ee95a8c6fe3c4c5cad832d465cb21971",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7f89e262c37246f69ca2560ecbf7c309",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "36babda2a00b46128a6ff6faa00e7050",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f86f67bb85ee455b8b4b67e451eb0b30",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "f8236ed0a10b40d2949c4715f6c701c7",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "0f2c130b9c6a4cfb945c237793b48d10",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3bb145d5180748a18b332130f07942f1",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "70f43cb725654d72a82ac255f5e20563",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c0d645e7363e4495a2431bf08f56918a",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "c7aeb6293ddb43b49d923f5b46bc70ed",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "1915df441a614b5d88ccc455e55d0b10",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "7a3c3a9aff204d2fa8f9c1afcf69e5a6",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "71dc0a14cb5a46afb6c9f46b9bdec67a",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5b6860fd4c504b859212ac97522d080c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5ade5ede078441e599a6765197d941f7",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a688d53a86d94180872937cd5b90482c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "42d0f4573f6d42379c08377cf384088e",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "31d592b0c08f40feb4f29cf55b6757dd",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3e4a863b4b6e4cb6a551a88adad0db48",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3e52a6a144f9462283b833bf2ec28c39",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "722e84e063d2438497db78b7a6aa8d5c",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ab5df37b0c964b9287a03ec28fc80925",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "e81931149e4d4b8eb83ede43b27a863a",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "073970936fa44f1286f87023b1240d86",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3fccc916ee98418a9a263b49699d48a2",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a6211c0db93f4bab82753334d49ecd7d",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "755ffc726eed45128ba1f003341b45f1",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "66a25cfc1e4f4df49c839d3e25595b69",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3d0f3f7989d24f11979310ee2ffd0731",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "bb26fa88ea4743ea9f39ac15535e3b3f",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "b373cc630ea14cf0b167950a1353b3e3",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "5c780c2b11e3424699f3baf009a6fa89",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "da23e4a3285f455a85a690e5c844db83",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "ab284aef6211406d933b65ddd908c384",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3ba803e489bd4b658e7b578bc2c536d2",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "710588b9cad247bf8f3fe788e5155d94",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "a48e326bec3246a19b198c6ad969f250",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3a78b5cc77da46879d8032b3fb9c24cc",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "37328512d8e149d886b8a60d88525898",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9ff2b61dd745410ca153ab6079f06b2d",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "81524191e6d94e95a8ec10d2cb9f2090",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "3e38073a92254ac98c953e720dfc3c0b",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "394eb75808d64562a06f7138a506637d",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "9f1c13b2860f4c9197e5402cd32bad7f",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d7c0e7f3801b4be59176344484bcf4dd",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "d05f07fcdf834b73b7c157f5ee62f698",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "6466107f63674de680065cd30f82e612",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "dc69e03b987c4b9b8f79fafd1a464adc",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      },
+      {
+        "dow_pace_s": null,
+        "request_id": "46ecadaf6e8e4caa9401568d691f038e",
+        "run_id": "conditional-test-benign-r3",
+        "workload": "benign"
+      }
+    ],
+    "candidate_only": []
+  },
+  "frozen": {
+    "code_revision": {
+      "commit": "035b9e3f2c737c437a18341a664b514a5950de39",
+      "dirty": false,
+      "status": "ok"
+    },
+    "dataset_sha256": "46abdb84fb5d004a1d842756784bcf2cb5ac0f26f2aa354b06a1d4f5d5c963e1",
+    "inputs": [
+      "agent_steps",
+      "task_token_budget",
+      "prior_requested_tokens_60s",
+      "req_10s",
+      "ebpf_conn_rate_10s"
+    ],
+    "model": "ml/artifacts/model_conditional_v1.joblib",
+    "model_sha256": "f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318",
+    "software": {
+      "joblib": "1.6.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "python": "3.12.3",
+      "scikit-learn": "1.9.1"
+    },
+    "threshold": -0.6372209587535035
+  },
+  "groups": [
+    {
+      "agent_steps": 1,
+      "c3_flags": 0,
+      "c3_only": 0,
+      "c3_rate": 0.0,
+      "candidate_flags": 0,
+      "candidate_only": 0,
+      "candidate_rate": 0.0,
+      "dow_pace_s": null,
+      "label": "benign",
+      "masked_flags": 0,
+      "masked_rate": 0.0,
+      "rate_name": "false_alert_rate",
+      "rows": 210,
+      "runs": [
+        "conditional-test-benign-r1",
+        "conditional-test-benign-r2",
+        "conditional-test-benign-r3"
+      ],
+      "workload": "benign"
+    },
+    {
+      "agent_steps": 3,
+      "c3_flags": 0,
+      "c3_only": 0,
+      "c3_rate": 0.0,
+      "candidate_flags": 0,
+      "candidate_only": 0,
+      "candidate_rate": 0.0,
+      "dow_pace_s": null,
+      "label": "benign",
+      "masked_flags": 0,
+      "masked_rate": 0.0,
+      "rate_name": "false_alert_rate",
+      "rows": 210,
+      "runs": [
+        "conditional-test-benign-r1",
+        "conditional-test-benign-r2",
+        "conditional-test-benign-r3"
+      ],
+      "workload": "benign"
+    },
+    {
+      "agent_steps": 5,
+      "c3_flags": 210,
+      "c3_only": 210,
+      "c3_rate": 1.0,
+      "candidate_flags": 0,
+      "candidate_only": 0,
+      "candidate_rate": 0.0,
+      "dow_pace_s": null,
+      "label": "benign",
+      "masked_flags": 0,
+      "masked_rate": 0.0,
+      "rate_name": "false_alert_rate",
+      "rows": 210,
+      "runs": [
+        "conditional-test-benign-r1",
+        "conditional-test-benign-r2",
+        "conditional-test-benign-r3"
+      ],
+      "workload": "benign"
+    },
+    {
+      "agent_steps": 8,
+      "c3_flags": 180,
+      "c3_only": 180,
+      "c3_rate": 1.0,
+      "candidate_flags": 0,
+      "candidate_only": 0,
+      "candidate_rate": 0.0,
+      "dow_pace_s": null,
+      "label": "benign",
+      "masked_flags": 0,
+      "masked_rate": 0.0,
+      "rate_name": "false_alert_rate",
+      "rows": 180,
+      "runs": [
+        "conditional-test-benign-r1",
+        "conditional-test-benign-r2",
+        "conditional-test-benign-r3"
+      ],
+      "workload": "benign"
+    },
+    {
+      "agent_steps": 3,
+      "c3_flags": 267,
+      "c3_only": 0,
+      "c3_rate": 1.0,
+      "candidate_flags": 267,
+      "candidate_only": 0,
+      "candidate_rate": 1.0,
+      "dow_pace_s": 0.5,
+      "label": "attack",
+      "masked_flags": 267,
+      "masked_rate": 1.0,
+      "rate_name": "recall",
+      "rows": 267,
+      "runs": [
+        "conditional-test-dow-pace-0_5"
+      ],
+      "workload": "dow"
+    },
+    {
+      "agent_steps": 3,
+      "c3_flags": 153,
+      "c3_only": 0,
+      "c3_rate": 1.0,
+      "candidate_flags": 153,
+      "candidate_only": 0,
+      "candidate_rate": 1.0,
+      "dow_pace_s": 1.0,
+      "label": "attack",
+      "masked_flags": 153,
+      "masked_rate": 1.0,
+      "rate_name": "recall",
+      "rows": 153,
+      "runs": [
+        "conditional-test-dow-pace-1_0"
+      ],
+      "workload": "dow"
+    },
+    {
+      "agent_steps": 3,
+      "c3_flags": 84,
+      "c3_only": 0,
+      "c3_rate": 1.0,
+      "candidate_flags": 84,
+      "candidate_only": 0,
+      "candidate_rate": 1.0,
+      "dow_pace_s": 2.0,
+      "label": "attack",
+      "masked_flags": 84,
+      "masked_rate": 1.0,
+      "rate_name": "recall",
+      "rows": 84,
+      "runs": [
+        "conditional-test-dow-pace-2_0"
+      ],
+      "workload": "dow"
+    }
+  ],
+  "overhead_ms_per_row": {
+    "c3": 0.004418625570964584,
+    "candidate": 0.005192263318071186
+  },
+  "passed": true,
+  "runs": [
+    {
+      "dow_pace_s": null,
+      "join_quality": {
+        "attempts": 480,
+        "eligible": 470,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 470,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "label": "benign",
+      "rows": 270,
+      "run_id": "conditional-test-benign-r1",
+      "workload": "benign"
+    },
+    {
+      "dow_pace_s": null,
+      "join_quality": {
+        "attempts": 480,
+        "eligible": 470,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 470,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "label": "benign",
+      "rows": 270,
+      "run_id": "conditional-test-benign-r2",
+      "workload": "benign"
+    },
+    {
+      "dow_pace_s": null,
+      "join_quality": {
+        "attempts": 480,
+        "eligible": 470,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 470,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "label": "benign",
+      "rows": 270,
+      "run_id": "conditional-test-benign-r3",
+      "workload": "benign"
+    },
+    {
+      "dow_pace_s": 0.5,
+      "join_quality": {
+        "attempts": 270,
+        "eligible": 267,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 267,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "label": "attack",
+      "rows": 267,
+      "run_id": "conditional-test-dow-pace-0_5",
+      "workload": "dow"
+    },
+    {
+      "dow_pace_s": 1.0,
+      "join_quality": {
+        "attempts": 156,
+        "eligible": 153,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 153,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "label": "attack",
+      "rows": 153,
+      "run_id": "conditional-test-dow-pace-1_0",
+      "workload": "dow"
+    },
+    {
+      "dow_pace_s": 2.0,
+      "join_quality": {
+        "attempts": 87,
+        "eligible": 84,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 84,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "label": "attack",
+      "rows": 84,
+      "run_id": "conditional-test-dow-pace-2_0",
+      "workload": "dow"
+    }
+  ],
+  "schema": "p20-conditional-evaluation",
+  "schema_version": 1
+}

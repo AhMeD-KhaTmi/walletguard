@@ -1,0 +1,80 @@
+[
+  {
+    "run_id": "conditional-test-benign-r1",
+    "workload": "benign",
+    "seed": 301,
+    "repetition": 1,
+    "users": 10,
+    "seconds": 120,
+    "journey": "fixed-v1",
+    "dow_pace_s": null,
+    "timeout_s": 25.0,
+    "manifest": "runs/conditional-test-benign-r1/manifest.json",
+    "features_sha256": "e5ae24d907efb0e914379fea35027b6700a467ba4e05e35fd4dc5414e8a71350"
+  },
+  {
+    "run_id": "conditional-test-benign-r2",
+    "workload": "benign",
+    "seed": 302,
+    "repetition": 2,
+    "users": 10,
+    "seconds": 120,
+    "journey": "fixed-v1",
+    "dow_pace_s": null,
+    "timeout_s": 25.0,
+    "manifest": "runs/conditional-test-benign-r2/manifest.json",
+    "features_sha256": "b306d3315412ce23fb06c4c78aedd296728d1f7d4158e0de15222d3d5a821815"
+  },
+  {
+    "run_id": "conditional-test-benign-r3",
+    "workload": "benign",
+    "seed": 303,
+    "repetition": 3,
+    "users": 10,
+    "seconds": 120,
+    "journey": "fixed-v1",
+    "dow_pace_s": null,
+    "timeout_s": 25.0,
+    "manifest": "runs/conditional-test-benign-r3/manifest.json",
+    "features_sha256": "886d37ef826a515fca3367d924a07a39d7460023c92298f541e4627549c7619f"
+  },
+  {
+    "run_id": "conditional-test-dow-pace-0_5",
+    "workload": "dow",
+    "seed": 401,
+    "repetition": 1,
+    "users": 3,
+    "seconds": 60,
+    "journey": null,
+    "dow_pace_s": 0.5,
+    "timeout_s": 15.0,
+    "manifest": "runs/conditional-test-dow-pace-0_5/manifest.json",
+    "features_sha256": "05c5070cf644243f8ffc862e32f5c811a5c7ed28217f48612707c633883e7f68"
+  },
+  {
+    "run_id": "conditional-test-dow-pace-1_0",
+    "workload": "dow",
+    "seed": 402,
+    "repetition": 1,
+    "users": 3,
+    "seconds": 60,
+    "journey": null,
+    "dow_pace_s": 1.0,
+    "timeout_s": 15.0,
+    "manifest": "runs/conditional-test-dow-pace-1_0/manifest.json",
+    "features_sha256": "f3e0d9f1cd9c017cf682c01bea4cadd83e30e9f4f14d63118f4aecfddcb30d08"
+  },
+  {
+    "run_id": "conditional-test-dow-pace-2_0",
+    "workload": "dow",
+    "seed": 403,
+    "repetition": 1,
+    "users": 3,
+    "seconds": 60,
+    "journey": null,
+    "dow_pace_s": 2.0,
+    "timeout_s": 15.0,
+    "manifest": "runs/conditional-test-dow-pace-2_0/manifest.json",
+    "features_sha256": "928255a970359770fdb7b22e2f6b4d08e6339b686a1602f813e280ec77bd8d3d"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "attack": "dow",
+  "client_timeout_s": 15.0,
+  "configured_seed": 403,
+  "derived_seed": 14644936220739975125,
+  "ip": "10.20.0.24",
+  "pid": 3150,
+  "target": "http://10.20.0.1:8000",
+  "workload": "dow"
+}

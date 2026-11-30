@@ -1,0 +1,183 @@
+{
+  "agent_steps": [
+    1,
+    3,
+    5,
+    8
+  ],
+  "calibration_percentile": 0.5,
+  "code_revision": {
+    "commit": "035b9e3f2c737c437a18341a664b514a5950de39",
+    "dirty": false,
+    "status": "ok"
+  },
+  "created_utc": "2026-11-30T18:16:56Z",
+  "dataset_sha256": "46abdb84fb5d004a1d842756784bcf2cb5ac0f26f2aa354b06a1d4f5d5c963e1",
+  "environment": {
+    "btf_available": true,
+    "cpu_count": 4,
+    "hostname": "p20",
+    "kernel": "6.8.0-149-generic",
+    "machine": "x86_64",
+    "os_release": {
+      "BUG_REPORT_URL": "https://bugs.launchpad.net/ubuntu/",
+      "HOME_URL": "https://www.ubuntu.com/",
+      "ID": "ubuntu",
+      "ID_LIKE": "debian",
+      "LOGO": "ubuntu-logo",
+      "NAME": "Ubuntu",
+      "PRETTY_NAME": "Ubuntu 24.04.5 LTS",
+      "PRIVACY_POLICY_URL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+      "SUPPORT_URL": "https://help.ubuntu.com/",
+      "UBUNTU_CODENAME": "noble",
+      "VERSION": "24.04.5 LTS (Noble Numbat)",
+      "VERSION_CODENAME": "noble",
+      "VERSION_ID": "24.04"
+    },
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39"
+  },
+  "estimator": {
+    "n_estimators": 100,
+    "n_jobs": 1,
+    "random_state": 42,
+    "transform": "directional-log1p",
+    "type": "IsolationForest"
+  },
+  "feature_version": 3,
+  "flags": {
+    "WAF_EBPF_SIGNALS": "1",
+    "WAF_ML": "0",
+    "WAF_MODE": "observe"
+  },
+  "input_order": [
+    "agent_steps",
+    "task_token_budget",
+    "prior_requested_tokens_60s",
+    "req_10s",
+    "ebpf_conn_rate_10s"
+  ],
+  "inputs": [
+    "agent_steps",
+    "task_token_budget",
+    "prior_requested_tokens_60s",
+    "req_10s",
+    "ebpf_conn_rate_10s"
+  ],
+  "journey": "fixed-v1",
+  "journey_cadence_s": 2.5,
+  "journey_script_sha256": "c7b81ba73fff55e84c8d575c9af114bb7a6fc151d40484d38a40b512348370ac",
+  "model_file": "model_conditional_v1.joblib",
+  "model_sha256": "f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318",
+  "notes": [
+    "frozen before any independent evaluation data was opened"
+  ],
+  "rows": {
+    "calibration": 540,
+    "fit": 540
+  },
+  "runs": {
+    "calibration": [
+      {
+        "agent_steps": [
+          1,
+          3,
+          5,
+          8
+        ],
+        "features_sha256": "a6b4d5a1054a7984245c2d3034883724226c3367bb724c6fef259754ef6b2dfd",
+        "join_quality": {
+          "attempts": 480,
+          "eligible": 470,
+          "excluded": [],
+          "fresh_coverage": 1.0,
+          "joined": 470,
+          "passed": true,
+          "request_id_coverage": 1.0,
+          "unknowns": 0
+        },
+        "manifest_sha256": "7c7c5e4fd322f9b771d36f35e2820d1b85ff430dcddb9f2f12b554f793b7d3a8",
+        "rows": 270,
+        "run_id": "benign-c1-cal-r1"
+      },
+      {
+        "agent_steps": [
+          1,
+          3,
+          5,
+          8
+        ],
+        "features_sha256": "0b8b7eff46f6d9a26b04bdd62c3f89ccfa08982100cac7c6aa5544249fe92acc",
+        "join_quality": {
+          "attempts": 480,
+          "eligible": 470,
+          "excluded": [],
+          "fresh_coverage": 1.0,
+          "joined": 470,
+          "passed": true,
+          "request_id_coverage": 1.0,
+          "unknowns": 0
+        },
+        "manifest_sha256": "62145cd7b0aae1ea0bed35e67300e4ef17394a38912c5d891d58eabda5136375",
+        "rows": 270,
+        "run_id": "benign-c1-cal-r2"
+      }
+    ],
+    "fit": [
+      {
+        "agent_steps": [
+          1,
+          3,
+          5,
+          8
+        ],
+        "features_sha256": "9ec0912e89c8754d6b01781763ca7a74a649bcb3d1cd110dbb83aab42081e4e6",
+        "join_quality": {
+          "attempts": 480,
+          "eligible": 470,
+          "excluded": [],
+          "fresh_coverage": 1.0,
+          "joined": 470,
+          "passed": true,
+          "request_id_coverage": 1.0,
+          "unknowns": 0
+        },
+        "manifest_sha256": "382c5f4603128ef722a4412db36cf3cc47ba39acad611a1ee29f7b830225691e",
+        "rows": 270,
+        "run_id": "benign-c1-fit-r1"
+      },
+      {
+        "agent_steps": [
+          1,
+          3,
+          5,
+          8
+        ],
+        "features_sha256": "367da1651a38ecc49643eaac9cc41a9299a6556d02fd5cc282173ebac1fa07b7",
+        "join_quality": {
+          "attempts": 480,
+          "eligible": 470,
+          "excluded": [],
+          "fresh_coverage": 1.0,
+          "joined": 470,
+          "passed": true,
+          "request_id_coverage": 1.0,
+          "unknowns": 0
+        },
+        "manifest_sha256": "313b0404dbc1bbe346abf52ff201ae7867eb2859a65074ca13074f7c7b5c9178",
+        "rows": 270,
+        "run_id": "benign-c1-fit-r2"
+      }
+    ]
+  },
+  "schema": "p20-conditional-model",
+  "schema_version": 1,
+  "seed": 42,
+  "software": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "python": "3.12.3",
+    "scikit-learn": "1.9.1"
+  },
+  "threshold": -0.6372209587535035
+}

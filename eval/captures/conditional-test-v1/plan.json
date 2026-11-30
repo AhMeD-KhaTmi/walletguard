@@ -1,0 +1,74 @@
+{
+  "schema": "p20-conditional-test-plan",
+  "schema_version": 1,
+  "frozen_model_sha256": "f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318",
+  "frozen_dataset_sha256": "46abdb84fb5d004a1d842756784bcf2cb5ac0f26f2aa354b06a1d4f5d5c963e1",
+  "jobs": [
+    {
+      "run_id": "conditional-test-benign-r1",
+      "workload": "benign",
+      "seed": 301,
+      "repetition": 1,
+      "users": 10,
+      "seconds": 120,
+      "journey": "fixed-v1",
+      "dow_pace_s": null,
+      "timeout_s": 25.0
+    },
+    {
+      "run_id": "conditional-test-benign-r2",
+      "workload": "benign",
+      "seed": 302,
+      "repetition": 2,
+      "users": 10,
+      "seconds": 120,
+      "journey": "fixed-v1",
+      "dow_pace_s": null,
+      "timeout_s": 25.0
+    },
+    {
+      "run_id": "conditional-test-benign-r3",
+      "workload": "benign",
+      "seed": 303,
+      "repetition": 3,
+      "users": 10,
+      "seconds": 120,
+      "journey": "fixed-v1",
+      "dow_pace_s": null,
+      "timeout_s": 25.0
+    },
+    {
+      "run_id": "conditional-test-dow-pace-0_5",
+      "workload": "dow",
+      "seed": 401,
+      "repetition": 1,
+      "users": 3,
+      "seconds": 60,
+      "journey": null,
+      "dow_pace_s": 0.5,
+      "timeout_s": 15.0
+    },
+    {
+      "run_id": "conditional-test-dow-pace-1_0",
+      "workload": "dow",
+      "seed": 402,
+      "repetition": 1,
+      "users": 3,
+      "seconds": 60,
+      "journey": null,
+      "dow_pace_s": 1.0,
+      "timeout_s": 15.0
+    },
+    {
+      "run_id": "conditional-test-dow-pace-2_0",
+      "workload": "dow",
+      "seed": 403,
+      "repetition": 1,
+      "users": 3,
+      "seconds": 60,
+      "journey": null,
+      "dow_pace_s": 2.0,
+      "timeout_s": 15.0
+    }
+  ]
+}

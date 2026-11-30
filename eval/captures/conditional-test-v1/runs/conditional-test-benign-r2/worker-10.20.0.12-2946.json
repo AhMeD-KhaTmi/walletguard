@@ -1,0 +1,10 @@
+{
+  "attack": null,
+  "client_timeout_s": 25.0,
+  "configured_seed": 302,
+  "derived_seed": 18351512096242078561,
+  "ip": "10.20.0.12",
+  "pid": 2946,
+  "target": "http://10.20.0.1:8000",
+  "workload": "benign"
+}

@@ -1,0 +1,803 @@
+INFO:     Started server process [2860]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52440 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52446 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52448 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52450 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52458 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52462 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52464 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52480 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52488 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52490 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52492 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44676 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44686 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44690 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44692 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44702 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44714 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44718 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44720 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44728 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44740 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44754 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44766 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44782 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44792 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44794 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44802 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44806 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44812 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44820 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44822 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44828 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44844 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44854 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44860 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44862 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44878 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44884 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44896 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44912 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44924 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44930 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44938 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44946 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44958 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44974 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44982 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:44984 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45000 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45006 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45008 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45020 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45026 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45038 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45054 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45056 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45058 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45060 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:45076 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54100 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54110 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54122 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54126 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54128 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54138 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54144 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54152 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54160 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54176 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54182 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54186 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54188 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54194 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54202 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54214 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54226 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54238 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54246 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54262 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54278 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54284 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54296 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54308 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54318 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54328 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54330 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54346 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54350 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54364 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54380 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54386 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54390 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54404 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54420 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54434 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54446 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54456 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54462 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54472 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54488 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54502 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54514 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54530 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54532 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54546 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54554 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54558 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:36946 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:36962 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:36964 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:36980 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:36984 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:36998 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37006 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37008 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37024 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37036 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37046 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37052 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37062 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37078 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37082 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37098 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37102 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37106 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37116 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37128 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37130 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37140 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37142 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37158 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37172 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37188 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37202 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37218 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37234 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37242 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37254 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37258 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37268 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37278 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37292 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37304 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37306 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37312 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37324 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37328 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37332 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37348 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37354 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37364 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37380 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37394 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37408 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:37424 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:49982 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:49988 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:49992 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:49994 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50008 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50016 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50018 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50022 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50034 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50040 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50054 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50068 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50080 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50088 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50100 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50106 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50122 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50132 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50140 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50154 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50164 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50180 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50186 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50188 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50194 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50198 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50208 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50222 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50226 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50230 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50238 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50240 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50254 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50260 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50262 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50270 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50276 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50286 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50298 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50306 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50312 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50322 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50338 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50354 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50356 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50370 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50382 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:50394 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46754 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46768 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46770 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46786 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46790 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46802 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46814 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46828 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46830 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46846 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46862 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46874 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46888 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46900 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46906 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46916 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46920 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46924 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46932 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46942 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46952 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46964 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46980 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46990 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:46994 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47000 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47004 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47012 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47016 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47026 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47038 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47048 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47064 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47080 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47088 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47098 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47102 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47116 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47120 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47126 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47132 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47134 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47142 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47144 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47156 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47160 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47172 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:47180 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55512 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55522 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55538 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55554 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55568 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55580 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55582 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55584 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55598 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55600 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55616 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55626 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55636 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55652 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55664 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55672 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55684 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55690 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55706 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55712 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55716 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55732 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55748 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55760 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55766 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55782 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55796 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55804 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55806 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55810 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55826 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55840 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55846 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55854 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55858 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55862 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55870 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55884 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55900 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55910 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55918 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55934 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55948 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55960 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55970 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:55972 - "GET /health HTTP/1.1" 200 OK
+INFO:     10.20.0.11:49336 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.11:49342 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:49354 - "GET /products?page=1&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:53136 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.12:53140 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:53146 - "GET /products?page=1&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:42450 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.13:42466 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:42480 - "GET /products?page=1&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:35784 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.14:35798 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:35800 - "GET /products?page=1&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:40182 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.15:40198 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:40206 - "GET /products?page=1&per_page=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46776 - "GET /_metrics/usage HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /login HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=5&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=12&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=14&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=16&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=19&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=21&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=23&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=26&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=28&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=30&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=33&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=35&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=37&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=40&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=2&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=4&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "GET /products?page=7&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38598 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39734 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38740 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34238 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34704 - "POST /chat HTTP/1.1" 200 OK
+INFO:     10.20.0.15:34252 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.11:39750 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.13:38600 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.14:34708 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     10.20.0.12:38744 - "GET /products?page=9&per_page=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47774 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47780 - "GET /_metrics/usage HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2860]

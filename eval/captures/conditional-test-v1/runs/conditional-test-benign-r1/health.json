@@ -1,0 +1,24 @@
+{
+  "status": "ok",
+  "waf_mode": "observe",
+  "dependencies": {
+    "redis": "ok",
+    "mock_llm": "ok",
+    "sensor_host": "ok"
+  },
+  "cost_is_simulated": true,
+  "agent_version": "context-loop-v1",
+  "tokenizer": "synthetic-whitespace-v1",
+  "active_agent_tasks": 0,
+  "sensor": {
+    "collection_enabled": true,
+    "host_status": "fresh"
+  },
+  "qualification_only": false,
+  "controls": {
+    "buckets": false,
+    "honeypot": false,
+    "ml": false,
+    "kernel": false
+  }
+}
