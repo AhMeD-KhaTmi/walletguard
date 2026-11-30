@@ -3,9 +3,13 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from eval.harness import JOURNEYS, kernel_probe_summary, workload_metadata
 from ml.evaluate_conditional import BENIGN_JOURNEYS, sha256_file
+from ml.evaluate_followup_fallback import load_fallback_run
 from ml.evaluate_kernel_pair import compare_context
+from scripts.collect_conditional_followup import command_for, expected_runs
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,3 +99,55 @@ def test_pair_refuses_unmatched_http_or_reservation_context():
     assert compare_context(control, churn)["controlled"] is False
     assert compare_context(control, churn)["different_http_or_reservation_context_rows"] == 1
     assert compare_context(control, {})["unpaired_control_rows"] == 1
+
+
+def test_pair_reports_source_window_uplift_only_for_aligned_rows():
+    key = ("10.20.0.11", 0, 0)
+    base = {"context": (3, 240, 0, 12), "relative_window_10s": 0,
+            "kernel_connections_10s": 1, "flag": False, "masked_flag": False}
+    probe = {**base, "kernel_connections_10s": 4, "flag": True}
+    report = compare_context({key: base}, {key: probe})
+    assert report["controlled"]
+    assert report["churn_mask_flag_changes_with_measured_connection_uplift"] == 1
+    assert report["per_source_relative_10s_windows"] == [{
+        "ip": key[0], "relative_window_10s": 0, "rows": 1,
+        "control_connections_10s": 1.0, "churn_connections_10s": 4.0}]
+    probe["relative_window_10s"] = 1
+    assert not compare_context({key: base}, {key: probe})["controlled"]
+
+
+def test_prospective_collector_has_exact_seven_run_matrix_and_no_enforcement(tmp_path):
+    jobs = expected_runs()
+    assert [(j["run_id"], j["seed"]) for j in jobs] == [
+        ("conditional-varied-benign-r1", 501),
+        ("conditional-varied-benign-r2", 502),
+        ("conditional-varied-benign-r3", 503),
+        ("conditional-kernel-keepalive-r1", 611),
+        ("conditional-kernel-churn-r1", 611),
+        ("conditional-varied-credential-r1", 701),
+        ("conditional-varied-scraping-r1", 702),
+    ]
+    args = SimpleNamespace(python="python3", redis_url="redis://127.0.0.1:6379/0",
+                           sensor_python="python3")
+    for job in jobs:
+        cmd = command_for(job, args, tmp_path)
+        assert cmd[cmd.index("--config") + 1] == "C1"
+        assert "--sensor" in cmd and cmd[cmd.index("--sensor-warmup") + 1] == "75"
+        assert cmd[cmd.index("--run-id") + 1] == job["run_id"]
+        assert cmd[cmd.index("--users") + 1] == str(job["users"])
+        assert cmd[cmd.index("--duration") + 1] == f"{job['seconds']}s"
+        assert ("--journey-connection-style" in cmd) == bool(job["style"])
+        assert "--dry-run" not in cmd
+
+
+def test_fallback_refuses_a_non_sensor_capture_without_scoring(tmp_path):
+    run_dir = tmp_path / "conditional-varied-scraping-r1"
+    run_dir.mkdir()
+    (run_dir / "manifest.json").write_text(json.dumps({
+        "run_id": run_dir.name, "invalid": False, "config": "C1",
+        "workload": "scraping",
+        "flags": {"WAF_MODE": "observe", "WAF_ML": "0", "WAF_EBPF_SIGNALS": "1"},
+        "sensor": {"status": "no_stop_record", "attached": None, "lost_events": 0},
+    }))
+    with pytest.raises(ValueError, match="sensor"):
+        load_fallback_run(tmp_path, run_dir.name, "scraping")

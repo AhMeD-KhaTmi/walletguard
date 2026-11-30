@@ -344,6 +344,16 @@ chat request UUID; the run manifest hashes the sidecars. After both *new*
 valid sensor-backed runs exist, `python3 -m ml.evaluate_kernel_pair` reports
 matched-context control/churn scores and flag changes (it does not fit a
 model). Neither run has yet been captured or qualifies C4.
+`scripts/collect_conditional_followup.py` first checks the frozen artifact,
+clean revision, and unchanged scorer source. Its `--dry-run` checks all seven
+predeclared jobs without creating captures; a measured invocation additionally
+requires `--run-id` and opens **only the next** job. It refuses an unindexed
+or altered previous run instead of overwriting it. Use an ignored
+`eval/runs/<new-followup-dir>` output and preserve the entire directory and
+driver logs; do not run a measured job until the VM checks and joint review
+of the prospective protocol are complete. The scorer's
+`--allow-revision-mismatch` acknowledges the collection code's post-freeze
+revision, never a model refit.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four

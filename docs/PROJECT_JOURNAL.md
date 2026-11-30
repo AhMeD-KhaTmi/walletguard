@@ -2464,3 +2464,23 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   context a controlled result. No new sensor values are fabricated. New VM
   regression/dry-run checks are pending; non-chat fallback and the matrix
   collector remain to be implemented before any measured follow-up.
+- The VM then reported **11 focused tests passed** at `10d82c7`, and both
+  90-second kernel-pair arms dry-ran all five sources/two users per source
+  without starting services or collecting data. Its audit-worktree `.venv`
+  helper symlink showed as untracked; `.gitignore` now ignores both a
+  virtualenv directory and a symlink so future provenance is clean.
+- Implemented the remaining prospective *offline* gates, still before any
+  follow-up traffic. `ml/evaluate_followup_fallback.py` verifies C1 sensor
+  archives, request joins, availability, WAF decisions and zero chat usage;
+  separately counts non-chat C3 fallback flags, objective outcomes and
+  unavailable sensor rows without calling them conditional detections.
+  `scripts/collect_conditional_followup.py` pins the seven IDs/seeds and
+  frozen model SHA, refuses scoring-source drift, dirty checkout, prior
+  capture changes, unindexed failures, and any measured job out of order;
+  it launches **one** requested job per invocation and stores per-file
+  hashes and benign accounting audits. The paired evaluator now separates
+  source/relative-window connection evidence from matched HTTP/reservation
+  context and cannot call a masked flag flip qualifying without a measured
+  connection uplift. Windows syntax/whitespace checks passed; Windows has
+  no pytest installation. VM regression and seven-job dry-run still need
+  verification. No follow-up run has been opened and C4 remains disabled.

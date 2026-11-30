@@ -52,6 +52,13 @@ def score_run(model, c3, run_dir: Path, run_id: str, style: str) -> tuple[dict, 
         values.sort(key=lambda row: (row["started_ms"], row["request_id"]))
         for index, value in enumerate(values):
             output[(*key, index)] = value
+    first_by_source = {}
+    for (ip, _, _), value in output.items():
+        first_by_source[ip] = min(first_by_source.get(ip, value["started_ms"]),
+                                  value["started_ms"])
+    for (ip, _, _), value in output.items():
+        value["relative_ms"] = value["started_ms"] - first_by_source[ip]
+        value["relative_window_10s"] = value["relative_ms"] // 10000
     changed = [value for value in output.values()
                if value["flag"] != value["masked_flag"]]
     deltas = [value["score"] - value["masked_score"] for value in output.values()]
@@ -63,7 +70,7 @@ def score_run(model, c3, run_dir: Path, run_id: str, style: str) -> tuple[dict, 
         "masked_flags": sum(value["masked_flag"] for value in output.values()),
         "c3_flags": sum(value["c3_flag"] for value in output.values()),
         "changed_flag_count": len(changed),
-        "changed_score_count": sum(delta < -1e-12 for delta in deltas),
+        "changed_score_count": sum(abs(delta) > 1e-12 for delta in deltas),
         "mean_score_delta_all_rows": mean(deltas) if deltas else None,
         "mean_connections_10s": (
             mean(value["kernel_connections_10s"] for value in output.values())
@@ -78,13 +85,44 @@ def compare_context(control: dict, churn: dict) -> dict:
     common = control_keys & churn_keys
     mismatched = [key for key in sorted(common)
                   if control[key]["context"] != churn[key]["context"]]
+    # Per-source, aligned relative windows are diagnostic, not interchangeable
+    # with a global mean that could be driven by a different client IP.
+    windows = {}
+    for key in sorted(common):
+        base, probe = control[key], churn[key]
+        if "relative_window_10s" not in base or "relative_window_10s" not in probe:
+            continue
+        if base["relative_window_10s"] != probe["relative_window_10s"]:
+            continue
+        bucket = windows.setdefault((key[0], base["relative_window_10s"]), {
+            "ip": key[0], "relative_window_10s": base["relative_window_10s"],
+            "rows": 0, "control_connections_10s": 0, "churn_connections_10s": 0,
+        })
+        bucket["rows"] += 1
+        bucket["control_connections_10s"] += base["kernel_connections_10s"]
+        bucket["churn_connections_10s"] += probe["kernel_connections_10s"]
+    per_source_windows = list(windows.values())
+    for window in per_source_windows:
+        count = window["rows"]
+        for name in ("control_connections_10s", "churn_connections_10s"):
+            window[name] = window[name] / count if count else None
+    shifted = [key for key in common
+               if control[key].get("relative_window_10s")
+               != churn[key].get("relative_window_10s")]
+    uplift_on_changed = [key for key in common
+                         if churn[key].get("flag") != churn[key].get("masked_flag")
+                         and churn[key].get("kernel_connections_10s", 0)
+                         > control[key].get("kernel_connections_10s", 0)]
     return {
         "matched_rows": len(common),
         "unpaired_control_rows": len(control_keys - churn_keys),
         "unpaired_churn_rows": len(churn_keys - control_keys),
         "different_http_or_reservation_context_rows": len(mismatched),
+        "different_relative_10s_window_rows": len(shifted),
+        "per_source_relative_10s_windows": per_source_windows,
+        "churn_mask_flag_changes_with_measured_connection_uplift": len(uplift_on_changed),
         "controlled": (control_keys == churn_keys and not mismatched
-                       and bool(common)),
+                       and not shifted and bool(common)),
     }
 
 
@@ -125,7 +163,7 @@ def main() -> int:
         "pairing": pairing,
         "qualifying_flag_flip_observed": (
             pairing["controlled"]
-            and churn_summary["changed_flag_count"] > 0
+            and pairing["churn_mask_flag_changes_with_measured_connection_uplift"] > 0
             and control_summary["changed_flag_count"] == 0),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
