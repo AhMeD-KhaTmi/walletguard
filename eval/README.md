@@ -338,6 +338,12 @@ fit/calibration journey and is not yet measured. The evaluator checks the
 declared benign journey script hash and the unchanged frozen model; when
 scoring on a later code commit, `--allow-revision-mismatch` must be
 explicitly recorded as a deviation from the original freeze revision.
+The separate `kernel-pair-v1` probe has paired keep-alive/churn arms: its
+sidecar records actual TCP-only attempts, their API source IP and the linked
+chat request UUID; the run manifest hashes the sidecars. After both *new*
+valid sensor-backed runs exist, `python3 -m ml.evaluate_kernel_pair` reports
+matched-context control/churn scores and flag changes (it does not fit a
+model). Neither run has yet been captured or qualifies C4.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four

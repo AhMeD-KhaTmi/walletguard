@@ -2449,3 +2449,18 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   Static syntax/plan checks passed on Windows; VM pytest and dry-run are
   pending. The kernel-pair journey, non-chat fallback and collector are
   **not yet implemented**, so no new run may be opened on this commit.
+- The varied-v1 metadata/plan regression checks and root-only harness dry-run
+  passed on the VM: **9 focused pytest checks**, five namespace commands with
+  two users each, `locust/varied_journey.py`, and no services/reset/traffic.
+  This verifies wiring only; it is not an independent benign acceptance run.
+- Continued *before any follow-up capture*: the prospective controlled
+  `kernel-pair-v1` journey fixes step3/output64/0.5-second cadence. Its churn
+  arm opens three additional **real** API TCP sockets per measured chat with
+  no HTTP payload; the keep-alive arm opens none. Both archive per-user
+  attempted/accepted/failed probe records with UUIDs. The harness rejects
+  missing/unmatched or failed probes and hashes their archives. A separate
+  offline comparison checks the exact frozen artifact with and without the
+  connection input, plus C3, and refuses to call unmatched HTTP/reservation
+  context a controlled result. No new sensor values are fabricated. New VM
+  regression/dry-run checks are pending; non-chat fallback and the matrix
+  collector remain to be implemented before any measured follow-up.

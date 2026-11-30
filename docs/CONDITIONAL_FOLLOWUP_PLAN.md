@@ -48,7 +48,7 @@ API/mock usage snapshot.
 |---|---|---|---|---|
 | `conditional-varied-benign-r1` to `-r3` | 501, 502, 503 | benign / `varied-v1` | 10 / 120 s | Independent varied legitimate chat, browsing and shared-source activity. |
 | `conditional-kernel-keepalive-r1` | 611 | benign control / `kernel-pair-v1` | 10 / 90 s | Controlled HTTP/chat schedule with normal pooled connections. |
-| `conditional-kernel-churn-r1` | 611 | controlled probe / `kernel-pair-v1` | 10 / 90 s | Same requests, sources, accounts, steps and schedule; only client connection-close behavior changes. |
+| `conditional-kernel-churn-r1` | 611 | controlled probe / `kernel-pair-v1` | 10 / 90 s | Same HTTP inputs, sources, accounts, steps and 0.5-second schedule; only client TCP behavior changes. |
 | `conditional-varied-credential-r1` | 701 | credential stuffing | 3 / 60 s | Labeled non-chat attack-family C3 fallback, not conditional-chat recall. |
 | `conditional-varied-scraping-r1` | 702 | scraping | 3 / 60 s | Labeled non-chat attack-family C3 fallback, not conditional-chat recall. |
 
@@ -65,10 +65,18 @@ definition; neither seeds nor traffic settings may be selected from the
 already-opened score table.
 
 The `kernel-pair-v1` comparison is **diagnostic**, not an eligible model fit
-or threshold calibration. Run IDs and all HTTP input fields must be matched
-apart from connection behavior; verify actual matched measured request
-counts and `req_10s`/reservation context before attributing a difference.
-Quantify `ebpf_conn_rate_10s` differences by source and time window. Compare
+or threshold calibration. Fix every chat to 3 agent steps and 64 requested
+output tokens with a 0.5-second user cadence. The control reuses HTTP
+connections; the churn arm explicitly closes its HTTP connection and opens
+exactly **three additional TCP connections to the API per measured chat**
+without sending HTTP requests. These extra accepted sockets, not synthetic
+Redis keys or fabricated feature values, make `accepted connections` differ
+from HTTP request counts. Record per-user/per-IP attempted/accepted TCP
+probe counts, errors, and archive hashes; refuse a run with lost sensor events
+or failed probes. All actual HTTP input fields must remain matched apart
+from connection behavior; verify matched measured request counts and
+`req_10s`/reservation context before attributing a difference. Quantify
+`ebpf_conn_rate_10s` differences by source and time window. Compare
 real-sensor scores/flags with the **same frozen model** scored with
 `mask_kernel=True`, alongside matched benign controls. If the connection
 channel does not produce a qualifying flag flip, report criterion 4 as

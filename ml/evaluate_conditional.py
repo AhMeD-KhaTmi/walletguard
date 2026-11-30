@@ -44,6 +44,7 @@ C3_DEFAULT = ROOT / "ml/artifacts/model_base_volume_v1.joblib"
 BENIGN_JOURNEYS = {
     "fixed-v1": ROOT / "locust/fixed_journey.py",
     "varied-v1": ROOT / "locust/varied_journey.py",
+    "kernel-pair-v1": ROOT / "locust/kernel_pair_journey.py",
 }
 
 
@@ -148,6 +149,16 @@ def load_test_run(runs_dir: pathlib.Path, run_id: str) -> dict:
         journey_sha = sha256_file(BENIGN_JOURNEYS[journey])
         if manifest.get("journey_script_sha256") != journey_sha:
             raise EvaluationError(f"{run_id}: journey script changed since the capture")
+        if journey == "kernel-pair-v1":
+            probes = manifest.get("kernel_probes") or {}
+            if probes.get("status") != "ok" or not probes.get("files"):
+                raise EvaluationError(f"{run_id}: kernel probe archive not verified")
+            for item in probes["files"]:
+                name = item.get("file")
+                if (not isinstance(name, str) or pathlib.Path(name).name != name
+                        or not (run_dir / name).is_file()
+                        or sha256_file(run_dir / name) != item.get("sha256")):
+                    raise EvaluationError(f"{run_id}: kernel probe archive changed")
     attempts = read_attempts(run_dir)
     job = {"split": "test", "run_id": run_id, "workload": manifest["workload"]}
     joined, quality = join_rows(attempts, features, job, run_id)

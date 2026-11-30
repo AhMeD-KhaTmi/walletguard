@@ -108,6 +108,13 @@ JOURNEYS = {
         "wait_s": [0.5, 2.5, 5.0],
         "connection_styles": ["keepalive", "close"],
     },
+    "kernel-pair-v1": {
+        "script": "locust/kernel_pair_journey.py",
+        "steps": [3],
+        "outputs": [64],
+        "wait_s": [0.5],
+        "connection_styles": ["keepalive", "churn"],
+    },
 }
 SETUP_GATED_WORKLOADS = {"dow"}
 SETUP_TIMEOUT_S = 45.0
@@ -230,9 +237,15 @@ def preflight(args, data: dict) -> list[str]:
             problems.append(f"journey workload missing: {JOURNEYS[args.journey]['script']}")
         if not math.isfinite(args.journey_cadence) or args.journey_cadence <= 0:
             problems.append("--journey-cadence must be positive and finite")
-        elif args.journey == "varied-v1" and args.journey_cadence != 2.5:
-            problems.append("varied-v1 has a fixed scripted gap schedule; "
+        elif args.journey in {"varied-v1", "kernel-pair-v1"} and args.journey_cadence != 2.5:
+            problems.append(f"{args.journey} has a fixed scripted gap schedule; "
                             "do not override --journey-cadence")
+    if getattr(args, "journey", None) == "kernel-pair-v1":
+        if getattr(args, "journey_connection_style", None) not in {"keepalive", "churn"}:
+            problems.append("kernel-pair-v1 requires --journey-connection-style "
+                            "keepalive or churn")
+    elif getattr(args, "journey_connection_style", None):
+        problems.append("--journey-connection-style is only valid with kernel-pair-v1")
     if getattr(args, "sensor", False):
         if args.config != "C1":
             problems.append("--sensor requires --config C1 (the C1+sensor data-collection variant)")
@@ -505,8 +518,57 @@ def sensor_summary(run_dir: pathlib.Path) -> dict:
     return {"status": "stopped" if stopped else "no_stop_record",
             "attached": attached, "stopped": stopped, "lost_events": lost,
             "log_file": log_path.name if log_path.is_file() else None,
-            "log_sha256": (hashlib.sha256(log_path.read_bytes()).hexdigest()
-                           if log_path.is_file() else None)}
+             "log_sha256": (hashlib.sha256(log_path.read_bytes()).hexdigest()
+                            if log_path.is_file() else None)}
+
+
+def kernel_probe_summary(run_dir: pathlib.Path, run_id: str, style: str,
+                         users: int) -> dict:
+    """Hash actual TCP-only attempts and join one probe record to each chat.
+
+    A failed/partial probe invalidates the controlled pair; absent files are
+    unavailable evidence, never interpreted as zero successful connections.
+    """
+    files = sorted(run_dir.glob("kernel-probes-*.jsonl"))
+    summary = {
+        "status": "invalid",
+        "files": [{"file": path.name,
+                   "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                  for path in files],
+        "rows": 0, "attempted": 0, "accepted": 0,
+    }
+    try:
+        if len(files) != users:
+            raise ValueError(f"expected {users} user probe files, got {len(files)}")
+        probes = [json.loads(line) for path in files
+                  for line in path.read_text(encoding="utf-8").splitlines() if line]
+        chats = [json.loads(line) for path in run_dir.glob("attempts-*.jsonl")
+                 for line in path.read_text(encoding="utf-8").splitlines() if line]
+        measured_chats = [row for row in chats
+                          if row.get("phase") == "measured" and row.get("route") == "/chat"]
+        chat_ids = [row.get("request_id") for row in measured_chats]
+        probe_ids = [row.get("request_id") for row in probes]
+        if (not chat_ids or not all(chat_ids)
+                or any(row.get("outcome") != "success" for row in measured_chats)
+                or len(set(chat_ids)) != len(chat_ids)
+                or len(probes) != len(chat_ids) or set(probe_ids) != set(chat_ids)):
+            raise ValueError("missing, duplicate or unmatched chat/probe request UUID")
+        expected = 3 if style == "churn" else 0
+        by_id = {row["request_id"]: row for row in measured_chats}
+        if any(row.get("run_id") != run_id or row.get("style") != style
+               or row.get("error") is not None
+               or row.get("attempted") != expected
+               or row.get("accepted") != expected
+               or row.get("ip") != by_id[row["request_id"]].get("ip")
+               or row.get("user_index") != by_id[row["request_id"]].get("user_index")
+               for row in probes):
+            raise ValueError("invalid TCP probe source/style/count or failed connect")
+        summary.update(status="ok", rows=len(probes),
+                       attempted=sum(row["attempted"] for row in probes),
+                       accepted=sum(row["accepted"] for row in probes))
+    except (ValueError, OSError, TypeError) as exc:
+        summary["reason"] = str(exc)
+    return summary
 
 
 def invalid_reasons(results: list[dict], late_traffic: bool) -> list[str]:
@@ -560,6 +622,7 @@ def workload_command(args, entry: dict, run_dir: pathlib.Path) -> tuple[list[str
         "P20_PER_PAGE": str(args.per_page),
         "P20_JOURNEY_PLAN": getattr(args, "journey", None) or "",
         "P20_JOURNEY_CADENCE_S": str(getattr(args, "journey_cadence", 2.5)),
+        "P20_JOURNEY_CONNECTION_STYLE": getattr(args, "journey_connection_style", None) or "",
         "P20_DEADLINE_S": str(_seconds(args.duration)),
         "P20_GATE_DIR": str(pathlib.Path(args.runs, args.run_id, "gate")),
         "P20_SETUP_GATE": "1" if gated else "0",
@@ -741,6 +804,13 @@ def workload_metadata(args) -> dict:
         "journey_wait_s": journey.get("wait_s") if journey else None,
         "journey_connection_styles": (journey.get("connection_styles")
                                       if journey else None),
+        "journey_connection_style": (getattr(args, "journey_connection_style", None)
+                                     if getattr(args, "journey", None) == "kernel-pair-v1"
+                                     else None),
+        "journey_extra_tcp_connections_per_chat": (
+            3 if getattr(args, "journey_connection_style", None) == "churn"
+            and getattr(args, "journey", None) == "kernel-pair-v1" else
+            0 if getattr(args, "journey", None) == "kernel-pair-v1" else None),
         "sensor_variant": bool(getattr(args, "sensor", False)),
         "sensor_warmup_s": (args.sensor_warmup if getattr(args, "sensor", False) else None),
     }
@@ -943,8 +1013,13 @@ def run(args) -> int:
             log(f"WARNING: traffic continued {(last_ms - budget_ms) / 1000:.1f}s past the budget")
         overran = [row["ns"] for row in results if row["overran"]]
         nonzero_exit = [row["ns"] for row in results
-                        if row["returncode"] not in (0, None)]
+                         if row["returncode"] not in (0, None)]
         reasons = invalid_reasons(results, late_traffic)
+        probes = (kernel_probe_summary(run_dir, args.run_id,
+                                      args.journey_connection_style, args.users)
+                  if getattr(args, "journey", None) == "kernel-pair-v1" else None)
+        if probes is not None and probes["status"] != "ok":
+            reasons.append("kernel_probe_evidence:" + probes.get("reason", "invalid"))
         app_evidence = None
         if args.config in {"C2", "C3"}:
             app_evidence = http_json(f"http://127.0.0.1:{args.api_port}/dashboard/evidence", timeout=20)
@@ -993,7 +1068,8 @@ def run(args) -> int:
                    "workers": read_worker_meta(run_dir),
                    "features": features,
                    "sensor": sensor_info,
-                   "sensor_events": sensor_events,
+                    "sensor_events": sensor_events,
+                    "kernel_probes": probes,
                    "waf_decisions_archived": decisions,
                    "bans_archived": bans,
                    "app_evidence_archived": app_evidence is not None,
@@ -1084,9 +1160,13 @@ def main() -> int:
                             help="perf ring pages per CPU; keep the production default")
     run_parser.add_argument("--journey", default=None,
                             help="benign only: declared deterministic journey "
-                                 "(fixed-v1 or varied-v1)")
+                                 "(fixed-v1, varied-v1, kernel-pair-v1)")
     run_parser.add_argument("--journey-cadence", type=float, default=2.5,
                             help="fixed journey: seconds between actions (must be positive)")
+    run_parser.add_argument("--journey-connection-style",
+                            choices=["keepalive", "churn"], default=None,
+                            help="kernel-pair-v1 only: matched pooled versus "
+                                 "explicit TCP churn diagnostic")
     args = parser.parse_args()
     args.model = args.model.resolve()
     if not math.isfinite(args.timeout) or args.timeout <= 0:
