@@ -19,6 +19,34 @@ from scripts.augmented_data import fresh
 from waf.features import FEATURE_VERSION
 
 
+def check_nonchat_usage(usage: dict, run_id: str) -> None:
+    """Require zero API chat usage and unchanged mock calls for a non-chat run.
+
+    ``GET /_metrics/usage`` returns ``{}`` when no chat request has ever been
+    charged, because the Redis hash is absent (``tests/test_baseline.py``
+    asserts this). An empty mapping therefore means zero usage. An unreachable
+    endpoint is recorded as ``null`` by the harness and still fails here, as
+    does any nonzero counter or changed mock call count.
+    """
+    after = usage.get("after")
+    mock_before = usage.get("mock_before")
+    mock_after = usage.get("mock_after")
+    if not (isinstance(after, dict) and isinstance(mock_before, dict)
+            and isinstance(mock_after, dict)):
+        raise ValueError(f"{run_id}: non-chat API/mock usage accounting failed")
+    try:
+        requests = int(after.get("requests", 0) or 0)
+        tokens_in = int(after.get("tokens_in", 0) or 0)
+        tokens_out = int(after.get("tokens_out", 0) or 0)
+        cost = float(after.get("cost_usd", 0) or 0)
+        calls_before = int(mock_before.get("calls", -1))
+        calls_after = int(mock_after.get("calls", -2))
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{run_id}: non-chat API/mock usage accounting failed") from exc
+    if requests or tokens_in or tokens_out or cost or calls_before != calls_after:
+        raise ValueError(f"{run_id}: non-chat API/mock usage accounting failed")
+
+
 def load_fallback_run(root: Path, run_id: str, expected_workload: str) -> tuple[list[dict], list[dict], dict]:
     path = root / run_id
     manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
@@ -83,13 +111,7 @@ def load_fallback_run(root: Path, run_id: str, expected_workload: str) -> tuple[
             or any(d.get("mode") != "observe" for d in decisions)):
         raise ValueError(f"{run_id}: incomplete/duplicate/non-observe WAF decisions")
     usage = json.loads(usage_path.read_text(encoding="utf-8"))
-    if (not isinstance(usage.get("after"), dict)
-            or not isinstance(usage.get("mock_before"), dict)
-            or not isinstance(usage.get("mock_after"), dict)
-            or int(usage["after"].get("requests", -1)) != 0
-            or int(usage["mock_after"].get("calls", -1))
-            != int(usage["mock_before"].get("calls", -2))):
-        raise ValueError(f"{run_id}: non-chat API/mock usage accounting failed")
+    check_nonchat_usage(usage, run_id)
     return [row for _, row in matched], measured, {
         "matched": len(matched), "measured": len(measured),
         "missing": len(measured) - len(matched),

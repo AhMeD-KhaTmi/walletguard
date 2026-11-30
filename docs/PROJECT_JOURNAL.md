@@ -2653,3 +2653,24 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   A v4 failure for a new reason stops the work: no automatic v5 and no
   retry-until-pass. VM tests, a seven-job no-traffic dry-run and joint review
   still precede any v4 traffic.
+- At `2c3187b` the VM passed **23** focused tests and the seven-job v4
+  no-traffic dry-run, then collected five indexed, valid v4 runs: three varied
+  benign, the keep-alive control and the churn arm. No model scores were
+  opened. The loop stopped at `conditional-v4-varied-credential-r1` on
+  `non-chat API/mock usage accounting failed`.
+- Read-only inspection of that unindexed capture found a clean manifest
+  (`invalid_reasons: []`), sensor stopped with zero loss, 5,292 resolved
+  measured `/login` attempts (4,779 fail, 513 success), 5,292 observe-mode
+  decisions, mock calls unchanged at 9, and API usage `{}` before and after.
+  The gate required an explicit `requests` key, but `hgetall` returns `{}`
+  when no chat was charged; the intended zero-usage invariant held. The
+  fallback gate is corrected in `check_nonchat_usage()` with unit coverage for
+  the absent-record pass and every nonzero/unknown rejection.
+- **V4 is interrupted at 5/7 and must not be resumed.** The collector binds
+  each capture's manifest to the collection revision and revalidates the
+  whole index, so a later revision cannot append run 6 or continue to
+  scraping; editing `index.json` by hand is forbidden. The credential capture
+  remains unindexed and scraping was never started. The five valid captures
+  are historical diagnostic evidence, excluded from a complete cohort. No v5
+  is declared; the corrected gate is available only for a future,
+  prospectively declared and jointly reviewed campaign.

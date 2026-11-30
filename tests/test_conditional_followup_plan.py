@@ -9,7 +9,7 @@ import pytest
 from scripts import collect_conditional_followup as collector
 from eval.harness import JOURNEYS, kernel_probe_summary, workload_metadata
 from ml.evaluate_conditional import BENIGN_JOURNEYS, sha256_file
-from ml.evaluate_followup_fallback import load_fallback_run
+from ml.evaluate_followup_fallback import check_nonchat_usage, load_fallback_run
 from ml.evaluate_kernel_pair import compare_context
 from scripts.collect_conditional_followup import command_for, expected_runs
 
@@ -221,6 +221,36 @@ def test_fallback_refuses_a_non_sensor_capture_without_scoring(tmp_path):
     }))
     with pytest.raises(ValueError, match="sensor"):
         load_fallback_run(tmp_path, run_dir.name, "scraping")
+
+
+def test_nonchat_usage_accepts_absent_api_record_as_zero():
+    # hgetall returns {} when no chat was charged, so absence means zero.
+    check_nonchat_usage(
+        {"after": {}, "mock_before": {"calls": 9}, "mock_after": {"calls": 9}},
+        "run")
+    check_nonchat_usage(
+        {"after": {"requests": "0", "tokens_in": "0", "tokens_out": "0",
+                   "cost_usd": "0.0"},
+         "mock_before": {"calls": 0}, "mock_after": {"calls": 0}},
+        "run")
+
+
+@pytest.mark.parametrize("usage", (
+    {"after": {"requests": "1"}, "mock_before": {"calls": 9},
+     "mock_after": {"calls": 9}},
+    {"after": {"tokens_out": "3"}, "mock_before": {"calls": 9},
+     "mock_after": {"calls": 9}},
+    {"after": {"cost_usd": "0.001"}, "mock_before": {"calls": 9},
+     "mock_after": {"calls": 9}},
+    {"after": {}, "mock_before": {"calls": 9}, "mock_after": {"calls": 8}},
+    {"after": {}, "mock_before": {}, "mock_after": {}},
+    {"after": None, "mock_before": {"calls": 9}, "mock_after": {"calls": 9}},
+    {"after": {"requests": "x"}, "mock_before": {"calls": 9},
+     "mock_after": {"calls": 9}},
+))
+def test_nonchat_usage_rejects_any_actual_or_unknown_use(usage):
+    with pytest.raises(ValueError, match="non-chat API/mock usage accounting failed"):
+        check_nonchat_usage(usage, "run")
 
 
 def test_collector_main_dry_runs_all_jobs_without_creating_evidence(

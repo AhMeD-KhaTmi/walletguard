@@ -379,6 +379,16 @@ is a client-lifecycle fix only. The separately declared
 [v4 matrix](../docs/CONDITIONAL_FOLLOWUP_V4_PLAN.md) uses new run IDs, a new
 output root, the same seeds and workloads, and the verified journey-script
 hash. The collector requires `--matrix v4`; no v4 capture exists.
+**Subsequent status:** v4 produced five indexed valid captures (three varied
+benign, keep-alive control, churn), then stopped at the credential fallback on
+a usage-gate false negative. The API usage hash is absent (`{}`) when no chat
+is charged; the gate now accepts that as zero in
+[`check_nonchat_usage`](../ml/evaluate_followup_fallback.py) while still
+rejecting any nonzero or unknown counter. V4 stays interrupted at 5/7 and
+cannot be resumed, because the collector binds each capture to the collection
+revision; see
+[the gate correction](../docs/CONDITIONAL_USAGE_GATE_CORRECTION.md). No v5 is
+declared and no v4 scores were opened.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four
