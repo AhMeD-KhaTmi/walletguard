@@ -72,3 +72,23 @@ def test_audit_refuses_accounting_or_provenance_mismatch(tmp_path):
     write(run / "sensor.log", "changed\n")
     with pytest.raises(ValueError, match="sensor.log hash mismatch"):
         audit_run(run, frozen)
+
+
+def test_audit_preserves_tiny_float_ledger_delta_without_hiding_it(tmp_path):
+    run, frozen = sample(tmp_path)
+    usage = json.loads((run / "usage.json").read_text())
+    usage["after"]["cost_usd"] = "0.00036000000000001"
+    write(run / "usage.json", usage)
+    result = audit_run(run, frozen)
+    assert result["client_cost_usd"] == "0.00036"
+    assert result["api_minus_client_usd"] == "1E-17"
+    assert result["cost_tolerance_usd"] == "1E-7"
+
+
+def test_audit_rejects_a_real_cost_discrepancy(tmp_path):
+    run, frozen = sample(tmp_path)
+    usage = json.loads((run / "usage.json").read_text())
+    usage["after"]["cost_usd"] = "0.000361"
+    write(run / "usage.json", usage)
+    with pytest.raises(ValueError, match="API and attempt costs differ beyond tolerance"):
+        audit_run(run, frozen)

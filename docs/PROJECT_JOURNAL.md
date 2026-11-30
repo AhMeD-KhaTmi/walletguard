@@ -2506,3 +2506,28 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   and stopping on invalid provenance, readiness, accounting or sensor loss.
   Freeze remains `035b9e3`; report the later collection-code revision
   explicitly, evaluate unchanged scores, and leave C4 disabled.
+- First measured follow-up attempt at clean `e008506`:
+  `conditional-varied-benign-r1` was captured under ignored
+  `eval/runs/conditional-followup-v1/runs/` but the collector **stopped
+  without writing `index.json`** because the original accounting gate
+  required exact equality between Redis's floating-point API cost and the
+  sum of six-decimal client response-header costs. The user preserved the
+  failed capture and reported 365 measured chats, manifest `invalid=false`,
+  sensor stopped with zero loss, API USD
+  `23.01842999999999909`, client-header and exact token-derived USD
+  `23.018430`, and mock-after-minus-before USD
+  `23.018429999999942007`. API minus client was
+  `-0.00000000000000091`; API minus mock `0.000000000000057083`.
+  These are far below the *existing* API/mock `0.0000001` tolerance, but
+  the initial gate failure remains part of the evidence. No candidate
+  scores were opened, no follow-up retry was made, and no new threshold,
+  workload or model was chosen from this capture.
+- A separate **post-capture audit-code correction** applies the existing
+  `0.0000001` USD tolerance to API/client aggregates while keeping integer
+  token, call, request UUID and WAF-charge checks exact; the revised audit
+  reports both decimal deltas rather than hiding them. Unit tests cover
+  a representation-only difference and a material mismatch. This does
+  not retroactively erase the collector's original failure or authorize
+  resuming the seven-run matrix: first verify the revised audit on the
+  preserved bytes, record its source revision and get explicit review
+  of how to handle the blocked campaign. C4 remains disabled.

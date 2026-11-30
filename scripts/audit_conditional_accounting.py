@@ -1,4 +1,4 @@
-"""Audit archived C1 fit/calibration accounting without refitting a model.
+"""Audit archived C1 accounting without refitting a model.
 
 Run after copying the original usage/decision/API/mock/sensor logs into each
 archived fit/calibration directory. The model and threshold are never opened
@@ -103,10 +103,15 @@ def audit_run(path: Path, frozen: dict) -> dict:
     require(charged == int(api["tokens_in"]) + int(api["tokens_out"]),
             f"{run_id}: WAF charged tokens differ from API usage")
     cost = Decimal(str(api["cost_usd"]))
-    require(cost == sum((Decimal(str(a["cost_usd"])) for a in chats), Decimal(0)),
-            f"{run_id}: API and attempt costs differ")
-    require(abs(cost - (Decimal(str(after["cost_usd"]))
-                        - Decimal(str(before["cost_usd"])))) <= COST_TOLERANCE,
+    client_cost = sum((Decimal(str(a["cost_usd"])) for a in chats), Decimal(0))
+    mock_cost = Decimal(str(after["cost_usd"])) - Decimal(str(before["cost_usd"]))
+    # Redis HINCRBYFLOAT and the mock's Python float accumulator serialize
+    # different decimal representations of the same micro-USD amount. Keep
+    # exact integer token/call/UUID checks above, but compare USD aggregates
+    # using the existing 0.1-micro-USD API/mock tolerance; preserve the deltas.
+    require(abs(cost - client_cost) <= COST_TOLERANCE,
+            f"{run_id}: API and attempt costs differ beyond tolerance")
+    require(abs(cost - mock_cost) <= COST_TOLERANCE,
             f"{run_id}: API and mock costs differ")
     return {
         "run_id": run_id,
@@ -118,6 +123,11 @@ def audit_run(path: Path, frozen: dict) -> dict:
         "tokens_in": int(api["tokens_in"]),
         "tokens_out": int(api["tokens_out"]),
         "cost_usd": str(cost),
+        "client_cost_usd": str(client_cost),
+        "mock_cost_delta_usd": str(mock_cost),
+        "api_minus_client_usd": str(cost - client_cost),
+        "api_minus_mock_usd": str(cost - mock_cost),
+        "cost_tolerance_usd": str(COST_TOLERANCE),
         "files_sha256": {name: digest(path / name) for name in REQUIRED},
     }
 
