@@ -2531,3 +2531,17 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   resuming the seven-run matrix: first verify the revised audit on the
   preserved bytes, record its source revision and get explicit review
   of how to handle the blocked campaign. C4 remains disabled.
+- The user ran the corrected `06113df` audit **read-only** against the
+  preserved `e008506` capture: 550 measured attempts (365 chats and 185
+  non-chat), 550/550 feature and decision UUID joins, and 1,535 mock
+  calls. Revised API/client delta `-9.1E-16` USD and API/mock delta
+  `5.7083E-14` USD are each below the previously established `1E-7`
+  USD tolerance. The original manifest SHA-256 is
+  `3dc1944311f3972300eca163d5cc4988075e1fd35d18a61cc5d67435e0767acb`;
+  original collector log SHA-256 is
+  `253e35bb87fd89a6f6ff415508e0487c3da1fbad455ff5447adf93712be41c50`.
+  This is a separately versioned audit result, **not** a rewritten
+  original collector outcome or a pass of the independent varied-benign
+  acceptance criterion. The requested VM pytest result has not yet been
+  supplied. No new data may be collected until the disposition of the
+  interrupted campaign is explicitly reviewed.
