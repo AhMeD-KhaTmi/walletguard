@@ -354,6 +354,15 @@ driver logs; do not run a measured job until the VM checks and joint review
 of the prospective protocol are complete. The scorer's
 `--allow-revision-mismatch` acknowledges the collection code's post-freeze
 revision, never a model refit.
+**Update after the first attempted run:** v1 stopped at the original
+exact-float-cost accounting gate, before an index was published. Preserve
+`eval/runs/conditional-followup-v1/` unchanged as an interrupted diagnostic.
+The separately declared [v2 matrix](../docs/CONDITIONAL_FOLLOWUP_V2_PLAN.md)
+uses new run IDs, the same traffic and seeds, and a versioned numeric audit
+rule. The collector now requires `--matrix v2` and the exact new output
+`eval/runs/conditional-followup-v2/`; it cannot resume v1. No v2 data exist
+yet, and a revised audit does not retroactively turn the original failure
+into a clean collector pass.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four

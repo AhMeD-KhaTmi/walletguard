@@ -1,9 +1,9 @@
-"""Collect one job at a time from the prospective seven-run follow-up matrix.
+"""Collect one job at a time from the prospective v2 seven-run matrix.
 
 The fixed model is verified *before* creating a directory or opening any
-follow-up data. Outputs belong under ignored eval/runs/ during collection so
-their untracked files do not mark later capture revisions dirty. Archive the
-finished directory separately without changing the originals.
+follow-up data. The interrupted v1 directory is never an output target or a
+source of fit/evaluation data. Outputs belong under ignored eval/runs/ during
+collection so their untracked files do not mark later revisions dirty.
 """
 
 from __future__ import annotations
@@ -28,17 +28,20 @@ from scripts.audit_conditional_accounting import audit_run
 FROZEN_SHA256 = "f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318"
 
 
-def expected_runs() -> list[dict]:
-    """IDs, seeds, roles and traffic definitions declared before capture."""
+def expected_runs(matrix: str = "v1") -> list[dict]:
+    """Keep the interrupted v1 matrix available for historical verification."""
+    if matrix not in {"v1", "v2"}:
+        raise ValueError(f"unknown prospective matrix {matrix!r}")
+    prefix = "conditional-" if matrix == "v1" else "conditional-v2-"
     jobs = [
-        {"run_id": f"conditional-varied-benign-r{rep}", "seed": 500 + rep,
+        {"run_id": f"{prefix}varied-benign-r{rep}", "seed": 500 + rep,
          "workload": "benign", "journey": "varied-v1", "style": None,
          "users": 10, "seconds": 120, "timeout": 25, "repetition": rep}
         for rep in (1, 2, 3)
     ]
     for style in ("keepalive", "churn"):
         jobs.append({
-            "run_id": f"conditional-kernel-{style}-r1", "seed": 611,
+            "run_id": f"{prefix}kernel-{style}-r1", "seed": 611,
             "workload": "benign", "journey": "kernel-pair-v1", "style": style,
             "users": 10, "seconds": 90, "timeout": 15, "repetition": 1,
         })
@@ -47,7 +50,7 @@ def expected_runs() -> list[dict]:
         ("scraping", "scraping", 702),
     ):
         jobs.append({
-            "run_id": f"conditional-varied-{name}-r1", "seed": seed,
+            "run_id": f"{prefix}varied-{name}-r1", "seed": seed,
             "workload": workload, "journey": None, "style": None,
             "users": 3, "seconds": 60, "timeout": 15, "repetition": 1,
         })
@@ -135,6 +138,8 @@ def validate_capture(out: Path, job: dict, revision: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--matrix", required=True, choices=["v2"],
+                        help="v1 is interrupted and cannot be resumed by this tool")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--redis-url", required=True)
     parser.add_argument("--python", default=str(ROOT / ".venv/bin/python"))
@@ -170,12 +175,15 @@ def main() -> int:
     if check.returncode != 0:
         raise ValueError("frozen scoring/feature code changed; do not open follow-up data")
     out = args.out.resolve()
-    if not out.is_relative_to((ROOT / "eval/runs").resolve()):
-        raise ValueError("collect under ignored eval/runs/ to keep each revision clean")
-    jobs = expected_runs()
+    if out != (ROOT / "eval/runs/conditional-followup-v2").resolve():
+        raise ValueError("v2 must use the new ignored eval/runs/conditional-followup-v2 "
+                         "directory; never reuse interrupted v1")
+    jobs = expected_runs(args.matrix)
     if args.dry_run:
         if args.run_id:
             raise ValueError("--dry-run checks every job; omit --run-id")
+        if out.exists():
+            raise ValueError(f"v2 output already exists; preserve it: {out}")
         for job in jobs:
             command = command_for(job, args, out) + ["--dry-run"]
             print(f"DRY RUN {job['run_id']}: {' '.join(command)}", flush=True)
@@ -187,11 +195,21 @@ def main() -> int:
     if not args.run_id or args.run_id not in {job["run_id"] for job in jobs}:
         raise ValueError("choose exactly one predeclared --run-id")
     plan = {
-        "schema": "p20-conditional-followup-plan", "schema_version": 1,
+        "schema": "p20-conditional-followup-plan", "schema_version": 2,
+        "matrix_id": "conditional-followup-v2",
         "model_sha256": frozen["manifest"]["model_sha256"],
         "frozen_revision": frozen["manifest"]["code_revision"],
         "collection_revision": revision,
         "revision_mismatch_explicit": True,
+        "supersedes_interrupted_v1": {
+            "original_run_id": "conditional-varied-benign-r1",
+            "original_manifest_sha256": (
+                "3dc1944311f3972300eca163d5cc4988075e1fd35d18a61cc5d67435e0767acb"),
+            "original_driver_log_sha256": (
+                "253e35bb87fd89a6f6ff415508e0487c3da1fbad455ff5447adf93712be41c50"),
+            "reason": "original collector stopped on exact floating-point cost equality",
+            "included_in_v2_acceptance": False,
+        },
         "jobs": jobs,
     }
     plan_path = out / "plan.json"

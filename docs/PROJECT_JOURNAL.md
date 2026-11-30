@@ -2545,3 +2545,16 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   acceptance criterion. The requested VM pytest result has not yet been
   supplied. No new data may be collected until the disposition of the
   interrupted campaign is explicitly reviewed.
+- Member B selected the **new independent campaign** rather than an amended
+  continuation. Before collecting any new data,
+  `CONDITIONAL_FOLLOWUP_V2_PLAN.md` declares seven *new* v2 run IDs in an
+  isolated `eval/runs/conditional-followup-v2/` directory, reuses the same
+  501/502/503, 611, 701/702 seeds and committed traffic scripts without
+  examining model scores, and applies only the precommitted `1E-7` USD
+  aggregate-cost tolerance. `scripts/collect_conditional_followup.py`
+  now requires explicit `--matrix v2`, refuses the v1 output and binds
+  the new plan/IDs and v1 diagnostic hashes before opening traffic.
+  Unit coverage checks seven v2 jobs, dry-run wiring and v1-path refusal.
+  No v2 captures exist. The user pasted the read-only audit output but
+  **not** the VM pytest result for the corrected auditor; focused VM tests
+  and a v2 no-traffic dry-run are required before first v2 collection.

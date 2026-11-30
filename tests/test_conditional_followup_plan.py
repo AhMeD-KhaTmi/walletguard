@@ -118,16 +118,21 @@ def test_pair_reports_source_window_uplift_only_for_aligned_rows():
 
 
 def test_prospective_collector_has_exact_seven_run_matrix_and_no_enforcement(tmp_path):
-    jobs = expected_runs()
+    historical = expected_runs("v1")
+    assert historical[0]["run_id"] == "conditional-varied-benign-r1"
+    jobs = expected_runs("v2")
     assert [(j["run_id"], j["seed"]) for j in jobs] == [
-        ("conditional-varied-benign-r1", 501),
-        ("conditional-varied-benign-r2", 502),
-        ("conditional-varied-benign-r3", 503),
-        ("conditional-kernel-keepalive-r1", 611),
-        ("conditional-kernel-churn-r1", 611),
-        ("conditional-varied-credential-r1", 701),
-        ("conditional-varied-scraping-r1", 702),
+        ("conditional-v2-varied-benign-r1", 501),
+        ("conditional-v2-varied-benign-r2", 502),
+        ("conditional-v2-varied-benign-r3", 503),
+        ("conditional-v2-kernel-keepalive-r1", 611),
+        ("conditional-v2-kernel-churn-r1", 611),
+        ("conditional-v2-varied-credential-r1", 701),
+        ("conditional-v2-varied-scraping-r1", 702),
     ]
+    assert [j["seed"] for j in jobs] == [j["seed"] for j in historical]
+    with pytest.raises(ValueError, match="unknown prospective matrix"):
+        expected_runs("unplanned")
     args = SimpleNamespace(python="python3", redis_url="redis://127.0.0.1:6379/0",
                            sensor_python="python3")
     for job in jobs:
@@ -172,9 +177,9 @@ def test_collector_main_dry_runs_all_jobs_without_creating_evidence(
     monkeypatch.setattr(collector, "ROOT", tmp_path)
     monkeypatch.setattr(collector, "verify_frozen", lambda *a: frozen)
     monkeypatch.setattr(collector.subprocess, "run", fake_run)
-    out = tmp_path / "eval/runs/new-followup"
+    out = tmp_path / "eval/runs/conditional-followup-v2"
     monkeypatch.setattr("sys.argv", [
-        "collector", "--out", str(out),
+        "collector", "--matrix", "v2", "--out", str(out),
         "--redis-url", "redis://127.0.0.1:6379/0",
         "--allow-revision-mismatch", "--dry-run",
     ])
@@ -182,7 +187,7 @@ def test_collector_main_dry_runs_all_jobs_without_creating_evidence(
     assert len(calls) == 8  # frozen-code diff check + seven harness preflights
     assert all("--dry-run" in command for command in calls[1:])
     assert [command[command.index("--run-id") + 1] for command in calls[1:]] == [
-        job["run_id"] for job in expected_runs()]
+        job["run_id"] for job in expected_runs("v2")]
     assert not out.exists()
 
 
@@ -199,22 +204,52 @@ def test_collector_existing_plan_requires_next_job_not_overwrite(
     monkeypatch.setattr(collector, "verify_frozen", lambda *a: frozen)
     monkeypatch.setattr(
         collector.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0))
-    out = tmp_path / "eval/runs/new-followup"
+    out = tmp_path / "eval/runs/conditional-followup-v2"
     (out / "runs").mkdir(parents=True)
     (out / "plan.json").write_text(json.dumps({
-        "schema": "p20-conditional-followup-plan", "schema_version": 1,
+        "schema": "p20-conditional-followup-plan", "schema_version": 2,
+        "matrix_id": "conditional-followup-v2",
         "model_sha256": collector.FROZEN_SHA256,
         "frozen_revision": frozen["manifest"]["code_revision"],
         "collection_revision": frozen["revision"],
         "revision_mismatch_explicit": True,
-        "jobs": expected_runs(),
+        "supersedes_interrupted_v1": {
+            "original_run_id": "conditional-varied-benign-r1",
+            "original_manifest_sha256": (
+                "3dc1944311f3972300eca163d5cc4988075e1fd35d18a61cc5d67435e0767acb"),
+            "original_driver_log_sha256": (
+                "253e35bb87fd89a6f6ff415508e0487c3da1fbad455ff5447adf93712be41c50"),
+            "reason": "original collector stopped on exact floating-point cost equality",
+            "included_in_v2_acceptance": False,
+        },
+        "jobs": expected_runs("v2"),
     }))
     (out / "index.json").write_text("[]")
     monkeypatch.setattr("sys.argv", [
-        "collector", "--out", str(out), "--redis-url",
+        "collector", "--matrix", "v2", "--out", str(out), "--redis-url",
         "redis://127.0.0.1:6379/0", "--allow-revision-mismatch",
-        "--run-id", "conditional-varied-benign-r2",
+        "--run-id", "conditional-v2-varied-benign-r2",
     ])
     with pytest.raises(ValueError, match="next predeclared run"):
         collector.main()
-    assert not (out / "conditional-varied-benign-r2.log").exists()
+    assert not (out / "conditional-v2-varied-benign-r2.log").exists()
+
+
+def test_v2_collector_refuses_the_interrupted_v1_path(tmp_path, monkeypatch):
+    frozen = {
+        "manifest": {"model_sha256": collector.FROZEN_SHA256,
+                     "code_revision": {"commit": "freeze"}},
+        "revision": {"commit": "collection", "dirty": False},
+    }
+    monkeypatch.setattr(collector, "ROOT", tmp_path)
+    monkeypatch.setattr(collector, "verify_frozen", lambda *a: frozen)
+    monkeypatch.setattr(
+        collector.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0))
+    old = tmp_path / "eval/runs/conditional-followup-v1"
+    monkeypatch.setattr("sys.argv", [
+        "collector", "--matrix", "v2", "--out", str(old),
+        "--redis-url", "redis://127.0.0.1:6379/0",
+        "--allow-revision-mismatch", "--dry-run",
+    ])
+    with pytest.raises(ValueError, match="never reuse interrupted v1"):
+        collector.main()
