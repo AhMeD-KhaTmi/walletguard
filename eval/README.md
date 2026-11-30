@@ -100,7 +100,10 @@ runs the three attacks together with no setup phase. Both are single rows whose 
 aggregated across attack types — per-attack ASR comes from the separated workloads, and
 `unique_objectives` is reported as unavailable in those rows rather than invented.
 
-`C3` and `C4` are refused on purpose: there is no trained model and no kernel layer yet.
+`C3` requires the compatible frozen model selected by `--model`. `C4` remains refused
+until the augmented detector and joint IT-1..IT-6 qualification have passed. For
+prospective augmented-model collection only, `C1 --sensor` is the authorized C1
+variant (`observe`, ML off, real eBPF signals on); it does not create a sixth config.
 `--dry-run` prints the exact commands without resetting or starting anything.
 `--no-netns` runs from the host address and is only for a local smoke test.
 
@@ -214,7 +217,59 @@ Every workload honours `P20_RUN_ID`, `P20_RUNS_DIR`, `P20_SEED`, `P20_TIMEOUT` a
 `P20_EXPECT_IP`. The expected address check makes a mis-targeted namespace fail loudly
 instead of producing measurements from the wrong source IP.
 
-## 7. Status
+## 7. Sensor-backed conditional model workflow
+
+The augmented detector is collected, frozen and evaluated in that order. The frozen
+artifact and its manifest are written together, and every later step refuses to run if
+the artifact hash, input order, feature version, dependency versions or code revision no
+longer match. Fit, calibration and independent captures use the deterministic
+`fixed-v1` journey (`locust/fixed_journey.py`), whose agent-step groups are 1, 3, 5 and 8.
+
+```bash
+# 1) Two disjoint fitting runs and two disjoint calibration runs.
+#    Each run needs at least 75s of real warm-up traffic, so the 60s host window is honest.
+sudo .venv/bin/python eval/harness.py --runs eval/runs run --config C1 --sensor \
+    --workload benign --journey fixed-v1 --users 10 --duration 120s \
+    --run-id benign-c1-fit-r1
+sudo .venv/bin/python eval/harness.py --runs eval/runs run --config C1 --sensor \
+    --workload benign --journey fixed-v1 --users 10 --duration 120s \
+    --run-id benign-c1-fit-r2
+sudo .venv/bin/python eval/harness.py --runs eval/runs run --config C1 --sensor \
+    --workload benign --journey fixed-v1 --users 10 --duration 120s \
+    --run-id benign-c1-cal-r1
+sudo .venv/bin/python eval/harness.py --runs eval/runs run --config C1 --sensor \
+    --workload benign --journey fixed-v1 --users 10 --duration 120s \
+    --run-id benign-c1-cal-r2
+
+# 2) Freeze on the clean revision that produced every capture. This must complete
+#    before any held-out run is opened; it fails on a dirty tree or mixed revisions.
+.venv/bin/python -m ml.freeze_conditional --runs eval/runs \
+    --fit benign-c1-fit-r1 benign-c1-fit-r2 \
+    --calibration benign-c1-cal-r1 benign-c1-cal-r2 \
+    --out ml/artifacts/model_conditional_v1.joblib
+
+# 3) Predeclared held-out matrix: three benign runs and DoW at 0.5/1.0/2.0s.
+#    The script verifies the frozen artifact before creating any output directory.
+sudo .venv/bin/python scripts/collect_model_test.py \
+    --out eval/captures/conditional-test-v1 \
+    --redis-url redis://127.0.0.1:6379/0 \
+    --frozen-manifest ml/artifacts/model_conditional_v1.json
+
+# 4) Score the frozen candidate and C3 on identical held-out rows.
+.venv/bin/python -m ml.evaluate_conditional \
+    --runs eval/captures/conditional-test-v1/runs \
+    --run conditional-test-benign-r1 conditional-test-benign-r2 \
+          conditional-test-benign-r3 conditional-test-dow-pace-0_5 \
+          conditional-test-dow-pace-1_0 conditional-test-dow-pace-2_0 \
+    --out eval/results/conditional-eval.json
+```
+
+`ml/evaluate_conditional.py` also reports a kernel-mask ablation (the same model scored
+without the connection channel) and per-group C3-only/candidate-only rows, so a recall
+change cannot hide behind aggregate numbers. The evaluation report keeps the frozen hash,
+code revision and dependency versions it was produced under.
+
+## 8. Status
 
 Implemented and unit-tested: identity plan, namespace command generation, credential
 generator, objective predicates, attempt records, aggregation maths, label file.

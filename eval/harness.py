@@ -2,8 +2,9 @@
 
 This is Member A's config orchestration. It refuses to pretend:
 
-* C4 is rejected until the kernel layer exists, and C3 is rejected without a compatible
-  model file - the same readiness rules the application enforces;
+* C4 is rejected until the accepted augmented model and joint IT-1..IT-6 qualification
+  exist, and C3 is rejected without a compatible model file - the same readiness rules
+  the application enforces;
 * services are started with explicit flags for the requested config, then `/health`
   is used to confirm the *effective* mode rather than trusting the environment;
 * the allowlist is checked before traffic, because an exempted measured address
@@ -45,6 +46,10 @@ from waf.features import FEATURE_VERSION
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 OVERRUN_GRACE_S = 20.0
+# Match waf/config.py: the sensor republishes every 1s, but the harness waits with
+# the same ages the application itself uses so a capture cannot outrun readiness.
+SENSOR_IP_MAX_AGE_MS = 3000
+SENSOR_HOST_MAX_AGE_MS = 5000
 
 CONFIGS = {
     "C0": {"WAF_MODE": "off", "WAF_BUCKETS": "0", "WAF_HONEYPOT": "0",
@@ -58,8 +63,26 @@ CONFIGS = {
     "C4": {"WAF_MODE": "enforce", "WAF_BUCKETS": "1", "WAF_HONEYPOT": "1",
            "WAF_ML": "1", "WAF_EBPF_SIGNALS": "1"},
 }
-BLOCKED_CONFIGS = {"C4": "C4 is blocked: the eBPF sensor/XDP integration does not exist yet, "
-                         "so WAF_EBPF_SIGNALS=1 is refused by the application"}
+BLOCKED_CONFIGS = {"C4": "C4 is blocked: the accepted augmented model and joint IT-1..IT-6 "
+                         "qualification are not complete, so the harness has no qualified "
+                         "manifest for WAF_C4_QUALIFY"}
+
+
+def flags_for(args) -> dict:
+    """Effective env flags for this run.
+
+    ``--sensor`` is the MASTER_PLAN 2.1 C1 data-collection variant: observe mode,
+    ML off, kernel signals on. It is not a sixth configuration and must not be
+    recorded as one.
+    """
+    flags = dict(CONFIGS[args.config])
+    if getattr(args, "sensor", False):
+        if args.config != "C1":
+            raise ValueError("--sensor is only valid with --config C1")
+        flags["WAF_EBPF_SIGNALS"] = "1"
+    return flags
+
+
 WORKLOADS = {
     "benign": ("locust/benign.py", 5, "benign"),
     "credential_stuffing": ("locust/attack_credential_stuffing.py", 3, "credential_stuffing"),
@@ -131,6 +154,25 @@ def redis_client(redis_url: str):
                                 socket_connect_timeout=2, socket_timeout=3)
 
 
+def wait_for_schema(redis_url: str, process: subprocess.Popen, seconds: float = 20.0) -> None:
+    """Wait for app startup to establish schema v2 before the sensor connects."""
+    client = redis_client(redis_url)
+    deadline = time.time() + seconds
+    try:
+        while time.time() < deadline:
+            if process.poll() is not None:
+                raise RuntimeError("API exited before establishing Redis schema v2")
+            try:
+                if client.get("p20:meta:schema_version") == "2":
+                    return
+            except Exception:  # Redis readiness is reported after the bounded wait.
+                pass
+            time.sleep(.1)
+    finally:
+        client.close()
+    raise RuntimeError("API did not establish Redis schema v2 before sensor attachment")
+
+
 def preflight(args, data: dict) -> list[str]:
     problems: list[str] = []
     if args.config == "C3" and not args.model.is_file():
@@ -165,6 +207,29 @@ def preflight(args, data: dict) -> list[str]:
             problems.append(f"credential dataset missing: {creds}; run locust/data/make_creds.py")
     if not shutil.which("locust") and not (REPO / ".venv/bin/locust").exists():
         problems.append("locust is not installed (pip install -r locust/requirements.txt)")
+    if getattr(args, "journey", None):
+        if args.workload != "benign":
+            problems.append("--journey is only valid with --workload benign")
+        if args.journey != "fixed-v1":
+            problems.append(f"unknown journey plan {args.journey!r}; only fixed-v1 is defined")
+        if not (REPO / "locust" / "fixed_journey.py").is_file():
+            problems.append("fixed journey workload missing: locust/fixed_journey.py")
+        if not math.isfinite(args.journey_cadence) or args.journey_cadence <= 0:
+            problems.append("--journey-cadence must be positive and finite")
+    if getattr(args, "sensor", False):
+        if args.config != "C1":
+            problems.append("--sensor requires --config C1 (the C1+sensor data-collection variant)")
+        if not math.isfinite(args.sensor_warmup) or args.sensor_warmup < 75:
+            problems.append("--sensor-warmup must be finite and at least 75 seconds")
+        if (not 1 <= args.sensor_perf_pages <= 1024
+                or args.sensor_perf_pages & (args.sensor_perf_pages - 1)):
+            problems.append("--sensor-perf-pages must be a power of two within [1, 1024]")
+        if not (REPO / "ebpf" / "sensor.py").is_file():
+            problems.append("sensor missing: ebpf/sensor.py")
+        if os.geteuid() != 0:
+            problems.append("the eBPF sensor needs root; run the harness with sudo")
+        if shutil.which(args.sensor_python) is None:
+            problems.append(f"sensor interpreter not found: {args.sensor_python}")
     return problems
 
 
@@ -246,6 +311,187 @@ def snapshot_features(redis_url: str, path: pathlib.Path) -> dict:
             "stream": "p20:stream:waf_features"}
 
 
+def snapshot_sensor_events(redis_url: str, path: pathlib.Path) -> dict:
+    """Archive measured-phase kernel events after warm-up streams were reset."""
+    client = redis_client(redis_url)
+    try:
+        entries = client.xrange("p20:stream:ebpf_events", min="-", max="+",
+                                count=500_000)
+    finally:
+        client.close()
+    with path.open("w", encoding="utf-8") as handle:
+        for entry_id, fields in entries:
+            handle.write(json.dumps({"stream_id": entry_id, **fields}) + "\n")
+    return {"status": "ok", "file": path.name, "rows": len(entries),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "stream": "p20:stream:ebpf_events"}
+
+
+def _sensor_tail(path: pathlib.Path, lines: int = 12) -> str:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return "(sensor log unavailable)"
+    return "\n".join(text[-lines:])
+
+
+def _fresh_group(row: dict, now_ms: int, required: tuple[str, ...],
+                 max_age_ms: int) -> bool:
+    try:
+        age = now_ms - int(row["updated_ms"])
+        available = set(json.loads(row.get("available_fields", "[]")))
+    except (KeyError, TypeError, ValueError):
+        return False
+    return 0 <= age <= max_age_ms and set(required) <= available
+
+
+def sensor_expected_ips(args) -> list[str]:
+    return [entry["ip"] for entry in identities.identities_for(args.data, args.workload)]
+
+
+def start_sensor(args, api: subprocess.Popen, run_dir: pathlib.Path) -> subprocess.Popen:
+    """Attach the real BCC sensor to the API worker's host PID.
+
+    The system Python supplies BCC; ``args.python`` is the app venv. Stdout goes
+    to a file, not a pipe: the preserved stdout-backpressure failure showed that
+    a slow reader can stall the event path.
+    """
+    duration = args.sensor_warmup + _seconds(args.duration) + 120
+    command = [args.sensor_python, "-u", "-m", "ebpf.sensor",
+               "--pid", str(api.pid), "--api-port", str(args.api_port),
+               "--mock-port", str(args.mock_port), "--run-id", args.run_id,
+               "--redis-url", args.redis_url,
+               "--perf-page-cnt", str(args.sensor_perf_pages),
+               "--duration", f"{duration:g}"]
+    env = {**os.environ, "PYTHONPATH": str(REPO)}
+    args.sensor_started_monotonic = time.monotonic()
+    return start_service("eBPF sensor", command, env, run_dir / "sensor.log")
+
+
+def wait_for_sensor_signals(args, expected_ips: list[str], timeout: float,
+                            sensor: subprocess.Popen | None = None,
+                            run_dir: pathlib.Path | None = None) -> dict:
+    """Wait until host and every expected source IP publish fresh schema-v2 fields."""
+    client = redis_client(args.redis_url)
+    deadline = time.time() + timeout
+    evidence = {"status": "waiting", "host": False, "ips": {}}
+    try:
+        while time.time() < deadline:
+            if sensor is not None and sensor.poll() is not None:
+                raise RuntimeError("sensor exited before publishing fresh signals:\n"
+                                   + (_sensor_tail(run_dir / "sensor.log") if run_dir else ""))
+            now_ms = int(time.time() * 1000)
+            evidence["host"] = _fresh_group(client.hgetall("p20:sig:host"), now_ms,
+                                            ("egress_bytes_llm_60s",),
+                                            SENSOR_HOST_MAX_AGE_MS)
+            evidence["ips"] = {
+                ip: _fresh_group(client.hgetall(f"p20:sig:ip:{ip}"), now_ms,
+                                 ("conn_rate_10s",), SENSOR_IP_MAX_AGE_MS)
+                for ip in expected_ips}
+            if evidence["host"] and all(evidence["ips"].values()):
+                evidence["status"] = "fresh"
+                evidence["read_ms"] = now_ms
+                return evidence
+            time.sleep(.25)
+    finally:
+        client.close()
+    raise RuntimeError(
+        f"sensor did not publish fresh host+IP signals within {timeout:.0f}s: {evidence}")
+
+
+WARMUP_CLIENT = r"""
+import http.client, json, sys
+host, port, account = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+password = "Passw0rd!" + account[4:]
+
+def request(method, path, body=None, token=None):
+    conn = http.client.HTTPConnection(host, port, timeout=60)
+    headers = {"User-Agent": "Mozilla/5.0 WalletGuard sensor warm-up",
+               "Accept": "application/json", "Connection": "close"}
+    payload = None
+    if body is not None:
+        payload = json.dumps(body)
+        headers["Content-Type"] = "application/json"
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    conn.request(method, path, body=payload, headers=headers)
+    response = conn.getresponse()
+    raw = response.read()
+    conn.close()
+    return response.status, raw
+
+status, raw = request("POST", "/login", {"username": account, "password": password})
+if status != 200:
+    raise SystemExit(f"warm-up login HTTP {status}: {raw[:200]!r}")
+token = (json.loads(raw) or {}).get("token")
+if not token:
+    raise SystemExit("warm-up login returned no token")
+status, raw = request("POST", "/chat",
+                      {"prompt": "Warm-up: what is the warranty on product 122?",
+                       "max_output_tokens": 96}, token)
+if status != 200:
+    raise SystemExit(f"warm-up chat HTTP {status}: {raw[:200]!r}")
+status, raw = request("GET", "/products?page=1&per_page=20", token=token)
+if status != 200:
+    raise SystemExit(f"warm-up products HTTP {status}: {raw[:200]!r}")
+print(json.dumps({"warmup": "ok", "account": account, "chat_bytes": len(raw)}))
+"""
+
+
+def warmup_source(args, entry: dict) -> None:
+    """Real login+chat from a measured source so its IP and the host channel carry traffic."""
+    accounts = identities.accounts_for(args.data, entry["ns"])
+    account = accounts[0] if accounts else args.data["attacker_account"]
+    command = [args.python, "-c", WARMUP_CLIENT, "10.20.0.1", str(args.api_port), account]
+    if not args.no_netns:
+        command = ["ip", "netns", "exec", entry["ns"], *command]
+    result = subprocess.run(command, cwd=REPO, capture_output=True, text=True, timeout=120)
+    if result.returncode != 0:
+        raise RuntimeError(f"sensor warm-up from {entry['ns']} failed: "
+                           f"{result.stderr.strip() or result.stdout.strip()}")
+
+
+def stop_sensor(process: subprocess.Popen) -> None:
+    """Stop the sensor with SIGINT so it writes its own clean stop/loss record."""
+    if process.poll() is not None:
+        return
+    log("stopping eBPF sensor")
+    try:
+        os.killpg(os.getpgid(process.pid), signal.SIGINT)
+        process.wait(timeout=10)
+    except (ProcessLookupError, subprocess.TimeoutExpired):
+        stop_service(process, "eBPF sensor")
+
+
+def sensor_summary(run_dir: pathlib.Path) -> dict:
+    """Read the sensor's own attach/stop records; never invent a loss count."""
+    attached = stopped = None
+    lost = 0
+    try:
+        lines = (run_dir / "sensor.log").read_text(
+            encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            payload = json.loads(line)
+        except ValueError:
+            continue
+        if payload.get("sensor") == "attached":
+            attached = payload
+        elif payload.get("sensor") == "stopped":
+            stopped = payload
+        for key in ("lost_perf_events", "perf_lost_records"):
+            if isinstance(payload.get(key), int):
+                lost = max(lost, payload[key])
+    log_path = run_dir / "sensor.log"
+    return {"status": "stopped" if stopped else "no_stop_record",
+            "attached": attached, "stopped": stopped, "lost_events": lost,
+            "log_file": log_path.name if log_path.is_file() else None,
+            "log_sha256": (hashlib.sha256(log_path.read_bytes()).hexdigest()
+                           if log_path.is_file() else None)}
+
+
 def invalid_reasons(results: list[dict], late_traffic: bool) -> list[str]:
     """MASTER_PLAN 7.2.5: missing measured evidence invalidates the run.
 
@@ -266,6 +512,8 @@ def invalid_reasons(results: list[dict], late_traffic: bool) -> list[str]:
 
 def workload_command(args, entry: dict, run_dir: pathlib.Path) -> tuple[list[str], dict, pathlib.Path]:
     script, users, _ = WORKLOADS[args.workload]
+    if getattr(args, "journey", None):
+        script = "locust/fixed_journey.py"
     per_identity = max(1, args.users // max(1, len(identities.identities_for(args.data, args.workload))))
     target = args.target
     python = args.python
@@ -293,6 +541,8 @@ def workload_command(args, entry: dict, run_dir: pathlib.Path) -> tuple[list[str
         "P20_DOW_PROFILE": args.profile,
         "P20_DOW_PACE_S": str(args.dow_pace),
         "P20_PER_PAGE": str(args.per_page),
+        "P20_JOURNEY_PLAN": getattr(args, "journey", None) or "",
+        "P20_JOURNEY_CADENCE_S": str(getattr(args, "journey_cadence", 2.5)),
         "P20_DEADLINE_S": str(_seconds(args.duration)),
         "P20_GATE_DIR": str(pathlib.Path(args.runs, args.run_id, "gate")),
         "P20_SETUP_GATE": "1" if gated else "0",
@@ -357,6 +607,9 @@ def open_measured_phase(args, run_dir: pathlib.Path, expected: int) -> None:
             f"setup logins did not finish within {SETUP_TIMEOUT_S:.0f}s for {expected} identit"
             f"{'y' if expected == 1 else 'ies'}")
     reset_state(args, keep_sessions=True)
+    if getattr(args, "sensor", False):
+        # reset_state deletes p20:sig:*; the sensor republishes within one cycle.
+        wait_for_sensor_signals(args, sensor_expected_ips(args), timeout=10)
     now = time.time()
     write_gate(gate_dir, {"measured": True, "ts_ms": int(now * 1000),
                           "deadline_epoch_s": now + _seconds(args.duration),
@@ -460,6 +713,18 @@ def workload_metadata(args) -> dict:
     return {
         "profile": args.profile if args.workload == "dow" else None,
         "dow_pace_s": max(0.0, args.dow_pace) if args.workload == "dow" else None,
+        "journey": getattr(args, "journey", None) or None,
+        "journey_cadence_s": (args.journey_cadence
+                              if getattr(args, "journey", None) else None),
+        "journey_script_sha256": (manifest_mod.sha256_file(REPO / "locust/fixed_journey.py")
+                                  if getattr(args, "journey", None) else None),
+        "journey_agent_steps": ([1, 3, 5, 8]
+                                if getattr(args, "journey", None) == "fixed-v1" else None),
+        "journey_max_output_tokens": ([64, 192, 320, 480]
+                                      if getattr(args, "journey", None) == "fixed-v1"
+                                      else None),
+        "sensor_variant": bool(getattr(args, "sensor", False)),
+        "sensor_warmup_s": (args.sensor_warmup if getattr(args, "sensor", False) else None),
     }
 
 
@@ -495,7 +760,7 @@ def run(args) -> int:
                 attack=args.workload if args.workload != "benign" else None,
                 repetition=args.repetition, repo_root=REPO, target=args.target,
                 seed=args.seed,
-                flags=CONFIGS[args.config],
+                flags=flags_for(args),
                 identities=identities.identities_for(args.data, args.workload),
                 accounts={"attacker": args.data["attacker_account"]},
                 duration_s=_seconds(args.duration), users=args.users,
@@ -516,9 +781,9 @@ def run(args) -> int:
         "LLM_BASE_URL": f"http://127.0.0.1:{args.mock_port}",
         "P20_RUN_ID": args.run_id,
         "WAF_MODEL_PATH": str(args.model),
-        **CONFIGS[args.config],
+        **flags_for(args),
     }
-    mock = api = None
+    mock = api = sensor = None
     started_utc = manifest_mod.utc_now()
     t0 = time.time()
     try:
@@ -531,13 +796,20 @@ def run(args) -> int:
                                     "--host", "0.0.0.0", "--port", str(args.api_port),
                                     "--no-proxy-headers"],
                             env, run_dir / "api.log")
-        health = wait_for_health(f"http://127.0.0.1:{args.api_port}")
+        if getattr(args, "sensor", False):
+            # Sensor-enabled /health intentionally stays degraded until its 60s
+            # host channel is available. Attach as soon as app startup has
+            # established schema v2, before waiting for readiness.
+            wait_for_schema(args.redis_url, api)
+            sensor = start_sensor(args, api, run_dir)
+        health_timeout = args.sensor_warmup + 30 if getattr(args, "sensor", False) else 20
+        health = wait_for_health(f"http://127.0.0.1:{args.api_port}", health_timeout)
         if health is None or health.get("status") != "ok":
             log("API did not become healthy (Redis and mock must both answer); see api.log")
             return 1
         (run_dir / "health.json").write_text(json.dumps(health, indent=2) + "\n", encoding="utf-8")
         mock_health = http_json(f"http://127.0.0.1:{args.mock_port}/health")
-        flags = CONFIGS[args.config]
+        flags = flags_for(args)
         mismatch = []
         if health.get("waf_mode") != flags["WAF_MODE"]:
             mismatch.append(f"waf_mode={health.get('waf_mode')} != {flags['WAF_MODE']}")
@@ -549,10 +821,35 @@ def run(args) -> int:
             mismatch.append("honeypot control does not match the requested config")
         if bool(controls.get("ml")) != (enforce and flags["WAF_ML"] == "1"):
             mismatch.append("ml control does not match the requested config")
+        sensor_state = health.get("sensor") or {}
+        if bool(sensor_state.get("collection_enabled")) != bool(getattr(args, "sensor", False)):
+            mismatch.append("sensor collection control does not match the requested config")
         if mismatch:
             log("effective configuration mismatch: " + "; ".join(mismatch))
             return 1
         log(f"readiness ok: {health['waf_mode']} / {controls}")
+
+        if getattr(args, "sensor", False):
+            # Host channels are honest only after a full 60s window without loss.
+            wait_for_sensor_signals(args, [], timeout=args.sensor_warmup + 30,
+                                    sensor=sensor, run_dir=run_dir)
+            # Real login+chat per source: warms the IP channels and puts recent LLM
+            # egress in the host 60s window before the measured phase starts.
+            for entry in identities.identities_for(args.data, args.workload):
+                warmup_source(args, entry)
+            wait_for_sensor_signals(args, sensor_expected_ips(args), timeout=30,
+                                    sensor=sensor, run_dir=run_dir)
+            remaining = (args.sensor_started_monotonic + args.sensor_warmup
+                         - time.monotonic())
+            if remaining > 0:
+                log(f"completing declared sensor warm-up ({remaining:.1f}s remaining)")
+                time.sleep(remaining)
+            # Warm-up requests must not be part of the measured run: clear the
+            # streams and policy state, then let the sensor republish its windows.
+            reset_state(args)
+            wait_for_sensor_signals(args, sensor_expected_ips(args), timeout=15,
+                                    sensor=sensor, run_dir=run_dir)
+            log("sensor fresh: host window complete and per-source channels warm")
 
         usage_before = http_json(f"http://127.0.0.1:{args.api_port}/_metrics/usage") or {}
         mock_usage_before = http_json(f"http://127.0.0.1:{args.mock_port}/_metrics/usage") or {}
@@ -575,7 +872,7 @@ def run(args) -> int:
                 attack=args.workload if args.workload != "benign" else None,
                 repetition=args.repetition, repo_root=REPO, target=args.target,
                 seed=args.seed,
-                flags=CONFIGS[args.config],
+                flags=flags_for(args),
                 identities=identities.identities_for(args.data, args.workload),
                 accounts={"attacker": args.data["attacker_account"]},
                 duration_s=0.0, users=args.users, spawn_rate=args.spawn_rate,
@@ -603,6 +900,16 @@ def run(args) -> int:
             {"before": usage_before, "after": usage_after,
              "mock_before": mock_usage_before,
              "mock_after": http_json(f"http://127.0.0.1:{args.mock_port}/_metrics/usage")}, indent=2) + "\n", encoding="utf-8")
+
+        if sensor is not None:
+            stop_sensor(sensor)
+            sensor = None
+        sensor_info = (sensor_summary(run_dir) if getattr(args, "sensor", False)
+                       else {"status": "not_used_in_this_run"})
+        sensor_events = (snapshot_sensor_events(
+            args.redis_url, run_dir / "sensor-events.jsonl")
+            if getattr(args, "sensor", False)
+            else {"status": "not_used_in_this_run", "rows": None, "file": None})
 
         decisions = None
         if flags["WAF_MODE"] != "off":
@@ -644,7 +951,7 @@ def run(args) -> int:
             attack=args.workload if args.workload != "benign" else None,
             repetition=args.repetition, repo_root=REPO, target=args.target,
             seed=args.seed,
-            flags=CONFIGS[args.config], identities=identities.identities_for(args.data, args.workload),
+            flags=flags_for(args), identities=identities.identities_for(args.data, args.workload),
             accounts={"attacker": args.data["attacker_account"],
                       "benign_pool": args.data["benign_accounts"]["accounts"]},
             duration_s=measured_elapsed, users=args.users, spawn_rate=args.spawn_rate,
@@ -667,6 +974,8 @@ def run(args) -> int:
                    "invalid": invalid, "invalid_reasons": reasons,
                    "workers": read_worker_meta(run_dir),
                    "features": features,
+                   "sensor": sensor_info,
+                   "sensor_events": sensor_events,
                    "waf_decisions_archived": decisions,
                    "bans_archived": bans,
                    "app_evidence_archived": app_evidence is not None,
@@ -684,6 +993,8 @@ def run(args) -> int:
         nonzero = len(nonzero_exit)
         log(f"run complete: {run_dir} ({duration}s, {nonzero} non-zero exit(s))")
     finally:
+        if sensor is not None:
+            stop_sensor(sensor)
         if api is not None:
             stop_service(api, "API")
         if mock is not None:
@@ -743,6 +1054,21 @@ def main() -> int:
     run_parser.add_argument("--no-setup-gate", action="store_true",
                             help="DoW only: skip the setup -> reset -> measure split (debugging)")
     run_parser.add_argument("--dry-run", action="store_true")
+    run_parser.add_argument("--sensor", action="store_true",
+                            help="C1 only: attach the real eBPF sensor (MASTER_PLAN 2.1 "
+                                 "data-collection variant, not a sixth configuration)")
+    run_parser.add_argument("--sensor-python", default="python3",
+                            help="interpreter with BCC for ebpf/sensor.py (system python3)")
+    run_parser.add_argument("--sensor-warmup", type=float, default=75.0,
+                            help="seconds of real chat traffic before the measured phase so "
+                                 "the 60s host window is honest (>=75)")
+    run_parser.add_argument("--sensor-perf-pages", type=int, default=64,
+                            help="perf ring pages per CPU; keep the production default")
+    run_parser.add_argument("--journey", default=None,
+                            help="benign only: deterministic fixed journey plan name "
+                                 "(e.g. fixed-v1) from locust/fixed_journey.py")
+    run_parser.add_argument("--journey-cadence", type=float, default=2.5,
+                            help="fixed journey: seconds between actions (must be positive)")
     args = parser.parse_args()
     args.model = args.model.resolve()
     if not math.isfinite(args.timeout) or args.timeout <= 0:
@@ -753,7 +1079,7 @@ def main() -> int:
         return 2
     args.data = identities.load(args.identities)
     if args.users <= 0:
-        args.users = WORKLOADS[args.workload][1]
+        args.users = 10 if getattr(args, "journey", None) else WORKLOADS[args.workload][1]
     return run(args)
 
 
