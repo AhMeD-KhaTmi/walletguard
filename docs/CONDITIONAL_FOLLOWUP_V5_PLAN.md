@@ -1,6 +1,7 @@
 # Prospective v5 conditional-detector follow-up (2026-11-30)
 
-**No v5 run has been opened.** This is the final lifecycle attempt declared
+**Status: v5 completed on 2026-12-01; see
+[results](CONDITIONAL_V5_RESULTS.md).** This is the final lifecycle attempt declared
 after a verified accounting-gate correction. Preserve v1–v4 byte-for-byte;
 none of their requests belongs in the v5 denominator.
 
@@ -120,3 +121,14 @@ Report failures without retuning. Even a complete pass cannot establish
 enforcement FPR, benign autobans, exact-candidate integration, IT-1–IT-6,
 matched C0–C4/G5 or C4 acceptance; those remain for joint review with
 Member B.
+
+## Outcome
+
+V5 completed 7/7 and verified clean, but the frozen candidate failed the
+varied-benign gate (1,061/1,095 candidate flags versus 585/1,095 C3), and the
+kernel pair did not meet the predeclared controlled-pair condition
+(`controlled: false`; 798 context mismatches, 8 relative-window shifts and
+2 unpaired control rows) despite 1,265 churn mask flips. Non-chat fallback is
+reported separately. The exact results are in
+[`CONDITIONAL_V5_RESULTS.md`](CONDITIONAL_V5_RESULTS.md). No retuning, no v6,
+no C4 enablement.

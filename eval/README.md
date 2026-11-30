@@ -395,6 +395,13 @@ the same seeds/workloads/frozen inputs, and the corrected gate. The collector
 requires `--matrix v5`. `scripts/verify_followup_capture.py` re-verifies all
 indexed hashes and joins read-only after collection. Any v5 failure ends the
 campaign; there is no v6.
+**Final status:** v5 completed 7/7 and the verifier reported `VERIFY-OK 7/7`.
+The frozen candidate failed the varied-benign gate (1,061/1,095 candidate
+flags versus 585/1,095 C3), and the kernel pair was not qualifying
+(`controlled: false`) despite 1,265 churn mask flips. Non-chat fallback is
+reported separately. See
+[`CONDITIONAL_V5_RESULTS.md`](../docs/CONDITIONAL_V5_RESULTS.md). No
+retuning and no v6.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four

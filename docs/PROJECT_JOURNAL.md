@@ -2685,5 +2685,33 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   and accounting gates against the plan's collection revision. The declared
   scoring uses the unchanged candidate/C3, kernel-pair and non-chat fallback
   evaluators; the benign-only DoW check is explicitly out of scope because
-  DoW remains historical. Any v5 failure ends the campaign: no v6. No v5
-  capture exists yet.
+  DoW remains historical. Any v5 failure ends the campaign: no v6.
+- **V5 completed at collection revision `82cd003` and is the final cohort.**
+  All seven runs are indexed and collector-valid. The read-only verifier
+  reported `VERIFY-OK 7/7` with `complete: true` at
+  `eval/results/conditional-v5-verification.json`, recomputing every manifest,
+  feature, sensor-event, driver-log and archived-file hash plus the join and
+  accounting gates. Scoring used the unchanged frozen candidate
+  (`f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318`,
+  threshold `-0.6372209587535035`) and C3. The only later code change,
+  `5a025f8`, made the two scoring scripts runnable as direct files without
+  changing model or feature code. Full results are in
+  `docs/CONDITIONAL_V5_RESULTS.md` and
+  `eval/results/conditional-v5-*.json`.
+  - Varied benign: **1,061/1,095 candidate flags (96.89%)** versus
+    **585/1,095 C3 (53.42%)**; all benign checks fail. Kernel masking
+    changed **0/1,095** benign flags, so the false flags come from spending
+    and reservation-history inputs, not the connection channel.
+  - Kernel pair: control had 0 candidate flags and 0 flag changes; churn had
+    1,265/1,335 candidate flags and 1,265 mask flips with measured connection
+    uplift, but `controlled: false` (798 context mismatches, 8 relative-window
+    shifts, 2 unpaired control rows), so
+    `qualifying_flag_flip_observed: false`.
+  - Non-chat C3 fallback: credential 5,265/5,301 flags (99.32%), objective
+    514/5,301 (9.70%); scraping 8,017/8,053 flags (99.55%), objective
+    8,053/8,053 (100%). These are C3 raw observe-mode flags, not augmented
+    detections or enforcement results.
+  No retuning and no v6. The candidate is not acceptable for the varied benign
+  gate; the kernel pair is not qualifying under the predeclared rule; exact-
+  candidate integration, IT-1–IT-6, matched C0–C4/G5 and C4 acceptance remain
+  joint work with Member B.
