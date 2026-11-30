@@ -135,7 +135,7 @@ def main():
             time.sleep(0.1)
         fields = set(json.loads(row.get("available_fields", "[]")))
         assert fields == {"conn_rate_1s", "conn_rate_10s", "syn_rate_10s",
-                          "bytes_in_10s"}, row
+                          "failed_conn_10s", "bytes_in_10s"}, row
         assert int(row["conn_rate_10s"]) == 1, row
         assert int(row["syn_rate_10s"]) >= 1, row
         # This listener accepts and closes without reading request data.

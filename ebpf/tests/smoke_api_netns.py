@@ -311,7 +311,7 @@ def main():
         assert int(row.get("syn_rate_10s", "0")) >= 1, row
         assert set(json.loads(row["available_fields"])) == {
             "conn_rate_1s", "conn_rate_10s", "syn_rate_10s",
-            "bytes_in_10s"}, row
+            "failed_conn_10s", "bytes_in_10s"}, row
         assert decision["mode"] == "observe" and decision["run_id"] == RUN_ID, decision
         assert decision["ip"] == PEER and decision["sensor_status"] == "not_used", decision
         events = [fields for _, fields in r.xrange("p20:stream:ebpf_events")]
