@@ -220,6 +220,9 @@ def main() -> int:
         raise FreezeError(
             "journey script changed since these captures; refusing to mix definitions: "
             f"{mismatched}")
+    cadences = {group["manifest"].get("journey_cadence_s") for group in all_groups}
+    if None in cadences or len(cadences) != 1:
+        raise FreezeError(f"capture runs do not share one journey cadence: {cadences}")
     if any(value for _, value in dirty):
         raise FreezeError(f"capture run recorded a dirty tree: {dirty}")
     if current_revision.get("dirty") or current_revision.get("commit") not in revisions:
@@ -254,13 +257,16 @@ def main() -> int:
         "seed": 42,
         "feature_version": FEATURE_VERSION,
         "flags": dict(REQUIRED_FLAGS),
+        "journey": "fixed-v1",
+        "journey_script_sha256": journey_sha,
+        "journey_cadence_s": sorted(cadences)[0],
         "runs": details,
         "dataset_sha256": dataset_digest(all_groups),
         "rows": {"fit": sum(len(group["rows"]) for group in fit_groups),
                  "calibration": sum(len(group["rows"]) for group in calibration_groups)},
         "agent_steps": sorted({int(row["agent_steps"])
                                for group in fit_groups for row in group["rows"]}),
-        "code_revision": manifest_mod.git_revision(ROOT),
+        "code_revision": current_revision,
         "software": dependency_versions(),
         "environment": manifest_mod.environment(),
         "notes": ["frozen before any independent evaluation data was opened"],
