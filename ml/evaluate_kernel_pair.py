@@ -12,6 +12,10 @@ import argparse
 import json
 from pathlib import Path
 from statistics import mean
+import sys
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from eval.compute_metrics import read_attempts
 from ml.evaluate_conditional import (C3_DEFAULT, ROOT, Scorer, load_test_run,

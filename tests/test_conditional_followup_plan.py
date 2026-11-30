@@ -2,6 +2,8 @@ import ast
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -16,6 +18,18 @@ from scripts.collect_conditional_followup import command_for, expected_runs
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("script", (
+    "ml/evaluate_kernel_pair.py",
+    "ml/evaluate_followup_fallback.py",
+))
+def test_scoring_entry_points_run_as_scripts(script):
+    # The declared commands invoke these files directly, not as modules.
+    result = subprocess.run(
+        [sys.executable, script, "--help"], cwd=ROOT,
+        capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 
 def varied_plan():
