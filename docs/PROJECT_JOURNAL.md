@@ -2634,3 +2634,22 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   same source, importing neither Locust nor gevent; a unit test forbids those
   imports. It still requires a clean VM pass. No fourth matrix is declared
   and no v1/v2/v3 file was scored or modified.
+- At `2a207b5` the VM then reported **22 focused tests passed** and
+  `IDLE-POOL-SMOKE-OK`: two responses over two real loopback TCP connections
+  with a five-second idle timeout, without Redis/API/sensor traffic. That
+  verifies the client-side retirement rule only; it is not C1 or detector
+  evidence.
+- With the transport fix verified, `CONDITIONAL_FOLLOWUP_V4_PLAN.md` now
+  prospectively declares a **new seven-run v4 cohort** with new IDs and
+  `eval/runs/conditional-followup-v4/`, reusing the same seeds, workloads,
+  durations, users, timeouts, prompts and frozen model
+  (`f59efb56…`, threshold `-0.6372209587535035`). It binds the current
+  varied-journey SHA-256
+  `20eed68e6faee7ad07a2b92f556ad05ef656509ceba4dc0570eb7889b559f458`
+  and kernel-pair SHA-256
+  `40de0ba687e67739064f7804e2e7e07fd302a49faab0362bb43e5d471e9f79d1`.
+  The collector requires `--matrix v4` and refuses v1/v2/v3 paths; its plan
+  records all three superseded campaigns as excluded. No v4 capture exists.
+  A v4 failure for a new reason stops the work: no automatic v5 and no
+  retry-until-pass. VM tests, a seven-job no-traffic dry-run and joint review
+  still precede any v4 traffic.

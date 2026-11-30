@@ -373,9 +373,12 @@ required `--matrix v3`; its declaration preceded every v3 capture.
 **Subsequent status:** v3 stopped after two valid varied runs when its third
 recorded two mid-run `/products` connection errors at a five-second idle
 keep-alive boundary. Preserve the failed attempt denominators. The
-[transport remediation](../docs/CONDITIONAL_TRANSPORT_REMEDIATION.md) is
-post-capture preparation only; it has no approved next matrix or new
-independent result.
+[transport remediation](../docs/CONDITIONAL_TRANSPORT_REMEDIATION.md) was
+verified at `2a207b5` (22 focused tests plus a loopback idle-pool smoke) and
+is a client-lifecycle fix only. The separately declared
+[v4 matrix](../docs/CONDITIONAL_FOLLOWUP_V4_PLAN.md) uses new run IDs, a new
+output root, the same seeds and workloads, and the verified journey-script
+hash. The collector requires `--matrix v4`; no v4 capture exists.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four
