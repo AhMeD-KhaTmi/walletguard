@@ -1,0 +1,92 @@
+{
+  "schema": "p20-conditional-accounting-audit",
+  "schema_version": 1,
+  "frozen_model_sha256": "f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318",
+  "frozen_dataset_sha256": "46abdb84fb5d004a1d842756784bcf2cb5ac0f26f2aa354b06a1d4f5d5c963e1",
+  "runs": [
+    {
+      "run_id": "benign-c1-fit-r1",
+      "measured_attempts": 470,
+      "measured_chat": 270,
+      "feature_join": 470,
+      "decision_join": 470,
+      "mock_calls": 1110,
+      "tokens_in": 1103480,
+      "tokens_out": 387200,
+      "cost_usd": "9.11844",
+      "files_sha256": {
+        "manifest.json": "382c5f4603128ef722a4412db36cf3cc47ba39acad611a1ee29f7b830225691e",
+        "features.jsonl": "9ec0912e89c8754d6b01781763ca7a74a649bcb3d1cd110dbb83aab42081e4e6",
+        "sensor-events.jsonl": "4ea556a6b08418e2bc33e36a3c7ea326fb145ca53f923c0127976d9b8f79d567",
+        "usage.json": "2e1961fa926ebb65f2dde399dbc1ac4ce134691d195896bf6e1ab4abf22ba0a2",
+        "decisions.jsonl": "74fde8202141f50a07c8814646afb77a7dea87a471cb1b8b47ca498b3792c72b",
+        "api.log": "9f201c88a1ed17e707fbf777b59480f939d716be2e8e8affb3db1c95499cae05",
+        "mock.log": "8324638b6df8b8d692f0c450ba4858fd4454d193c0f3613653553dfe443ca456",
+        "sensor.log": "93b35f338e9531e722734aac6242ad5ab3606305bcee4bc4eeb95e6e8e238031"
+      }
+    },
+    {
+      "run_id": "benign-c1-fit-r2",
+      "measured_attempts": 470,
+      "measured_chat": 270,
+      "feature_join": 470,
+      "decision_join": 470,
+      "mock_calls": 1110,
+      "tokens_in": 1103480,
+      "tokens_out": 387200,
+      "cost_usd": "9.11844",
+      "files_sha256": {
+        "manifest.json": "313b0404dbc1bbe346abf52ff201ae7867eb2859a65074ca13074f7c7b5c9178",
+        "features.jsonl": "367da1651a38ecc49643eaac9cc41a9299a6556d02fd5cc282173ebac1fa07b7",
+        "sensor-events.jsonl": "460a38ea5ffbbc579c97a5e89d2b34ab47e91702c6013772f675ee83c68f7fa8",
+        "usage.json": "30058b3c067c59f28c15e2a5b88bce26b95c5ce706c3ab5274bb63b751844ddc",
+        "decisions.jsonl": "d9f7de321fea4676593905b20363bb85d76e37d543494b97ded547963155a76b",
+        "api.log": "66c969f09f918e07a3dd5c4cb3e3ece6aabe5960ecb7ff82f451a2e9349644f8",
+        "mock.log": "e700ac50d7978f7d470101f36f34477c2e83476837b4deb8cd40bf535c8c4eae",
+        "sensor.log": "6123ba2cf94024217b9898bfc2e0277f07a6e0d564e2c9206f929f8112e44093"
+      }
+    },
+    {
+      "run_id": "benign-c1-cal-r1",
+      "measured_attempts": 470,
+      "measured_chat": 270,
+      "feature_join": 470,
+      "decision_join": 470,
+      "mock_calls": 1110,
+      "tokens_in": 1103480,
+      "tokens_out": 387200,
+      "cost_usd": "9.11844",
+      "files_sha256": {
+        "manifest.json": "7c7c5e4fd322f9b771d36f35e2820d1b85ff430dcddb9f2f12b554f793b7d3a8",
+        "features.jsonl": "a6b4d5a1054a7984245c2d3034883724226c3367bb724c6fef259754ef6b2dfd",
+        "sensor-events.jsonl": "79d14886e1fde0f6b0d2c9e325178627331e633c206cf6f1cfedc22cfafd9a5b",
+        "usage.json": "2e1961fa926ebb65f2dde399dbc1ac4ce134691d195896bf6e1ab4abf22ba0a2",
+        "decisions.jsonl": "a912e97605d24c598eeb4e15c83a9b3724d41185ff600fc15f48c99a59d1de7e",
+        "api.log": "629470466e44ba31744a22d62954492757257e052d11f94d934a7a0be5d19ed1",
+        "mock.log": "dc5978596eb3ca0ad880c0b9fd33ea985b4d9643e8ac67b130be2cbefe87cd1d",
+        "sensor.log": "552bd9613f9c602e5a20578c108bc8bc9725564fd46e098050b9141b95e2c961"
+      }
+    },
+    {
+      "run_id": "benign-c1-cal-r2",
+      "measured_attempts": 470,
+      "measured_chat": 270,
+      "feature_join": 470,
+      "decision_join": 470,
+      "mock_calls": 1110,
+      "tokens_in": 1103480,
+      "tokens_out": 387200,
+      "cost_usd": "9.11844",
+      "files_sha256": {
+        "manifest.json": "62145cd7b0aae1ea0bed35e67300e4ef17394a38912c5d891d58eabda5136375",
+        "features.jsonl": "0b8b7eff46f6d9a26b04bdd62c3f89ccfa08982100cac7c6aa5544249fe92acc",
+        "sensor-events.jsonl": "c586f3e20bc11f12de66bf6bf9d3c4b41f04df9341da803103e28ce298c633df",
+        "usage.json": "30058b3c067c59f28c15e2a5b88bce26b95c5ce706c3ab5274bb63b751844ddc",
+        "decisions.jsonl": "377dfdf557cf23352a96c71d25a3fba0cae6927085dba0020d63bc3db7847b3e",
+        "api.log": "f11cdb0905f52fec9e5353de56b2ac5001c633f7b9f5084714ef1e8e3e3ce33f",
+        "mock.log": "6389baa13f2cc01617687c5342ab5d6aa18a6170e20fbc71ad27fb4ae517eaf7",
+        "sensor.log": "21f392adc14903a5de946fbfee7e624ef905dfbd1a3d0d1790feb5075c3619a2"
+      }
+    }
+  ]
+}

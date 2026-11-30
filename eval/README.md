@@ -277,8 +277,28 @@ their predeclared `plan.json`/`index.json` are under
 `eval/captures/conditional-test-v1/`. The frozen artifact and manifest are
 `ml/artifacts/model_conditional_v1.{joblib,json}`; the matched offline report is
 `eval/results/conditional-eval.json`. The fit/calibration evidence includes the
-original manifests, feature and sensor-event streams, and per-source attempts;
+original manifests, feature and sensor-event streams, per-source attempts,
+usage snapshots, WAF decisions and API/mock/sensor/worker logs;
 the held-out evidence includes the complete run directories and logs.
+
+The independent fit/calibration accounting audit and per-file SHA-256 hashes
+are in `eval/results/conditional-fit-accounting.json`. Recheck without
+opening, refitting or changing the frozen model:
+
+```bash
+python3 scripts/audit_conditional_accounting.py \
+    --runs eval/captures/conditional-fit-v1/runs \
+    --frozen-manifest ml/artifacts/model_conditional_v1.json \
+    --out eval/runs/conditional-accounting-recheck.json
+```
+
+The output path must be new (the audit refuses overwrites). For each run the
+audit verifies frozen manifest/feature hashes, raw sensor archive and log
+hashes, unique measured request UUID joins into features and decisions, and
+API chat/call/token/cost totals against successful client attempts and the
+**mock-after minus mock-before** counters. The latter subtracts the declared
+premeasurement sensor warm-up; comparing raw mock-after to the API's measured
+usage would incorrectly include warm-up traffic. All four archived runs pass.
 
 The model was frozen at clean revision `035b9e3` before the independent matrix
 ran. Its SHA-256 is

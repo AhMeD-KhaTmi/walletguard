@@ -2369,3 +2369,29 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   and open a PR against `codex/augmented-detector-handoff` (not main);
   arrange independent varied benign/kernel-contribution and joint acceptance
   separately without tuning the already-opened evaluation set.
+
+### 2026-11-30 — fit/calibration accounting archive completed
+
+- Pulled byte-identical copies of the four original VM `eval/runs/benign-c1-*`
+  directories over SSH into an ignored Windows import directory. Checked all
+  32 previously archived files against those originals before adding the 68
+  missing files (usage, decisions, API/mock/sensor/Locust logs, health/worker
+  records and bans). The original VM runs and frozen model were not modified.
+  Empty `gate/` directories contain no records to preserve.
+- `scripts/audit_conditional_accounting.py` independently verifies the frozen
+  manifest/feature hashes, sensor event and log hashes, measured UUID joins
+  into both features and WAF decisions, and API/chat totals against client
+  attempts and mock **after-minus-before** snapshots. The mock-before snapshot
+  contains sensor warm-up traffic, so its absolute after value is not the
+  measured-run total. All four runs pass: each has 270 measured chat attempts,
+  1,110 backend calls, 1,103,480 input tokens, 387,200 output tokens and
+  $9.11844 synthetic cost; zero mismatches. Machine-readable totals and the
+  eight audited file hashes per run are preserved in
+  `eval/results/conditional-fit-accounting.json`.
+- Windows has no pytest package; the Python audit ran successfully on the
+  complete source import and the augmented archive, and both audit source and
+  new regression tests compile. Run the focused pytest check on the Linux VM
+  when the branch is synced. Scoped `.gitattributes` keeps archived `.log`
+  bytes LF on Windows checkouts so the original sensor-log hash remains
+  reproducible. This closes the fit/calibration accounting packaging gap,
+  **not** the varied-benign, kernel flag, enforcement, or joint C4 gates.
