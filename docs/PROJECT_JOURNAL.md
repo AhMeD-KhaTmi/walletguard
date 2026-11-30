@@ -2585,3 +2585,24 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   only `--matrix v3` at a new ignored v3 path. Syntax and dry-run wiring
   still require VM verification. This targets unknown shutdown outcomes,
   **not** kernel scores; a new failure must again be preserved and reported.
+- At clean `fb09ced`, the VM ran **20 focused tests** and the seven-job v3
+  no-traffic dry-run to completion. The first two v3 varied benign captures
+  were `VALID (1/7)` and `VALID (2/7)`. The collector then stopped on
+  `conditional-v3-varied-benign-r3`: its harness manifest reported no
+  invalid reasons, sensor stopped with zero loss, but the strict offline
+  attempt audit rejected **two measured `/products` `ConnectionError`s**.
+  Ten setup logins, 365 chats and 183 other products requests succeeded.
+  These failed requests have no HTTP status and stay in the denominator;
+  v3 remains unindexed at run 3. No pair or fallback capture was opened
+  and no detector score was inspected.
+- Read-only follow-up found the same `varied:browse:26:keepalive` action
+  failed from `10.20.0.11` (`ConnectionResetError`) and `10.20.0.12`
+  (`RemoteDisconnected`). Their own preceding successful step-8/output-1024
+  chats ended **5,004 ms** and **5,002 ms** before the failed browse
+  starts. Both failures occurred ~50–53 seconds into the 120-second
+  measured run, not at shutdown. This strongly suggests a stale pooled
+  HTTP connection at the server's five-second idle keep-alive boundary,
+  but the VM's actual Uvicorn timeout and transport behavior still need
+  read-only confirmation. Do not change or repeat a held-out run, silently
+  discard the errors, or declare another independent matrix merely to
+  select valid outcomes. The three campaign directories remain preserved.
