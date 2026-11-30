@@ -360,9 +360,16 @@ exact-float-cost accounting gate, before an index was published. Preserve
 The separately declared [v2 matrix](../docs/CONDITIONAL_FOLLOWUP_V2_PLAN.md)
 uses new run IDs, the same traffic and seeds, and a versioned numeric audit
 rule. The collector now requires `--matrix v2` and the exact new output
-`eval/runs/conditional-followup-v2/`; it cannot resume v1. No v2 data exist
-yet, and a revised audit does not retroactively turn the original failure
+`eval/runs/conditional-followup-v2/`; it could not resume v1. A revised audit
+does not retroactively turn the original failure
 into a clean collector pass.
+**Subsequent status:** v2 opened three valid varied benign captures, then
+stopped at an invalid keep-alive run with one shutdown `GreenletExit` unknown
+and unpaired probe. Preserve v2 as interrupted; do not score it as the
+complete cohort. The separately declared
+[v3 matrix](../docs/CONDITIONAL_FOLLOWUP_V3_PLAN.md) uses a new output root
+and a precommitted kernel-pair tail-drain rule for both arms. The collector
+now requires `--matrix v3`. No v3 capture has been opened.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four

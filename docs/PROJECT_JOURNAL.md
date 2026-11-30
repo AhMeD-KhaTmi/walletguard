@@ -2558,3 +2558,30 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   No v2 captures exist. The user pasted the read-only audit output but
   **not** the VM pytest result for the corrected auditor; focused VM tests
   and a v2 no-traffic dry-run are required before first v2 collection.
+- At `074b339` the VM reported **19 focused tests passed** and a complete
+  seven-job v2 collector dry-run without opening traffic. Three new varied
+  benign captures then passed the collector's real-sensor, 75-second warm-up,
+  join/hash/accounting gates (`VALID 1/7`, `2/7`, `3/7`). Run 1 recorded
+  550/550 eligible fresh UUID joins, zero sensor loss, 560 feature and
+  7,239 sensor-event rows, 25 archived files, manifest SHA-256
+  `be2c114e1f015e402d2391c31c4acafedf1680711c4fe33553e631ff22b2ce4f`.
+  No detector scores from these captures were opened.
+- The sequential loop stopped at the v2 keep-alive diagnostic. Its harness
+  reached 90 seconds but marked the run invalid:
+  `kernel_probe_evidence:missing, duplicate or unmatched chat/probe request
+  UUID`. Read-only counts found ten per-user probe files, 1,695 successful
+  chats with 1,695 matching records and no probe errors, **plus one
+  `unknown`/`GreenletExit` chat lacking a response UUID and probe**.
+  Sensor stopped with zero reported loss. The missing/unknown denominator
+  remains explicit; neither this run nor a churn/attack run is accepted in
+  v2. Preserve v2 and its index/logs unmodified; do not rerun the failed ID.
+- Before any v3 collection, `CONDITIONAL_FOLLOWUP_V3_PLAN.md` declares a
+  separate full seven-run matrix, retaining original seeds/model/traffic
+  inputs and excluding both interrupted campaigns. The *only new workload
+  change* stops kernel-pair task starts 18 seconds before its 90-second
+  Locust shutdown (15-second timeout plus drain), stopping a user locally
+  rather than quitting every peer's in-flight chat. Both matched arms use
+  the same cutoff; the run manifest records it. The v3 collector accepts
+  only `--matrix v3` at a new ignored v3 path. Syntax and dry-run wiring
+  still require VM verification. This targets unknown shutdown outcomes,
+  **not** kernel scores; a new failure must again be preserved and reported.

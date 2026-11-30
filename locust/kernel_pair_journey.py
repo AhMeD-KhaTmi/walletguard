@@ -20,15 +20,21 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from locust import task  # noqa: E402
+from locust.exception import StopUser  # noqa: E402
 
 from eval.clientlog import classify_chat  # noqa: E402
-from eval.workload import LoggedUser, env_list  # noqa: E402
+from eval.workload import LoggedUser, env_float, env_list  # noqa: E402
 
 PLAN_NAME = "kernel-pair-v1"
 WAIT_S = 0.5
 STEPS = 3
 MAX_OUTPUT = 64
 EXTRA_CONNECTIONS = 3
+# Locust ends the process at -t even when a final chat is in flight. Stop
+# starting tasks early enough for the declared 15-second client timeout plus
+# cleanup, rather than letting GreenletExit censor an unknown final attempt.
+# The 90-second run still includes this tail drain; both arms use the same rule.
+TAIL_DRAIN_S = 18.0
 PROMPT = "Compare two products in the synthetic catalogue."
 
 
@@ -57,6 +63,11 @@ class KernelPairUser(LoggedUser):
                            f"-user{self.user_index}.jsonl")
         self.probe_log = self.probe_path.open("w", encoding="utf-8")
         self.chat_index = 0
+        duration = env_float("P20_DEADLINE_S", 0.0)
+        timeout = env_float("P20_TIMEOUT", 3.0)
+        if duration <= TAIL_DRAIN_S or timeout + 2 > TAIL_DRAIN_S:
+            raise RuntimeError("kernel-pair-v1 needs >18s run and <=16s client timeout")
+        self.local_cutoff = time.monotonic() + duration - TAIL_DRAIN_S
 
     def on_stop(self) -> None:
         if hasattr(self, "probe_log"):
@@ -67,6 +78,11 @@ class KernelPairUser(LoggedUser):
 
     @task
     def journey(self) -> None:
+        # Stop *this user* without calling LoggedUser._past_deadline(), which
+        # quits the whole runner and can kill another user's in-flight chat.
+        # No new TCP probe or HTTP request is started inside the tail drain.
+        if time.monotonic() >= self.local_cutoff:
+            raise StopUser()
         self.chat_index += 1
         attempted = EXTRA_CONNECTIONS if self.style == "churn" else 0
         accepted = 0

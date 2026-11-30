@@ -114,6 +114,7 @@ JOURNEYS = {
         "outputs": [64],
         "wait_s": [0.5],
         "connection_styles": ["keepalive", "churn"],
+        "tail_drain_s": 18.0,
     },
 }
 SETUP_GATED_WORKLOADS = {"dow"}
@@ -804,6 +805,7 @@ def workload_metadata(args) -> dict:
         "journey_wait_s": journey.get("wait_s") if journey else None,
         "journey_connection_styles": (journey.get("connection_styles")
                                       if journey else None),
+        "journey_tail_drain_s": journey.get("tail_drain_s") if journey else None,
         "journey_connection_style": (getattr(args, "journey_connection_style", None)
                                      if getattr(args, "journey", None) == "kernel-pair-v1"
                                      else None),

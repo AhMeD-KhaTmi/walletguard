@@ -1,9 +1,9 @@
-"""Collect one job at a time from the prospective v2 seven-run matrix.
+"""Collect one job at a time from the prospective v3 seven-run matrix.
 
 The fixed model is verified *before* creating a directory or opening any
-follow-up data. The interrupted v1 directory is never an output target or a
-source of fit/evaluation data. Outputs belong under ignored eval/runs/ during
-collection so their untracked files do not mark later revisions dirty.
+follow-up data. The interrupted v1/v2 directories are never output targets
+or sources of fit/evaluation data. Outputs belong under ignored eval/runs/
+during collection so untracked files do not mark later revisions dirty.
 """
 
 from __future__ import annotations
@@ -29,10 +29,10 @@ FROZEN_SHA256 = "f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb31
 
 
 def expected_runs(matrix: str = "v1") -> list[dict]:
-    """Keep the interrupted v1 matrix available for historical verification."""
-    if matrix not in {"v1", "v2"}:
+    """Keep interrupted matrices available only for historical verification."""
+    if matrix not in {"v1", "v2", "v3"}:
         raise ValueError(f"unknown prospective matrix {matrix!r}")
-    prefix = "conditional-" if matrix == "v1" else "conditional-v2-"
+    prefix = "conditional-" if matrix == "v1" else f"conditional-{matrix}-"
     jobs = [
         {"run_id": f"{prefix}varied-benign-r{rep}", "seed": 500 + rep,
          "workload": "benign", "journey": "varied-v1", "style": None,
@@ -138,8 +138,8 @@ def validate_capture(out: Path, job: dict, revision: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--matrix", required=True, choices=["v2"],
-                        help="v1 is interrupted and cannot be resumed by this tool")
+    parser.add_argument("--matrix", required=True, choices=["v3"],
+                        help="v1 and v2 are interrupted and cannot be resumed")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--redis-url", required=True)
     parser.add_argument("--python", default=str(ROOT / ".venv/bin/python"))
@@ -175,15 +175,15 @@ def main() -> int:
     if check.returncode != 0:
         raise ValueError("frozen scoring/feature code changed; do not open follow-up data")
     out = args.out.resolve()
-    if out != (ROOT / "eval/runs/conditional-followup-v2").resolve():
-        raise ValueError("v2 must use the new ignored eval/runs/conditional-followup-v2 "
-                         "directory; never reuse interrupted v1")
+    if out != (ROOT / "eval/runs/conditional-followup-v3").resolve():
+        raise ValueError("v3 must use the new ignored eval/runs/conditional-followup-v3 "
+                         "directory; never reuse interrupted v1 or v2")
     jobs = expected_runs(args.matrix)
     if args.dry_run:
         if args.run_id:
             raise ValueError("--dry-run checks every job; omit --run-id")
         if out.exists():
-            raise ValueError(f"v2 output already exists; preserve it: {out}")
+            raise ValueError(f"v3 output already exists; preserve it: {out}")
         for job in jobs:
             command = command_for(job, args, out) + ["--dry-run"]
             print(f"DRY RUN {job['run_id']}: {' '.join(command)}", flush=True)
@@ -195,8 +195,8 @@ def main() -> int:
     if not args.run_id or args.run_id not in {job["run_id"] for job in jobs}:
         raise ValueError("choose exactly one predeclared --run-id")
     plan = {
-        "schema": "p20-conditional-followup-plan", "schema_version": 2,
-        "matrix_id": "conditional-followup-v2",
+        "schema": "p20-conditional-followup-plan", "schema_version": 3,
+        "matrix_id": "conditional-followup-v3",
         "model_sha256": frozen["manifest"]["model_sha256"],
         "frozen_revision": frozen["manifest"]["code_revision"],
         "collection_revision": revision,
@@ -208,7 +208,13 @@ def main() -> int:
             "original_driver_log_sha256": (
                 "253e35bb87fd89a6f6ff415508e0487c3da1fbad455ff5447adf93712be41c50"),
             "reason": "original collector stopped on exact floating-point cost equality",
-            "included_in_v2_acceptance": False,
+            "included_in_v3_acceptance": False,
+        },
+        "supersedes_interrupted_v2": {
+            "invalid_run_id": "conditional-v2-kernel-keepalive-r1",
+            "reason": "one shutdown GreenletExit with unknown HTTP outcome and no paired probe UUID",
+            "valid_benign_runs": 3,
+            "included_in_v3_acceptance": False,
         },
         "jobs": jobs,
     }
