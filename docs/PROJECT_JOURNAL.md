@@ -2493,3 +2493,16 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   have blocked the second measured invocation. Corrected both and added
   main-level dry-run and existing-plan regression tests. This correction is
   not yet verified on the VM; no measured follow-up is authorized yet.
+- At `e952433` the VM reported **16 focused pytest tests passed** and the
+  root-only collector dry-ran **all seven** predeclared jobs to
+  `DRY RUN COMPLETE`; the benign jobs targeted namespaces 1–5 (two users
+  each), the credential job 6–8, and scraping 9–11. No follow-up output
+  directory, services, reset or measured traffic were created by the
+  dry-run. This completes the prospective command-wiring/dry-run checklist,
+  **not** runtime smoke, independent observation, or joint C4 acceptance.
+  Next: review the plan and live-run preflight, perform any needed
+  isolated DB15 smoke only after refusing nonempty DB15 (never flush it),
+  then capture the seven C1+sensor jobs *one at a time*, preserving failures
+  and stopping on invalid provenance, readiness, accounting or sensor loss.
+  Freeze remains `035b9e3`; report the later collection-code revision
+  explicitly, evaluate unchanged scores, and leave C4 disabled.
