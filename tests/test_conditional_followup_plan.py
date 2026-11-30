@@ -1,4 +1,5 @@
 import ast
+import importlib.util
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -35,6 +36,37 @@ def test_varied_journey_has_frozen_step_support_and_both_connection_styles():
     assert any(action == "browse" for action, *_ in plan)
 
 
+def test_varied_journey_retires_only_five_second_idle_pool():
+    script = ROOT / "locust/varied_journey.py"
+    spec = importlib.util.spec_from_file_location("p20_varied_journey_test", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    class Session:
+        closed = 0
+
+        def close(self):
+            self.closed += 1
+
+    session = Session()
+    for gap in (0.5, 2.5):
+        assert module.retire_idle_pool(session, gap) is False
+    assert session.closed == 0
+    assert module.retire_idle_pool(session, 5.0) is True
+    assert session.closed == 1
+    # Both browse and chat task branches must close after their completed
+    # attempt, never retry an unknown request or drop it from the log.
+    tree = ast.parse(script.read_text(encoding="utf-8"))
+    journey = next(node for cls in tree.body if isinstance(cls, ast.ClassDef)
+                   and cls.name == "VariedJourneyUser"
+                   for node in cls.body if isinstance(node, ast.FunctionDef)
+                   and node.name == "journey")
+    calls = [node for node in ast.walk(journey) if isinstance(node, ast.Call)
+             and isinstance(node.func, ast.Name)
+             and node.func.id == "retire_idle_pool"]
+    assert len(calls) == 2
+
+
 def test_manifest_and_evaluator_bind_the_declared_varied_script():
     args = SimpleNamespace(workload="benign", profile="undercap", dow_pace=0,
                            journey="varied-v1", journey_cadence=2.5, sensor=True,
@@ -47,6 +79,7 @@ def test_manifest_and_evaluator_bind_the_declared_varied_script():
     assert metadata["journey_agent_steps"] == [1, 3, 5, 8]
     assert metadata["journey_wait_s"] == [0.5, 2.5, 5.0]
     assert metadata["journey_connection_styles"] == ["keepalive", "close"]
+    assert metadata["journey_idle_pool_retire_s"] == 5.0
     assert metadata["journey_cadence_s"] is None
 
 

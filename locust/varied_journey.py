@@ -21,6 +21,7 @@ from eval.workload import LoggedUser, env_list  # noqa: E402
 # The short segments exercise shared-source bursts without making the entire
 # legitimate journey a single overload. Every chat step is in frozen support.
 PLAN_NAME = "varied-v1"
+IDLE_POOL_RETIRE_S = 5.0
 PLAN = (
     ("browse", 0, 20, 2.5, "keepalive"),
     ("chat", 1, 64, 2.5, "keepalive"),
@@ -44,6 +45,21 @@ PROMPTS = (
     "the catalogue information and provide a thorough comparison of size, availability, "
     "warranty and suitability for a week-long trip. Use only the local sample catalogue.",
 )
+
+
+def retire_idle_pool(client, next_gap_s: float) -> bool:
+    """Discard an idle socket before the server's five-second close boundary.
+
+    Requests/Locust can pick a connection while Uvicorn is closing it at its
+    default five-second keep-alive timeout. Session.close() retires pooled
+    adapters without retrying or hiding the completed HTTP attempt. The next
+    action still uses its declared headers and starts a fresh TCP connection.
+    Shorter gaps retain normal connection reuse.
+    """
+    if next_gap_s < IDLE_POOL_RETIRE_S:
+        return False
+    client.close()
+    return True
 
 
 class VariedJourneyUser(LoggedUser):
@@ -93,6 +109,7 @@ class VariedJourneyUser(LoggedUser):
                       method="GET", intent=f"varied:browse:{page}:{style}",
                       objective=False, client_id=self.account,
                       connection_style=style)
+            retire_idle_pool(self.client, gap)
             return
 
         # Locally seeded LoggedUser.rng makes repetition choices reproducible
@@ -113,3 +130,4 @@ class VariedJourneyUser(LoggedUser):
                   objective=False, client_id=self.account, agent_steps=steps,
                   max_output_tokens=max_out, prompt_chars=len(prompt),
                   connection_style=style)
+        retire_idle_pool(self.client, gap)

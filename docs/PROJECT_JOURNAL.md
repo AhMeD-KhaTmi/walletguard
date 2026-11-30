@@ -2606,3 +2606,18 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   read-only confirmation. Do not change or repeat a held-out run, silently
   discard the errors, or declare another independent matrix merely to
   select valid outcomes. The three campaign directories remain preserved.
+- The VM's actual Uvicorn default `timeout_keep_alive` was confirmed as
+  **5 seconds**. The two failed users' own prior successful chats ended
+  5,004/5,002 ms before their failed keep-alive browse attempts. A
+  *post-capture* transport-only preparation is documented in
+  `CONDITIONAL_TRANSPORT_REMEDIATION.md`: after a completed varied-journey
+  request with a declared next gap of five seconds, retire **that user's**
+  Requests connection pool so the next keep-alive-header request opens a
+  fresh socket instead of racing the server idle close. Do not retry any
+  failed HTTP request, alter steps/seeds/gaps, suppress unknowns or change
+  the frozen model. Both branches have a unit regression and the new
+  behavior is recorded in journey metadata/script hash. This does not
+  validate a new campaign. First verify VM tests and a bounded, isolated
+  *non-held-out* transport smoke; another independent matrix requires
+  explicit prospective declaration and joint review. All three prior
+  campaign trees remain untouched and excluded from any new cohort.

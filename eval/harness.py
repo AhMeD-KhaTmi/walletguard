@@ -107,6 +107,7 @@ JOURNEYS = {
         "outputs": [64, 192, 320, 480, 768, 1024],
         "wait_s": [0.5, 2.5, 5.0],
         "connection_styles": ["keepalive", "close"],
+        "idle_pool_retire_s": 5.0,
     },
     "kernel-pair-v1": {
         "script": "locust/kernel_pair_journey.py",
@@ -806,6 +807,8 @@ def workload_metadata(args) -> dict:
         "journey_connection_styles": (journey.get("connection_styles")
                                       if journey else None),
         "journey_tail_drain_s": journey.get("tail_drain_s") if journey else None,
+        "journey_idle_pool_retire_s": (journey.get("idle_pool_retire_s")
+                                     if journey else None),
         "journey_connection_style": (getattr(args, "journey_connection_style", None)
                                      if getattr(args, "journey", None) == "kernel-pair-v1"
                                      else None),

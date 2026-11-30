@@ -369,7 +369,13 @@ and unpaired probe. Preserve v2 as interrupted; do not score it as the
 complete cohort. The separately declared
 [v3 matrix](../docs/CONDITIONAL_FOLLOWUP_V3_PLAN.md) uses a new output root
 and a precommitted kernel-pair tail-drain rule for both arms. The collector
-now requires `--matrix v3`. No v3 capture has been opened.
+required `--matrix v3`; its declaration preceded every v3 capture.
+**Subsequent status:** v3 stopped after two valid varied runs when its third
+recorded two mid-run `/products` connection errors at a five-second idle
+keep-alive boundary. Preserve the failed attempt denominators. The
+[transport remediation](../docs/CONDITIONAL_TRANSPORT_REMEDIATION.md) is
+post-capture preparation only; it has no approved next matrix or new
+independent result.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four
