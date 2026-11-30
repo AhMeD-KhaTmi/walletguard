@@ -2621,3 +2621,9 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   *non-held-out* transport smoke; another independent matrix requires
   explicit prospective declaration and joint review. All three prior
   campaign trees remain untouched and excluded from any new cohort.
+- The bounded component smoke for that fix is
+  `scripts/smoke_varied_idle_pool.py`: ephemeral loopback server with a
+  five-second idle timeout, no Redis/API/namespace/sensor, asserting two real
+  TCP connections after retirement. It is **not** C1 or detector evidence.
+  Both it and the new unit regression still need VM execution; no fourth
+  matrix is declared and no v1/v2/v3 file was scored or modified.

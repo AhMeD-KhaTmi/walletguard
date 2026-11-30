@@ -46,3 +46,11 @@ is used, only empty DB15, never flush it). Retain smoke logs and failures.
 If the transport fix cannot be validated reproducibly without endangering
 provenance, stop and hand off the partial evidence honestly rather than
 repeating campaigns until all happen to pass.
+
+`scripts/smoke_varied_idle_pool.py` is the bounded component smoke. It binds
+an ephemeral loopback port, serves with a five-second idle timeout, and
+asserts that a completed request followed by `retire_idle_pool(client, 5.0)`
+produces two real TCP connections. It uses **no** Redis DB, API, namespace,
+sensor, model or campaign directory, and it prints only a pass line. It is
+not C1 evidence and cannot be cited as detector performance. A failure there
+blocks any further capture declaration.
