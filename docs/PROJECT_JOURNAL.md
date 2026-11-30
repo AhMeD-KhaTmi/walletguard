@@ -2674,3 +2674,16 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   are historical diagnostic evidence, excluded from a complete cohort. No v5
   is declared; the corrected gate is available only for a future,
   prospectively declared and jointly reviewed campaign.
+- Member B chose to finish the handoff tasks rather than stop at 5/7. Before
+  any new traffic, `CONDITIONAL_FOLLOWUP_V5_PLAN.md` declares the **final**
+  seven-run cohort with new IDs and `eval/runs/conditional-followup-v5/`,
+  reusing the same seeds, workloads, durations, users, timeouts, prompts and
+  frozen model/threshold. The collector requires `--matrix v5`, refuses
+  v1–v4, and records all four interrupted campaigns as excluded in
+  `plan.json`. A new read-only `scripts/verify_followup_capture.py`
+  recomputes every indexed manifest/evidence/log hash and re-runs the join
+  and accounting gates against the plan's collection revision. The declared
+  scoring uses the unchanged candidate/C3, kernel-pair and non-chat fallback
+  evaluators; the benign-only DoW check is explicitly out of scope because
+  DoW remains historical. Any v5 failure ends the campaign: no v6. No v5
+  capture exists yet.

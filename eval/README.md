@@ -389,6 +389,12 @@ cannot be resumed, because the collector binds each capture to the collection
 revision; see
 [the gate correction](../docs/CONDITIONAL_USAGE_GATE_CORRECTION.md). No v5 is
 declared and no v4 scores were opened.
+**Final attempt declared:** the
+[v5 matrix](../docs/CONDITIONAL_FOLLOWUP_V5_PLAN.md) uses new IDs and root,
+the same seeds/workloads/frozen inputs, and the corrected gate. The collector
+requires `--matrix v5`. `scripts/verify_followup_capture.py` re-verifies all
+indexed hashes and joins read-only after collection. Any v5 failure ends the
+campaign; there is no v6.
 
 The evidence was committed *after* the freeze revision. For a historical
 reproduction, make a separate clean checkout of `035b9e3`, copy the four

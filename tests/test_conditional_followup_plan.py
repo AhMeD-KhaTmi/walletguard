@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import collect_conditional_followup as collector
+from scripts import verify_followup_capture as verifier
 from eval.harness import JOURNEYS, kernel_probe_summary, workload_metadata
 from ml.evaluate_conditional import BENIGN_JOURNEYS, sha256_file
 from ml.evaluate_followup_fallback import check_nonchat_usage, load_fallback_run
@@ -183,18 +184,21 @@ def test_prospective_collector_has_exact_seven_run_matrix_and_no_enforcement(tmp
     assert interrupted[3]["run_id"] == "conditional-v2-kernel-keepalive-r1"
     transport = expected_runs("v3")
     assert transport[2]["run_id"] == "conditional-v3-varied-benign-r3"
-    jobs = expected_runs("v4")
+    usage_gate = expected_runs("v4")
+    assert usage_gate[5]["run_id"] == "conditional-v4-varied-credential-r1"
+    jobs = expected_runs("v5")
     assert [(j["run_id"], j["seed"]) for j in jobs] == [
-        ("conditional-v4-varied-benign-r1", 501),
-        ("conditional-v4-varied-benign-r2", 502),
-        ("conditional-v4-varied-benign-r3", 503),
-        ("conditional-v4-kernel-keepalive-r1", 611),
-        ("conditional-v4-kernel-churn-r1", 611),
-        ("conditional-v4-varied-credential-r1", 701),
-        ("conditional-v4-varied-scraping-r1", 702),
+        ("conditional-v5-varied-benign-r1", 501),
+        ("conditional-v5-varied-benign-r2", 502),
+        ("conditional-v5-varied-benign-r3", 503),
+        ("conditional-v5-kernel-keepalive-r1", 611),
+        ("conditional-v5-kernel-churn-r1", 611),
+        ("conditional-v5-varied-credential-r1", 701),
+        ("conditional-v5-varied-scraping-r1", 702),
     ]
     assert [j["seed"] for j in jobs] == [j["seed"] for j in historical] == [
-        j["seed"] for j in interrupted] == [j["seed"] for j in transport]
+        j["seed"] for j in interrupted] == [j["seed"] for j in transport] == [
+        j["seed"] for j in usage_gate]
     with pytest.raises(ValueError, match="unknown prospective matrix"):
         expected_runs("unplanned")
     args = SimpleNamespace(python="python3", redis_url="redis://127.0.0.1:6379/0",
@@ -253,6 +257,59 @@ def test_nonchat_usage_rejects_any_actual_or_unknown_use(usage):
         check_nonchat_usage(usage, "run")
 
 
+def test_verifier_recomputes_every_indexed_entry(tmp_path, monkeypatch):
+    jobs = expected_runs("v5")
+    out = tmp_path / "campaign"
+    out.mkdir()
+    (out / "plan.json").write_text(json.dumps({
+        "matrix_id": "conditional-followup-v5",
+        "collection_revision": {"commit": "collected"},
+        "model_sha256": "model",
+        "jobs": jobs,
+    }))
+    entry = {
+        "run_id": jobs[0]["run_id"], "manifest_sha256": "a",
+        "features_sha256": "b", "sensor_events_sha256": "c",
+        "driver_log_sha256": "d", "join_quality": {}, "accounting": None,
+        "evidence_sha256": {"file": "e"},
+    }
+    (out / "index.json").write_text(json.dumps([entry]))
+    monkeypatch.setattr(verifier, "validate_capture",
+                        lambda o, j, r: dict(entry))
+    report = verifier.verify(out, "v5")
+    assert (report["runs_verified"], report["runs_expected"]) == (1, 7)
+    assert report["complete"] is False
+    assert report["runs"][0]["evidence_files"] == 1
+
+    monkeypatch.setattr(verifier, "validate_capture",
+                        lambda o, j, r: {**entry, "manifest_sha256": "changed"})
+    with pytest.raises(ValueError, match="differs from recomputation"):
+        verifier.verify(out, "v5")
+
+
+def test_verifier_rejects_wrong_matrix_bad_index_and_missing_revision(tmp_path):
+    jobs = expected_runs("v5")
+    out = tmp_path / "campaign"
+    out.mkdir()
+    base = {"matrix_id": "conditional-followup-v5",
+            "collection_revision": {"commit": "collected"}, "jobs": jobs}
+    (out / "plan.json").write_text(json.dumps(base))
+    (out / "index.json").write_text(json.dumps([]))
+    with pytest.raises(ValueError, match="does not match"):
+        verifier.verify(out, "v4")
+    (out / "plan.json").write_text(json.dumps({**base, "jobs": jobs[:3]}))
+    with pytest.raises(ValueError, match="differ from the declared matrix"):
+        verifier.verify(out, "v5")
+    (out / "plan.json").write_text(json.dumps(
+        {**base, "collection_revision": {}}))
+    with pytest.raises(ValueError, match="collection revision"):
+        verifier.verify(out, "v5")
+    (out / "plan.json").write_text(json.dumps(base))
+    (out / "index.json").write_text(json.dumps([{"run_id": jobs[1]["run_id"]}]))
+    with pytest.raises(ValueError, match="position 0"):
+        verifier.verify(out, "v5")
+
+
 def test_collector_main_dry_runs_all_jobs_without_creating_evidence(
         tmp_path, monkeypatch):
     frozen = {
@@ -271,9 +328,9 @@ def test_collector_main_dry_runs_all_jobs_without_creating_evidence(
     monkeypatch.setattr(collector, "ROOT", tmp_path)
     monkeypatch.setattr(collector, "verify_frozen", lambda *a: frozen)
     monkeypatch.setattr(collector.subprocess, "run", fake_run)
-    out = tmp_path / "eval/runs/conditional-followup-v4"
+    out = tmp_path / "eval/runs/conditional-followup-v5"
     monkeypatch.setattr("sys.argv", [
-        "collector", "--matrix", "v4", "--out", str(out),
+        "collector", "--matrix", "v5", "--out", str(out),
         "--redis-url", "redis://127.0.0.1:6379/0",
         "--allow-revision-mismatch", "--dry-run",
     ])
@@ -281,7 +338,7 @@ def test_collector_main_dry_runs_all_jobs_without_creating_evidence(
     assert len(calls) == 8  # frozen-code diff check + seven harness preflights
     assert all("--dry-run" in command for command in calls[1:])
     assert [command[command.index("--run-id") + 1] for command in calls[1:]] == [
-        job["run_id"] for job in expected_runs("v4")]
+        job["run_id"] for job in expected_runs("v5")]
     assert not out.exists()
 
 
@@ -298,11 +355,11 @@ def test_collector_existing_plan_requires_next_job_not_overwrite(
     monkeypatch.setattr(collector, "verify_frozen", lambda *a: frozen)
     monkeypatch.setattr(
         collector.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0))
-    out = tmp_path / "eval/runs/conditional-followup-v4"
+    out = tmp_path / "eval/runs/conditional-followup-v5"
     (out / "runs").mkdir(parents=True)
     (out / "plan.json").write_text(json.dumps({
-        "schema": "p20-conditional-followup-plan", "schema_version": 4,
-        "matrix_id": "conditional-followup-v4",
+        "schema": "p20-conditional-followup-plan", "schema_version": 5,
+        "matrix_id": "conditional-followup-v5",
         "model_sha256": collector.FROZEN_SHA256,
         "frozen_revision": frozen["manifest"]["code_revision"],
         "collection_revision": frozen["revision"],
@@ -314,36 +371,47 @@ def test_collector_existing_plan_requires_next_job_not_overwrite(
             "original_driver_log_sha256": (
                 "253e35bb87fd89a6f6ff415508e0487c3da1fbad455ff5447adf93712be41c50"),
             "reason": "original collector stopped on exact floating-point cost equality",
-            "included_in_v4_acceptance": False,
+            "included_in_v5_acceptance": False,
         },
         "supersedes_interrupted_v2": {
             "invalid_run_id": "conditional-v2-kernel-keepalive-r1",
             "reason": "one shutdown GreenletExit with unknown HTTP outcome and no paired probe UUID",
             "valid_benign_runs": 3,
-            "included_in_v4_acceptance": False,
+            "included_in_v5_acceptance": False,
         },
         "supersedes_interrupted_v3": {
             "invalid_run_id": "conditional-v3-varied-benign-r3",
             "reason": "two mid-run /products ConnectionErrors at the five-second idle keep-alive boundary",
             "valid_benign_runs": 2,
             "transport_remediation_verified_at": "2a207b5",
-            "included_in_v4_acceptance": False,
+            "included_in_v5_acceptance": False,
         },
-        "jobs": expected_runs("v4"),
+        "supersedes_interrupted_v4": {
+            "valid_benign_runs": 3,
+            "valid_kernel_runs": 2,
+            "invalid_run_id": "conditional-v4-varied-credential-r1",
+            "reason": ("non-chat usage gate treated the absent API usage hash as "
+                       "sentinel -1; corrected gate accepts zero/absent usage and "
+                       "still rejects nonzero or unknown counters"),
+            "gate_correction_revision": "6966da6",
+            "uncollected_run_id": "conditional-v4-varied-scraping-r1",
+            "included_in_v5_acceptance": False,
+        },
+        "jobs": expected_runs("v5"),
     }))
     (out / "index.json").write_text("[]")
     monkeypatch.setattr("sys.argv", [
-        "collector", "--matrix", "v4", "--out", str(out), "--redis-url",
+        "collector", "--matrix", "v5", "--out", str(out), "--redis-url",
         "redis://127.0.0.1:6379/0", "--allow-revision-mismatch",
-        "--run-id", "conditional-v4-varied-benign-r2",
+        "--run-id", "conditional-v5-varied-benign-r2",
     ])
     with pytest.raises(ValueError, match="next predeclared run"):
         collector.main()
-    assert not (out / "conditional-v4-varied-benign-r2.log").exists()
+    assert not (out / "conditional-v5-varied-benign-r2.log").exists()
 
 
-@pytest.mark.parametrize("old_version", ("v1", "v2", "v3"))
-def test_v4_collector_refuses_interrupted_paths(tmp_path, monkeypatch, old_version):
+@pytest.mark.parametrize("old_version", ("v1", "v2", "v3", "v4"))
+def test_v5_collector_refuses_interrupted_paths(tmp_path, monkeypatch, old_version):
     frozen = {
         "manifest": {"model_sha256": collector.FROZEN_SHA256,
                      "code_revision": {"commit": "freeze"}},
@@ -355,9 +423,9 @@ def test_v4_collector_refuses_interrupted_paths(tmp_path, monkeypatch, old_versi
         collector.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0))
     old = tmp_path / f"eval/runs/conditional-followup-{old_version}"
     monkeypatch.setattr("sys.argv", [
-        "collector", "--matrix", "v4", "--out", str(old),
+        "collector", "--matrix", "v5", "--out", str(old),
         "--redis-url", "redis://127.0.0.1:6379/0",
         "--allow-revision-mismatch", "--dry-run",
     ])
-    with pytest.raises(ValueError, match="never reuse interrupted v1, v2 or v3"):
+    with pytest.raises(ValueError, match="never reuse interrupted v1, v2, v3 or v4"):
         collector.main()
