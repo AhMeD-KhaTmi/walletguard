@@ -2484,3 +2484,12 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   connection uplift. Windows syntax/whitespace checks passed; Windows has
   no pytest installation. VM regression and seven-job dry-run still need
   verification. No follow-up run has been opened and C4 remains disabled.
+- At `765ea6f` the VM ran 14 focused tests successfully and generated the
+  deterministic synthetic credential file (`creds_seed42.json`, SHA-256
+  `0dad1e8d53d0fb963386ea036e109e46877bbf990ffa101d0e1ce3ecd1278e21`).
+  The seven-job collector dry-run **failed before opening any output**:
+  `UnboundLocalError` from a local `expected_runs` set shadowing its matrix
+  function. Also found an unconditional `out.exists()` refusal that would
+  have blocked the second measured invocation. Corrected both and added
+  main-level dry-run and existing-plan regression tests. This correction is
+  not yet verified on the VM; no measured follow-up is authorized yet.

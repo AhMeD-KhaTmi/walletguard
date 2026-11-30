@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from scripts import collect_conditional_followup as collector
 from eval.harness import JOURNEYS, kernel_probe_summary, workload_metadata
 from ml.evaluate_conditional import BENIGN_JOURNEYS, sha256_file
 from ml.evaluate_followup_fallback import load_fallback_run
@@ -151,3 +152,69 @@ def test_fallback_refuses_a_non_sensor_capture_without_scoring(tmp_path):
     }))
     with pytest.raises(ValueError, match="sensor"):
         load_fallback_run(tmp_path, run_dir.name, "scraping")
+
+
+def test_collector_main_dry_runs_all_jobs_without_creating_evidence(
+        tmp_path, monkeypatch):
+    frozen = {
+        "manifest": {
+            "model_sha256": collector.FROZEN_SHA256,
+            "code_revision": {"commit": "freeze"},
+        },
+        "revision": {"commit": "collection", "dirty": False},
+    }
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(collector, "ROOT", tmp_path)
+    monkeypatch.setattr(collector, "verify_frozen", lambda *a: frozen)
+    monkeypatch.setattr(collector.subprocess, "run", fake_run)
+    out = tmp_path / "eval/runs/new-followup"
+    monkeypatch.setattr("sys.argv", [
+        "collector", "--out", str(out),
+        "--redis-url", "redis://127.0.0.1:6379/0",
+        "--allow-revision-mismatch", "--dry-run",
+    ])
+    assert collector.main() == 0
+    assert len(calls) == 8  # frozen-code diff check + seven harness preflights
+    assert all("--dry-run" in command for command in calls[1:])
+    assert [command[command.index("--run-id") + 1] for command in calls[1:]] == [
+        job["run_id"] for job in expected_runs()]
+    assert not out.exists()
+
+
+def test_collector_existing_plan_requires_next_job_not_overwrite(
+        tmp_path, monkeypatch):
+    frozen = {
+        "manifest": {
+            "model_sha256": collector.FROZEN_SHA256,
+            "code_revision": {"commit": "freeze"},
+        },
+        "revision": {"commit": "collection", "dirty": False},
+    }
+    monkeypatch.setattr(collector, "ROOT", tmp_path)
+    monkeypatch.setattr(collector, "verify_frozen", lambda *a: frozen)
+    monkeypatch.setattr(
+        collector.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0))
+    out = tmp_path / "eval/runs/new-followup"
+    (out / "runs").mkdir(parents=True)
+    (out / "plan.json").write_text(json.dumps({
+        "schema": "p20-conditional-followup-plan", "schema_version": 1,
+        "model_sha256": collector.FROZEN_SHA256,
+        "frozen_revision": frozen["manifest"]["code_revision"],
+        "collection_revision": frozen["revision"],
+        "revision_mismatch_explicit": True,
+        "jobs": expected_runs(),
+    }))
+    (out / "index.json").write_text("[]")
+    monkeypatch.setattr("sys.argv", [
+        "collector", "--out", str(out), "--redis-url",
+        "redis://127.0.0.1:6379/0", "--allow-revision-mismatch",
+        "--run-id", "conditional-varied-benign-r2",
+    ])
+    with pytest.raises(ValueError, match="next predeclared run"):
+        collector.main()
+    assert not (out / "conditional-varied-benign-r2.log").exists()

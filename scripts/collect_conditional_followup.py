@@ -172,8 +172,6 @@ def main() -> int:
     out = args.out.resolve()
     if not out.is_relative_to((ROOT / "eval/runs").resolve()):
         raise ValueError("collect under ignored eval/runs/ to keep each revision clean")
-    if out.exists():
-        raise ValueError(f"refusing to overwrite or resume {out}")
     jobs = expected_runs()
     if args.dry_run:
         if args.run_id:
@@ -211,9 +209,9 @@ def main() -> int:
             raise ValueError("previous capture or index changed; stop")
         expected_files = {"plan.json", "index.json"}
         expected_files.update(entry["run_id"] + ".log" for entry in index)
-        expected_runs = {entry["run_id"] for entry in index}
+        completed_run_ids = {entry["run_id"] for entry in index}
         if (set(item.name for item in out.iterdir()) != expected_files | {"runs"}
-                or set(item.name for item in (out / "runs").iterdir()) != expected_runs):
+                or set(item.name for item in (out / "runs").iterdir()) != completed_run_ids):
             raise ValueError("unindexed or failed previous run exists; preserve and stop")
     else:
         if args.run_id != jobs[0]["run_id"]:
