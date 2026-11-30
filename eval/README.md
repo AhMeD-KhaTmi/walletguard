@@ -269,6 +269,58 @@ without the connection channel) and per-group C3-only/candidate-only rows, so a 
 change cannot hide behind aggregate numbers. The evaluation report keeps the frozen hash,
 code revision and dependency versions it was produced under.
 
+### Frozen evidence (2026-11-30)
+
+The four fit/calibration captures are committed under
+`eval/captures/conditional-fit-v1/runs/`; the six independent captures and
+their predeclared `plan.json`/`index.json` are under
+`eval/captures/conditional-test-v1/`. The frozen artifact and manifest are
+`ml/artifacts/model_conditional_v1.{joblib,json}`; the matched offline report is
+`eval/results/conditional-eval.json`. The fit/calibration evidence includes the
+original manifests, feature and sensor-event streams, and per-source attempts;
+the held-out evidence includes the complete run directories and logs.
+
+The model was frozen at clean revision `035b9e3` before the independent matrix
+ran. Its SHA-256 is
+`f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318`,
+its training dataset SHA-256 is
+`46abdb84fb5d004a1d842756784bcf2cb5ac0f26f2aa354b06a1d4f5d5c963e1`,
+and its threshold is `-0.6372209587535035`. The compared C3 artifact SHA-256
+is `1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3`.
+Both models were scored on identical rows under the VM's Python 3.12.3,
+NumPy 2.5.5 and scikit-learn 1.9.1; C3's original manifest records
+Python 3.11.18 and NumPy 2.4.6 (same scikit-learn version).
+
+On the declared `fixed-v1` cohort, the candidate raised 0/810 benign raw flags
+versus C3's 390/810, and detected all 504/504 measured DoW chat requests:
+267/267 at 0.5 s, 153/153 at 1.0 s, and 84/84 at 2.0 s; C3 detected the
+same rows. Candidate precision and recall on this cohort are 1.0, versus C3
+precision 0.5638 and recall 1.0. The batch scoring median over three passes
+was 0.00519 ms/row (candidate) and 0.00442 ms/row (C3), **not** client
+end-to-end or WAF p50/p95 latency. Masking the connection input changed
+0/1,314 flags on natural held-out captures; the report's mean score delta
+*on changed flags* is therefore null, not proof of a kernel-driven gain.
+
+`report.passed` means its implemented offline checks passed, **not** that every
+criterion in `docs/CONDITIONAL_SPENDING_PROTOCOL.md` passed. In particular,
+the declared benign cohort is fixed, not independently varied; only DoW attack
+rows were captured (no other attack-family recall); the controlled test proves
+a connection-dependent score difference but not a qualifying flag flip; and
+observe-mode C1 cannot establish enforcement false positives or benign autobans.
+Joint IT-1..IT-6, exact-candidate integration and matched C0-C4 validation
+remain open. Do not enable C4 on this evidence alone.
+
+The evidence was committed *after* the freeze revision. For a historical
+reproduction, make a separate clean checkout of `035b9e3`, copy the four
+archived fit/calibration directories from the evidence commit into its
+ignored `eval/runs/` directory, and run the freeze command above with a
+**new output path under `eval/runs/`**. Keep that replay separate from the
+frozen study; do not overwrite or retune the committed artifact after viewing
+the held-out data. Evaluation's revision gate likewise expects `035b9e3`;
+on a later documentation/evidence commit, use
+`--allow-revision-mismatch` only if recording that deviation and keeping the
+model, threshold, features, and scoring code unchanged.
+
 ## 8. Status
 
 Implemented and unit-tested: identity plan, namespace command generation, credential

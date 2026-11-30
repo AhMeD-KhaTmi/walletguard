@@ -2310,3 +2310,62 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   no history archive or real credentials uploaded. Publication manifest records
   119 captures,133/109/12 final checks, fitted defaults, hard-cap opt-in and no
   A-owned source edits. Follow-up provenance/journal commit records this check.
+
+### 2026-11-30 — augmented detector real-sensor freeze and independent offline comparison
+
+- Topic branch `codex/augmented-detector-capture` starts at Member B's handoff
+  `68c0d6f`; tooling commits `c07da66` through `035b9e3` add the real-sensor
+  C1 collection path, deterministic fixed-v1 benign journey, strict freeze and
+  independent offline evaluator. Ownership exception: A-owned `ebpf/`, `locust/`
+  and `eval/` were changed for the requested joint handoff work, not silently.
+  `ebpf/tests/` were restored and two stale smoke expectations corrected.
+- Linux VM Ubuntu 24.04.5, kernel 6.8.0-149-generic, BTF present; 215 pytest
+  tests passed on the VM before the smoke-expectation correction. The first
+  inbound-byte smoke showed real attach, accept/SYN and 80 inbound bytes from
+  `10.20.0.25`, but failed a stale `available_fields` assertion (missing the
+  now-present `failed_conn_10s` in the test); scratch DB15 was empty afterward.
+  The correction is `035b9e3`. Passing post-fix inbound/egress/exec smoke
+  outputs were not supplied in this handoff, so do not mark them independently
+  verified here.
+- Four separate sensor-backed C1 runs (fit-r1/r2 and cal-r1/r2) each recorded
+  `invalid=false`, zero reported sensor loss, 270 fresh measured chat rows and
+  step counts 1:70, 3:70, 5:70, 8:60. C1 used
+  `WAF_MODE=observe WAF_ML=0 WAF_EBPF_SIGNALS=1`, with XDP detached; it is a
+  collection variant, not C4. Fit/calibration each contain 540 chat rows.
+  Source manifests, attempts, features and measured sensor events are at
+  `eval/captures/conditional-fit-v1/runs/`. Freeze occurred on clean `035b9e3`
+  before independent data were opened. Artifact
+  `ml/artifacts/model_conditional_v1.joblib` SHA-256
+  `f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318`;
+  dataset SHA-256
+  `46abdb84fb5d004a1d842756784bcf2cb5ac0f26f2aa354b06a1d4f5d5c963e1`,
+  threshold `-0.6372209587535035`, seed 42, 100 trees. The JSON manifest
+  records per-run hashes, input order and Python 3.12.3/NumPy 2.5.5/
+  scikit-learn 1.9.1.
+- The predeclared six held-out C1+sensor runs all printed VALID; raw archives,
+  manifests, `plan.json`, and `index.json` are under
+  `eval/captures/conditional-test-v1/`. Report:
+  `eval/results/conditional-eval.json` (`passed=true` for its implemented
+  offline checks). On 810 fixed-v1 benign chat rows candidate false flags
+  0 versus C3 390 (C3 artifact SHA-256
+  `1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3`);
+  DoW recall 267/267, 153/153, 84/84 at 0.5/1.0/2.0-second pacing for
+  **both** scorers, zero C3-only attack detections. Candidate precision 1.0,
+  C3 precision 0.5638 on this cohort; both recall 1.0. C3's original manifest
+  records Python 3.11.18/NumPy 2.4.6, while both scorers were evaluated
+  together on this VM's Python 3.12.3/NumPy 2.5.5; scikit-learn 1.9.1 matches.
+  Median batched scoring time: candidate 0.00519, C3 0.00442 ms/row.
+- **Limits:** masking kernel connection counts changed 0/1,314 held-out flags
+  (mean delta on changed flags is undefined). The synthetic unit test shows
+  a changed *score* with HTTP corroboration, not the required qualifying flag
+  flip. Benign held-out traffic is fixed-v1 rather than a separately varied
+  cohort; only DoW attack-family recall was measured. Observe mode supplies no
+  enforcement FPR or autoban claim, and these batch timings are not client or
+  WAF p50/p95. Protocol criteria 1 and the measured part of 2/3 pass on the
+  declared cohort; the complete criteria 2/3, kernel criterion 4, and joint
+  criterion 5 remain open. C4 remains disabled pending B/A review and IT-1..IT-6.
+- Evidence commit `2dc52f6` was pushed only to the topic branch using Windows
+  credentials after fetching from the VM over SSH. Next: review this record
+  and open a PR against `codex/augmented-detector-handoff` (not main);
+  arrange independent varied benign/kernel-contribution and joint acceptance
+  separately without tuning the already-opened evaluation set.
