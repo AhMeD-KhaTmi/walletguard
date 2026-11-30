@@ -2395,3 +2395,31 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   bytes LF on Windows checkouts so the original sensor-log hash remains
   reproducible. This closes the fit/calibration accounting packaging gap,
   **not** the varied-benign, kernel flag, enforcement, or joint C4 gates.
+
+### 2026-11-30 — post-fix real-sensor scratch smokes
+
+- The original VM checkout at `2dc52f6` retained its `.venv` and captured
+  untracked evidence; a separate audit worktree at `d54bc9f` did not have a
+  local `.venv`, so its first smoke stopped during the interpreter preflight.
+  DB15 stayed empty. The smoke sources were unchanged between these revisions;
+  all three smokes below were run from the original checkout instead. Do not
+  discard or pull over its untracked capture files.
+- Preflight: `redis-cli -n 15 dbsize` returned 0, API/mock ports 8000/8001 were
+  free, and ns1..ns15 existed. The separate inbound smoke reported
+  `API-NETNS-OK`, one accepted source `10.20.0.25`, one SYN and exactly 80
+  measured inbound TCP payload bytes; DB15 returned to 0.
+- The separate egress/host-window smoke reported `API-NETNS-OK`, two accepted
+  source connections, 419 inbound payload bytes, an API-to-mock connect on
+  127.0.0.1:8001 and 248 egress payload bytes. The published 60-second host
+  `egress_bytes_llm_60s=248` matched the independent proxy count 248; the mock
+  replied with a separate 262-byte channel. DB15 returned to 0.
+- The exec smoke reported `REDIS-ACCEPT-OK`, one execve attributed to an API
+  descendant (`comm=true`, `ip=""`), an accepted connection, complete IP/host
+  field availability and the expected signal TTLs; DB15 returned to 0.
+  These are isolated diagnostics, not exact-candidate IT-1..IT-6 or C4
+  acceptance. The pasted terminal output is the source for this journal
+  summary; no raw stdout file was saved for these three smokes.
+- The new focused accounting pytest result has not yet been supplied. Next:
+  run that test in the audit worktree with the original checkout's interpreter,
+  then prospectively declare any new varied-benign/controlled-kernel runs
+  before collecting them. Do not retune the frozen model on already-open data.
