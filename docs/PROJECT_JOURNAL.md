@@ -2423,3 +2423,19 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   run that test in the audit worktree with the original checkout's interpreter,
   then prospectively declare any new varied-benign/controlled-kernel runs
   before collecting them. Do not retune the frozen model on already-open data.
+
+### 2026-11-30 — accounting tests passed; independent follow-up declared before capture
+
+- In the separate VM audit worktree, the original checkout's interpreter ran
+  `pytest -q tests/test_conditional_accounting_audit.py`: **2 passed in 0.02s**.
+  The new accounting audit also independently reported `ACCOUNTING-OK 4`
+  on the archived fit/calibration runs. The original VM checkout and opened
+  evidence remained in place.
+- Declared the uncollected follow-up matrix and stop conditions in
+  `CONDITIONAL_FOLLOWUP_PLAN.md`: three independent varied benign runs,
+  one matched real-sensor keep-alive/churn diagnostic pair, and separate
+  labeled non-chat credential/scraping fallback runs. IDs, seeds, roles,
+  duration, unavailable-context handling and the unchanged thresholds are
+  fixed before any follow-up traffic. This is a *plan*, not a pass or a
+  permission to enable C4. New workload/evaluator implementation, unit
+  tests, dry-runs, and fresh VM captures are still pending.
