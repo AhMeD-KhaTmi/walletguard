@@ -1,0 +1,67 @@
+{
+  "schema": "p20-conditional-nonchat-fallback",
+  "schema_version": 1,
+  "frozen_model_sha256": "f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318",
+  "frozen_revision": {
+    "commit": "035b9e3f2c737c437a18341a664b514a5950de39",
+    "dirty": false,
+    "status": "ok"
+  },
+  "scoring_revision": {
+    "commit": "5a025f88b7abfa850a493620db4abc79bd5f262e",
+    "dirty": true,
+    "status": "ok"
+  },
+  "revision_mismatch_explicit": true,
+  "c3_model_sha256": "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3",
+  "groups": [
+    {
+      "run_id": "conditional-v5-varied-credential-r1",
+      "workload": "credential_stuffing",
+      "label": "attack",
+      "conditional_chat_rows": 0,
+      "fallback_reason": "non_chat_route",
+      "fallback_to_c3_rows": 5301,
+      "candidate_raw_flags_via_c3": 5265,
+      "c3_raw_flags": 5265,
+      "raw_flag_rate": 0.9932088285229203,
+      "objective_attempts": 5301,
+      "objective_successes": 514,
+      "join_quality": {
+        "matched": 5301,
+        "measured": 5301,
+        "missing": 0,
+        "fresh_sensor_rows": 5301,
+        "unavailable_sensor_rows": 0,
+        "outcomes": {
+          "fail": 4787,
+          "success": 514
+        }
+      }
+    },
+    {
+      "run_id": "conditional-v5-varied-scraping-r1",
+      "workload": "scraping",
+      "label": "attack",
+      "conditional_chat_rows": 0,
+      "fallback_reason": "non_chat_route",
+      "fallback_to_c3_rows": 8053,
+      "candidate_raw_flags_via_c3": 8017,
+      "c3_raw_flags": 8017,
+      "raw_flag_rate": 0.995529616292065,
+      "objective_attempts": 8053,
+      "objective_successes": 8053,
+      "join_quality": {
+        "matched": 8053,
+        "measured": 8053,
+        "missing": 0,
+        "fresh_sensor_rows": 8053,
+        "unavailable_sensor_rows": 0,
+        "outcomes": {
+          "success": 8053
+        }
+      }
+    }
+  ],
+  "note": "C1 raw flags only; no enforcement-FPR or augmented-chat detection claim"
+}

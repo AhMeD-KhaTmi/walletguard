@@ -1,0 +1,271 @@
+{
+  "collection_revision": "82cd0031142fe2e3b65ed1aeae78a5cb7d6322ab",
+  "complete": true,
+  "matrix_id": "conditional-followup-v5",
+  "model_sha256": "f59efb5686b4aafc31e58ab0ae2b6a6d3af99b638d123009c30bd8595c7bb318",
+  "runs": [
+    {
+      "accounting": {
+        "api_minus_client_usd": "-9.1E-16",
+        "api_minus_mock_usd": "5.7083E-14",
+        "client_cost_usd": "23.018430",
+        "cost_tolerance_usd": "1E-7",
+        "cost_usd": "23.01842999999999909",
+        "decision_join": 550,
+        "feature_join": 550,
+        "files_sha256": {
+          "api.log": "c11b39b859f63fef8a7d475e64846c9c7fd4db767ab653decba2153ab5ea94d2",
+          "decisions.jsonl": "30a99dfd9829dd082ebca347333b20724b9832c067462bc89076b2e402748365",
+          "features.jsonl": "0019a9a4b97f0be16f4f94ea9a8d1ee9a876b397d21f84f769313d8749b70e59",
+          "manifest.json": "c7c12dadcc8b4152af3f8769dfa080657f7d249cdfc736588669bf0eed9adcd9",
+          "mock.log": "22f6493735030984a62714735f91042bc29664fb56a0b51b00062877667acb3e",
+          "sensor-events.jsonl": "7ce824cf1737a4f6e28c461543d4cd0fa03243fa0e7bef3c2b8dbecc87a20abe",
+          "sensor.log": "fb9f33c223fb12a3fc2c6c148cd1f6d2d6839de85aa3460080560f96e1738e11",
+          "usage.json": "5c9cfaca9f6550fa8a459caea7289ec180c46f64532b727fad289fb8ad8db1ea"
+        },
+        "measured_attempts": 550,
+        "measured_chat": 365,
+        "mock_calls": 1535,
+        "mock_cost_delta_usd": "23.018429999999942007",
+        "run_id": "conditional-v5-varied-benign-r1",
+        "tokens_in": 2839210,
+        "tokens_out": 966720
+      },
+      "driver_log_sha256": "2fcb5848a5c56e5f78ad5085777bf4ddcb16efe2d4d09935176f95ff55b0fc25",
+      "evidence_files": 25,
+      "features_sha256": "0019a9a4b97f0be16f4f94ea9a8d1ee9a876b397d21f84f769313d8749b70e59",
+      "join_quality": {
+        "attempts": 560,
+        "eligible": 550,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 550,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "manifest_sha256": "c7c12dadcc8b4152af3f8769dfa080657f7d249cdfc736588669bf0eed9adcd9",
+      "run_id": "conditional-v5-varied-benign-r1",
+      "sensor_events_sha256": "7ce824cf1737a4f6e28c461543d4cd0fa03243fa0e7bef3c2b8dbecc87a20abe"
+    },
+    {
+      "accounting": {
+        "api_minus_client_usd": "-1.13E-15",
+        "api_minus_mock_usd": "3.8863E-14",
+        "client_cost_usd": "23.015550",
+        "cost_tolerance_usd": "1E-7",
+        "cost_usd": "23.01554999999999887",
+        "decision_join": 550,
+        "feature_join": 550,
+        "files_sha256": {
+          "api.log": "ba040dac6c993379f0019e21ad2ee9810c37d4dce85302f3faf958c2888dcd0f",
+          "decisions.jsonl": "5d5120d2fdd1581dcc83f9cd4e5cf7545ec926c3b3dd077cec3f76491dd345f8",
+          "features.jsonl": "1dfb61a25b760369580bc90cec693c57b3d1ce9030e23c0af296f0a965bf5c2e",
+          "manifest.json": "87ffdf52e7e1ba93d092c810c14a7e3b1e1bbb8f130d3f314dcd7e4d95b1efdc",
+          "mock.log": "e2c83422b375b16e3e2e0a6b902fd0006536f3c8715138567e6f49be5c1667ad",
+          "sensor-events.jsonl": "2cb886eacef804c17ffa0c450a7aafda4ec6ca9e9362f01a81f225c171370d9f",
+          "sensor.log": "a79b0c8b5a7a478d4c91bb57c32ece04d7ac661bcc3df6d20f719a7d65033e5e",
+          "usage.json": "bc57db47609bc8be50b90718efe3c28477a43ce430dd5529915250834957afb1"
+        },
+        "measured_attempts": 550,
+        "measured_chat": 365,
+        "mock_calls": 1535,
+        "mock_cost_delta_usd": "23.015549999999960007",
+        "run_id": "conditional-v5-varied-benign-r2",
+        "tokens_in": 2838250,
+        "tokens_out": 966720
+      },
+      "driver_log_sha256": "a64d6bef62527dfb8c3a48afd24364212214f29fed01e756df0a0fb8e5570fd5",
+      "evidence_files": 25,
+      "features_sha256": "1dfb61a25b760369580bc90cec693c57b3d1ce9030e23c0af296f0a965bf5c2e",
+      "join_quality": {
+        "attempts": 560,
+        "eligible": 550,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 550,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "manifest_sha256": "87ffdf52e7e1ba93d092c810c14a7e3b1e1bbb8f130d3f314dcd7e4d95b1efdc",
+      "run_id": "conditional-v5-varied-benign-r2",
+      "sensor_events_sha256": "2cb886eacef804c17ffa0c450a7aafda4ec6ca9e9362f01a81f225c171370d9f"
+    },
+    {
+      "accounting": {
+        "api_minus_client_usd": "-7.7E-16",
+        "api_minus_mock_usd": "4.3223E-14",
+        "client_cost_usd": "23.015070",
+        "cost_tolerance_usd": "1E-7",
+        "cost_usd": "23.01506999999999923",
+        "decision_join": 550,
+        "feature_join": 550,
+        "files_sha256": {
+          "api.log": "80538c6cced0b5608c8eb6fb43f29bed6487992d6a21f76e9bfcb1739d82a7f8",
+          "decisions.jsonl": "c63748b85afa84dd446d332f8113324614665a58399a38da5397e5db6d862eec",
+          "features.jsonl": "69c6d77b2ef8fb198996756a679c829a29510cbb559979b1244a577f3bdde230",
+          "manifest.json": "22a318fabd37392b32b8b27418c31c51315baed7a94d2f9724baacc0a55f0e5b",
+          "mock.log": "da9ccf7c43ea6a2605df96ee930e0960b863d057b7f4efcc6115cad36bf5d1f5",
+          "sensor-events.jsonl": "5191e3c766226e6883f6f87f68d0a6847beb8da5e21b1fd284ecb6e30f3c6ab9",
+          "sensor.log": "dff3fa152cf42983e8683b923c738fdb58f1483d9b56e1fb09d25cfabcc5964c",
+          "usage.json": "670b864118a6c34b7aaea4250356db40e89a1905753e0e8d96cecba56b26e857"
+        },
+        "measured_attempts": 550,
+        "measured_chat": 365,
+        "mock_calls": 1535,
+        "mock_cost_delta_usd": "23.015069999999956007",
+        "run_id": "conditional-v5-varied-benign-r3",
+        "tokens_in": 2838090,
+        "tokens_out": 966720
+      },
+      "driver_log_sha256": "0c5341400bb24854c2a0871e48405e37cf763f2c96a18e4d265c28ff61b7f9a5",
+      "evidence_files": 25,
+      "features_sha256": "69c6d77b2ef8fb198996756a679c829a29510cbb559979b1244a577f3bdde230",
+      "join_quality": {
+        "attempts": 560,
+        "eligible": 550,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 550,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "manifest_sha256": "22a318fabd37392b32b8b27418c31c51315baed7a94d2f9724baacc0a55f0e5b",
+      "run_id": "conditional-v5-varied-benign-r3",
+      "sensor_events_sha256": "5191e3c766226e6883f6f87f68d0a6847beb8da5e21b1fd284ecb6e30f3c6ab9"
+    },
+    {
+      "accounting": {
+        "api_minus_client_usd": "0.0000",
+        "api_minus_mock_usd": "1.01493E-13",
+        "client_cost_usd": "4.8132",
+        "cost_tolerance_usd": "1E-7",
+        "cost_usd": "4.8132",
+        "decision_join": 1337,
+        "feature_join": 1337,
+        "files_sha256": {
+          "api.log": "609eedf313b36f8cf583a7a773b556dfaf4e0ce04b1f2a7124a0cfd0f7d2f726",
+          "decisions.jsonl": "1c13c406bf54469c40fb4d48382a37f6a152327b18a20a49678104a00d935f9f",
+          "features.jsonl": "ff050ee3d036c5812f77c326d952e6cc9cbad2980e00e40f4f8c4c6641d75e77",
+          "manifest.json": "74c509e345088eaa5c06102309c0dbc9a96f804b29c1d8122f09860b8d5b2aa7",
+          "mock.log": "f2838007f45821e9abfe3e01e6e633f8d78d65cabfb82f9541b0e11336c2a708",
+          "sensor-events.jsonl": "388f86e83f91a6af8c6542220f1f79c460c12fd0511f2bbbe9921f2c819acd40",
+          "sensor.log": "2f15ca35d1c04cf47502984bb83a6adfd96aad1b80ebbfeb2da2dee85f671eef",
+          "usage.json": "3f5ed1cf5a50d43f0077234d5cf2d091c2881750965a80323b500b3f12ed4686"
+        },
+        "measured_attempts": 1337,
+        "measured_chat": 1337,
+        "mock_calls": 4011,
+        "mock_cost_delta_usd": "4.813199999999898507",
+        "run_id": "conditional-v5-kernel-keepalive-r1",
+        "tokens_in": 320880,
+        "tokens_out": 256704
+      },
+      "driver_log_sha256": "23f0ca494896e30340409b6a4eb0f7a233b32dddb99fc823c76cefe892ece67c",
+      "evidence_files": 35,
+      "features_sha256": "ff050ee3d036c5812f77c326d952e6cc9cbad2980e00e40f4f8c4c6641d75e77",
+      "join_quality": {
+        "attempts": 1347,
+        "eligible": 1337,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 1337,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "manifest_sha256": "74c509e345088eaa5c06102309c0dbc9a96f804b29c1d8122f09860b8d5b2aa7",
+      "run_id": "conditional-v5-kernel-keepalive-r1",
+      "sensor_events_sha256": "388f86e83f91a6af8c6542220f1f79c460c12fd0511f2bbbe9921f2c819acd40"
+    },
+    {
+      "accounting": {
+        "api_minus_client_usd": "0.0000",
+        "api_minus_mock_usd": "1.02493E-13",
+        "client_cost_usd": "4.8060",
+        "cost_tolerance_usd": "1E-7",
+        "cost_usd": "4.806",
+        "decision_join": 1335,
+        "feature_join": 1335,
+        "files_sha256": {
+          "api.log": "3aa7a497303c2125b1f9e354a746b18c4fa97343da2b01526f38473a2a8db30c",
+          "decisions.jsonl": "6afdbcff2d47d82ce52b16b3c8e207ce54f366813bfe2e80d4bc607b89581b52",
+          "features.jsonl": "5c1d0174d05c7ad3217ab5e337dd534cbbaace71a8161d600a15e438516b3122",
+          "manifest.json": "ef32f24b12a446318817389344a8bdaeff8255b5d5d2826eaa12e5aee873df2c",
+          "mock.log": "89a6c648b47aa85154c7f3b6e55dc7f8988aa8b06fbec7f8a47cde5d6413d9dc",
+          "sensor-events.jsonl": "cb69466dd0a118bda80fac2d2154e695e17bb1f1f0b07099481c2bedfcf37630",
+          "sensor.log": "2ed199ad28d36e2ed2c35e2dd9fb931000b3bd6b2b446e7ffdb8c9883464bb76",
+          "usage.json": "f435164d37a894fc1f1bad2f14cabab92820b4e711d551df16f48286cb78a590"
+        },
+        "measured_attempts": 1335,
+        "measured_chat": 1335,
+        "mock_calls": 4005,
+        "mock_cost_delta_usd": "4.805999999999897507",
+        "run_id": "conditional-v5-kernel-churn-r1",
+        "tokens_in": 320400,
+        "tokens_out": 256320
+      },
+      "driver_log_sha256": "0faad175757b8368d443711ec785744ab139e2cbb10e8932c63990e7c05d1a81",
+      "evidence_files": 35,
+      "features_sha256": "5c1d0174d05c7ad3217ab5e337dd534cbbaace71a8161d600a15e438516b3122",
+      "join_quality": {
+        "attempts": 1345,
+        "eligible": 1335,
+        "excluded": [],
+        "fresh_coverage": 1.0,
+        "joined": 1335,
+        "passed": true,
+        "request_id_coverage": 1.0,
+        "unknowns": 0
+      },
+      "manifest_sha256": "ef32f24b12a446318817389344a8bdaeff8255b5d5d2826eaa12e5aee873df2c",
+      "run_id": "conditional-v5-kernel-churn-r1",
+      "sensor_events_sha256": "cb69466dd0a118bda80fac2d2154e695e17bb1f1f0b07099481c2bedfcf37630"
+    },
+    {
+      "accounting": null,
+      "driver_log_sha256": "887e08c2790136442a5d17ec02ac5d20ed4e259563c5c2320a76ae801639f0ef",
+      "evidence_files": 19,
+      "features_sha256": "d65ef2f8856c15b30deceaefe926862843c08921010a19102bfc7320200408a3",
+      "join_quality": {
+        "fresh_sensor_rows": 5301,
+        "matched": 5301,
+        "measured": 5301,
+        "missing": 0,
+        "outcomes": {
+          "fail": 4787,
+          "success": 514
+        },
+        "unavailable_sensor_rows": 0
+      },
+      "manifest_sha256": "b21589ca27b76c03ad02e50a3c8aa2410e4a393ea6f701f8375a7b376359aae1",
+      "run_id": "conditional-v5-varied-credential-r1",
+      "sensor_events_sha256": "8b9768bdf3b20691e0cd19dba3d002b0c9a023ea1ba4565a5d45059a0e20c4d1"
+    },
+    {
+      "accounting": null,
+      "driver_log_sha256": "d8192f4a6905648860aa976752d5ae2e0cec24bab39d9bad2c70be462a24356d",
+      "evidence_files": 19,
+      "features_sha256": "202d9ac93d77f67861ed36e49db31c1db487e51bf18748b8b4dc95a63b56d3e0",
+      "join_quality": {
+        "fresh_sensor_rows": 8053,
+        "matched": 8053,
+        "measured": 8053,
+        "missing": 0,
+        "outcomes": {
+          "success": 8053
+        },
+        "unavailable_sensor_rows": 0
+      },
+      "manifest_sha256": "c4cec6237990215f10150773361de0a54181525e99ee3824a4e2b63c93e8a61b",
+      "run_id": "conditional-v5-varied-scraping-r1",
+      "sensor_events_sha256": "0c320b74e680f77618a7e53f0c10a1a3882a15d0e60bd9e80dcb519792d37784"
+    }
+  ],
+  "runs_expected": 7,
+  "runs_verified": 7,
+  "schema": "p20-conditional-followup-verification",
+  "schema_version": 1
+}
