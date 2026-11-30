@@ -67,6 +67,25 @@ def test_varied_journey_retires_only_five_second_idle_pool():
     assert len(calls) == 2
 
 
+def test_idle_pool_smoke_never_imports_locust():
+    # Locust's import-time gevent monkey patch recurses on Python 3.12 once
+    # requests/ssl are loaded. The smoke must compile the exact retirement
+    # function from source instead of importing the journey module.
+    script = ROOT / "scripts/smoke_varied_idle_pool.py"
+    source = script.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    imported = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".")[0])
+    assert "locust" not in imported
+    assert "gevent" not in imported
+    assert "IDLE_POOL_RETIRE_S" in source
+    assert "retire_idle_pool" in source
+
+
 def test_manifest_and_evaluator_bind_the_declared_varied_script():
     args = SimpleNamespace(workload="benign", profile="undercap", dow_pace=0,
                            journey="varied-v1", journey_cadence=2.5, sensor=True,

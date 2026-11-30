@@ -2625,5 +2625,12 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   `scripts/smoke_varied_idle_pool.py`: ephemeral loopback server with a
   five-second idle timeout, no Redis/API/namespace/sensor, asserting two real
   TCP connections after retirement. It is **not** C1 or detector evidence.
-  Both it and the new unit regression still need VM execution; no fourth
-  matrix is declared and no v1/v2/v3 file was scored or modified.
+  The first VM attempt at `7796157` passed **21** focused tests but the smoke
+  aborted before traffic: importing `locust/varied_journey.py` triggers
+  Locust's import-time gevent monkey patch, which recursed on Python 3.12
+  after `requests`/ssl loaded. That is a smoke-harness import defect, not a
+  transport failure. The revised smoke compiles only the declared
+  `IDLE_POOL_RETIRE_S` constant and exact `retire_idle_pool` body from the
+  same source, importing neither Locust nor gevent; a unit test forbids those
+  imports. It still requires a clean VM pass. No fourth matrix is declared
+  and no v1/v2/v3 file was scored or modified.

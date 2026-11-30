@@ -54,3 +54,13 @@ produces two real TCP connections. It uses **no** Redis DB, API, namespace,
 sensor, model or campaign directory, and it prints only a pass line. It is
 not C1 evidence and cannot be cited as detector performance. A failure there
 blocks any further capture declaration.
+
+Its first VM execution at `7796157` failed before any HTTP traffic: importing
+`locust/varied_journey.py` runs Locust's `monkey.patch_all()`, and patching
+ssl after `requests`/ssl were loaded raised `RecursionError` on Python 3.12.
+That was a smoke-harness import defect, not a transport result. The smoke now
+compiles only the declared `IDLE_POOL_RETIRE_S` constant and the exact
+`retire_idle_pool` function body from that same source file, so it imports
+neither Locust nor gevent. A unit test forbids reintroducing either import
+into the smoke. The failed run remains part of the record; it created no
+capture, Redis key or service.
