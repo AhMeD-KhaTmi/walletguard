@@ -30,10 +30,14 @@ checksum in its report. Keep the campaigns separate in the submission.
 The readiness decision names `SENSOR_INTEGRATION_RESULTS.md`,
 `CORROBORATED_LIVE_RESULTS.md`, `TRAFFIC_TOKEN_CROSSCHECK_RESULTS.md`, and
 `BENIGN_SAFETY_RESULTS.md`. They were not found in the fetched `origin`
-branch histories. Check the original VM worktrees or team archives. Record
-the measured revision, backend and raw artifact locations if recovered.
-Those reports describe earlier diagnostics, so recovering them does not
-qualify the rejected v5 candidate.
+branch histories or by filename under `~/walletguard` and
+`~/walletguard-audit-d54bc9f` on the VM. The repository's
+[compound-policy report](evidence/corroborated_policy/evaluation.json) is an
+offline evaluation. Treat the live diagnostics as reported in the readiness
+summary but not independently verified here. Check other VM worktrees, raw
+run directories and team archives for the measured revision, backend and
+supporting files. Recovered diagnostics would still be for an earlier
+configuration.
 
 ## Demo script
 

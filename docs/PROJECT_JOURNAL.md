@@ -2777,3 +2777,8 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   reports referenced by the readiness decision were absent from fetched
   origin branch histories. Noninteractive SSH reached the VM but could not
   authenticate, so the original VM worktrees could not be inventoried.
+- Member A's read-only VM search returned no matches for the four report
+  filenames under `~/walletguard` and `~/walletguard-audit-d54bc9f`.
+  `docs/FINAL_HANDOFF.md` records the search scope and separates the
+  committed offline compound report from the unverified live summaries.
+  No technical gate status changed.
