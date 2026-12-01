@@ -148,14 +148,17 @@ def test_freeze_refuses_changed_indexed_evidence(tmp_path, monkeypatch):
         freeze.load_splits(root)
 
 
-@pytest.mark.parametrize("campaign,root_constant", [
-    ("v2", "RUNS_ROOT"), ("v2b", "REPLACEMENT_RUNS_ROOT"), ("v2c", "ARMED_RUNS_ROOT"),
-    ("v2d", "RECOVERED_RUNS_ROOT"),
+@pytest.mark.parametrize("campaign,root_constant,artifact_constant", [
+    ("v2", "RUNS_ROOT", "ARTIFACT"),
+    ("v2b", "REPLACEMENT_RUNS_ROOT", "REPLACEMENT_ARTIFACT"),
+    ("v2c", "ARMED_RUNS_ROOT", "ARMED_ARTIFACT"),
+    ("v2d", "RECOVERED_RUNS_ROOT", "RECOVERED_ARTIFACT"),
 ])
 def test_benign_collector_dry_runs_then_preserves_a_failed_attempt(
-        tmp_path, monkeypatch, campaign, root_constant):
+        tmp_path, monkeypatch, campaign, root_constant, artifact_constant):
     out = tmp_path / f"augmented-{campaign}"
     monkeypatch.setattr(freeze, root_constant, out / "runs")
+    monkeypatch.setattr(freeze, artifact_constant, out / "model.joblib")
     monkeypatch.setattr(collect, "git_revision",
                         lambda _: {"commit": "capture", "dirty": False})
     calls = []
