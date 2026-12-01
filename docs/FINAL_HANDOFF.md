@@ -31,13 +31,14 @@ The readiness decision names `SENSOR_INTEGRATION_RESULTS.md`,
 `CORROBORATED_LIVE_RESULTS.md`, `TRAFFIC_TOKEN_CROSSCHECK_RESULTS.md`, and
 `BENIGN_SAFETY_RESULTS.md`. They were not found in the fetched `origin`
 branch histories or by filename under `~/walletguard` and
-`~/walletguard-audit-d54bc9f` on the VM. The repository's
+`~/walletguard-audit-d54bc9f` on the VM. A broader name search through six
+levels of the VM user's home found only the existing compound-policy code,
+its bytecode cache and its evidence directories. The repository's
 [compound-policy report](evidence/corroborated_policy/evaluation.json) is an
-offline evaluation. Treat the live diagnostics as reported in the readiness
-summary but not independently verified here. Check other VM worktrees, raw
-run directories and team archives for the measured revision, backend and
-supporting files. Recovered diagnostics would still be for an earlier
-configuration.
+offline evaluation. Its hash and the freeze metadata hash match the
+qualification manifest. Treat the live diagnostics as reported in the
+readiness summary but not independently verified here. Recovered
+diagnostics would still be for an earlier configuration.
 
 ## Demo script
 

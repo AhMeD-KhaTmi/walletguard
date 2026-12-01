@@ -2782,3 +2782,8 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   `docs/FINAL_HANDOFF.md` records the search scope and separates the
   committed offline compound report from the unverified live summaries.
   No technical gate status changed.
+- The broader VM home-directory search found only existing compound-policy
+  code, bytecode and evidence directories. Verified the hashes of the
+  offline evaluation and freeze metadata against `qualification.json`.
+  The readiness decision now labels its earlier live statuses as historical
+  summaries with supporting evidence unavailable for this review.

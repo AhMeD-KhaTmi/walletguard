@@ -4,6 +4,15 @@
 qualification checks now pass. This is an integration milestone, not acceptance
 of the original augmented-forest deliverable or the final benchmark.
 
+**Evidence check, 2026-12-01:** The detailed live reports named below were
+not found in the fetched branch histories or the VM searches documented in
+the [deadline handoff](FINAL_HANDOFF.md#g4-evidence-still-to-recover).
+The live statuses below are historical summaries whose supporting evidence
+was unavailable for this review. The committed
+[compound-policy evaluation](evidence/corroborated_policy/evaluation.json)
+is offline; its file and the freeze metadata match the hashes in
+`qualification.json`.
+
 | Requirement | Status | Evidence |
 |---|---|---|
 | Real bridge, middleware ban, map insertion, per-IP drop and expiry (IT-1/4) | Passed diagnostics | `SENSOR_INTEGRATION_RESULTS.md`, `CORROBORATED_LIVE_RESULTS.md` |
