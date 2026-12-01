@@ -619,7 +619,7 @@ Both captures have 100% request-ID and fresh-sensor joins. The report records
 still untracked when the fallback ran; the capture and C3 guards passed. The
 flag is retained as recorded rather than rewritten.
 
-### Kernel-pair-v3 declaration (measured capture approval pending)
+### Kernel-pair-v3 declaration
 
 The replacement removes the two v2 defects rather than repeating them:
 
@@ -650,9 +650,28 @@ frozen v2d and C3 artifacts. The unchanged attribution gate requires all
 measured connection uplift. Fixing the schedule may improve matching; it
 does not establish that the frozen candidate will produce a flag flip.
 
-No v3 traffic may start until the owner explicitly approves measured capture.
-A failed gate leaves the candidate inactive; preserve the evidence and do
-not retry an ID or tune on these rows.
+The owner explicitly approved measured capture after both VM readiness checks.
+
+### Final v2d qualification decision
+
+**v2d did not qualify.** Both v3 arms were valid and all 160 rows matched,
+with zero HTTP/reservation context mismatches and zero relative-window shifts.
+Mean measured connections per 10 s rose from **0.125** in control to
+**12.5375** in churn. Masking changed zero scores (at the evaluator's
+tolerance) and zero flags in either arm. The result is `controlled: true`
+and `qualifying_flag_flip_observed: false`.
+
+The [scored report](../eval/results/conditional-v2d-kernel-v3.json) was
+committed at `1dc3cfb` and scored at clean capture revision `7906f20`.
+Report SHA-256: `02c650b2d9ef6564458b91c4cdff10d109174955a8fe32ef8f48f47557c087d9`.
+Capture index SHA-256: `1cd1d31aed1e12870cd1564baad3af41edd05980af17db6e5a6ebefbea5cf2e8`.
+Raw evidence remains under `eval/runs/augmented-v2d-kernel-v3` on the VM.
+
+The independent benign/DoW pass and separate C3 fallback evidence still
+stand. The kernel gate failed, so the frozen candidate stays inactive,
+ordinary C4 stays disabled, and G4/G5 remain blocked. Preserve all opened
+evidence. A new model experiment would require a prospective declaration,
+explicit owner approval and fresh data; there is no automatic replacement.
 
 ### Milestones after model qualification
 

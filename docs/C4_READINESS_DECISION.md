@@ -13,6 +13,11 @@ was unavailable for this review. The committed
 is offline; its file and the freeze metadata match the hashes in
 `qualification.json`.
 
+**Replacement candidate:** [`v2d` did not qualify](MEMBER_B_POST_V5_MODEL_PROTOCOL.md#final-v2d-qualification-decision).
+It passed the independent benign/DoW checks, but its controlled v3 kernel
+pair produced zero mask-driven flag changes despite measured connection uplift.
+This leaves exact-candidate G4 and the matched G5 benchmark blocked.
+
 | Requirement | Status | Evidence |
 |---|---|---|
 | Real bridge, middleware ban, map insertion, per-IP drop and expiry (IT-1/4) | Passed diagnostics | `SENSOR_INTEGRATION_RESULTS.md`, `CORROBORATED_LIVE_RESULTS.md` |

@@ -2924,3 +2924,11 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   counters and accounting. The evaluator verifies the completed index and
   unchanged model inputs before applying the existing attribution rule.
   No v3 data opened; VM tests, readiness and owner capture approval pending.
+- At `7906f20`, the VM passed 73 focused tests and both v3 dry-runs. After
+  owner approval, both captures were valid and scoring matched all 160 rows
+  without context or window differences. Mean measured connections/10 s
+  rose from 0.125 to 12.5375; masking changed zero scores and flags in both
+  arms. `controlled: true`, `qualifying_flag_flip_observed: false`.
+  The report at `1dc3cfb` binds capture index `1cd1d31a…`; report SHA-256
+  `02c650b2d9ef6564458b91c4cdff10d109174955a8fe32ef8f48f47557c087d9`.
+  v2d did not qualify; C4 stays disabled and G4/G5 remain blocked.
