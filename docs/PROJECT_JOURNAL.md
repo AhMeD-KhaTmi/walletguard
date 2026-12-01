@@ -2751,3 +2751,14 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   test-capture revision (`git show <commit>:<path>`); synthetic regression
   checks cover absent and changed blobs. Re-run focused VM tests on this
   revision. No new fit, calibration, test or C4 execution occurred.
+- VM at `7dc4a6c` passed **43 focused tests**, with one Locust/gevent
+  import-order warning (no runtime smoke, measured traffic or Redis write).
+  Read-only B review of A's current harness confirms it can express the
+  fixed/varied benign fit/calibration/test roles and the three DoW test
+  paces. `docs/MEMBER_B_POST_V5_MODEL_PROTOCOL.md` now pins the proposed
+  users, durations, timeouts, journeys, DoW paces, journey hashes and
+  fit→freeze/commit→test ordering. The new kernel control is still **blocked**:
+  repeating the v5 pair cannot qualify after its 798 context mismatches,
+  eight window shifts and two unpaired control rows. No collection is
+  authorized by this parameter review; an A-owned single-job matrix,
+  controlled-probe redesign, ID/collision checks and joint review remain.

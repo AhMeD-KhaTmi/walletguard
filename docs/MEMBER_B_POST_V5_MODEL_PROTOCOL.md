@@ -56,11 +56,13 @@ artifact. Synthetic unit fixtures may test logic but cannot qualify the model.
 ## Proposed fresh capture roles (requires A/VM preflight)
 
 Use *new* root and IDs, fixed-v1 and varied-v1 scripts at their recorded
-hashes, real C1+sensor, five namespace source IPs, disjoint synthetic
-accounts, setup excluded from measured denominators, and existing recorded
-usage/probe gates. These are distinct groups; seeds are identifiers, not a
-promise of deterministic timing. Do not start traffic merely because these
-roles are written down.
+hashes, real C1+sensor, five benign namespace source IPs with distinct
+per-user synthetic accounts within each source, setup excluded from measured
+denominators, and existing recorded usage/probe gates. Accounts may recur in
+later runs; **run and request identities**, not accounts, define disjoint
+fit/calibration/test splits. These are distinct groups; seeds are identifiers,
+not a promise of deterministic timing. Do not start traffic merely because
+these roles are written down.
 
 | Role | New run IDs (each repetition is separate) | Seeds | Purpose |
 |---|---|---|---|
@@ -73,6 +75,42 @@ roles are written down.
 | Test DoW | `aug2-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1761–1763 | Independent labeled attack by pace |
 | Kernel diagnostic | `aug2-test-kernel-keepalive-r1`, `-churn-r1` | 1771, 1771 | New controlled comparison, **not** fit |
 | Non-chat fallback | `aug2-test-credential-r1`, `-scraping-r1` | 1781, 1782 | C3-only, separate from chat recall |
+
+### Existing-harness parameter review (no traffic)
+
+The unchanged `eval/harness.py` accepts the first ten fit/calibration and
+nine offline test roles with `--config C1 --sensor --sensor-warmup 75` on the
+dedicated DB0. A preflight `--dry-run` performs readiness checks but does
+**not** reset state or create measured data. Reviewed settings:
+
+| Roles | Workload / journey | Users | Measured duration | Timeout | Other flags |
+|---|---|---:|---:|---:|---|
+| Fixed fit/cal/test | `benign` / `fixed-v1` | 10 | 120 s | 25 s | `--journey-cadence 2.5` |
+| Varied fit/cal/test | `benign` / `varied-v1` | 10 | 120 s | 25 s | scripted gaps, no cadence override |
+| DoW test | `dow` / none | 3 | 60 s | 15 s | `--profile undercap`, `--dow-pace 0.5`, `1.0`, `2.0` respectively |
+| Kernel diagnostic | `benign` / `kernel-pair-v1` | 10 | 90 s | 15 s | keepalive/churn styles; **not cleared for traffic** |
+| Non-chat fallback | credential stuffing / scraping | 3 | 60 s | 15 s | no benign journey, C3 only |
+
+Pin source SHA-256s at preflight: `fixed-v1`
+`c7b81ba73fff55e84c8d575c9af114bb7a6fc151d40484d38a40b512348370ac`,
+`varied-v1`
+`20eed68e6faee7ad07a2b92f556ad05ef656509ceba4dc0570eb7889b559f458`,
+and current `kernel-pair-v1`
+`40de0ba687e67739064f7804e2e7e07fd302a49faab0362bb43e5d471e9f79d1`.
+The last hash is a **diagnostic reference, not acceptance** of a new
+controlled design. The current v5 pair had 798 context mismatches, eight
+relative-window shifts and two unmatched control rows; merely repeating it
+under a new ID is not a qualifying prospective control.
+
+Order must be **ten fit/calibration runs → verified model freeze → commit the
+exact artifact/manifest → nine independent offline test runs**. Independent
+test collection must refuse a missing/uncommitted artifact; the evaluator
+requires its exact bytes in the recorded test-capture commit. Kernel and
+non-chat probes are reported separately. A-owned collection needs an
+individual-run plan/index, raw evidence hashes, and a stop-on-first-invalid
+rule; do not use the old six-run collector that runs a whole cohort without
+the freeze boundary. Confirm all 23 IDs unused and complete the kernel
+control review before launching a campaign.
 
 Before collection, reconcile the table with Member A's actual harness
 interfaces: durations, user counts, step/pace settings, IP and account
@@ -122,9 +160,10 @@ tests in `tests/test_conditional_v2_freeze.py`. It accepts only the ten
 predeclared fit/calibration IDs at the new root, requires disjoint measured
 UUIDs, exact step coverage and one clean capture revision, and validates
 journey hashes, sensor/feature joins and API/mock accounting before freezing.
-It refuses any test directory and never overwrites a model. **This is
-unverified implementation preparation, not a fitted artifact**; run the
-focused tests on the VM before calling the entry point.
+It refuses any test directory and never overwrites a model. This is
+**synthetic-tested implementation preparation, not a fitted artifact**:
+the Linux VM reported 43 focused tests passing at `7dc4a6c`; no real v2
+run was opened.
 
 The matching B-owned `ml/evaluate_conditional_v2.py` and
 `tests/test_conditional_v2_evaluator.py` prepare the independent fixed,
@@ -138,8 +177,8 @@ artifact and all nine *new* test groups are required before running it;
 it has not been run on real rows. The controlled kernel pair and non-chat
 fallback remain separate reports, not optional criteria.
 
-Next: run/review the focused VM tests, then reconcile A's capture matrix
-and controlled probe before any traffic; do not fit on historical data.
+Next: reconcile A's capture matrix and controlled probe before any traffic;
+do not fit on historical data.
 Member A's real-sensor run definitions and controlled probe require a
 separate review before VM traffic. Joint IT-1–IT-6, matched C0–C4/G5,
 presentation and C4 acceptance remain separate milestones.
