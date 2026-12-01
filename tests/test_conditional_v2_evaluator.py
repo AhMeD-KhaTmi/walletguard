@@ -26,8 +26,29 @@ def test_model_requires_exact_new_split_ids():
     manifest = model_manifest()
     evaluate.validate_model_manifest(manifest)
     manifest["runs"]["fit"][0]["run_id"] = "conditional-v5-varied-benign-r1"
-    with pytest.raises(evaluate.V2EvaluationError, match="declared aug2 splits"):
+    with pytest.raises(evaluate.V2EvaluationError, match="declared v2 splits"):
         evaluate.validate_model_manifest(manifest)
+
+
+def test_v2d_binding_requires_v2d_splits_and_separate_roots(tmp_path):
+    from ml.freeze_conditional_v2 import campaign_settings
+    splits = campaign_settings("v2d")[2]
+    manifest = {
+        "schema_version": 2, "agent_steps": [1, 3, 5, 8],
+        "runs": {role: [{"run_id": run_id} for run_id, _, _ in entries]
+                 for role, entries in splits.items()},
+    }
+    evaluate.validate_model_manifest(manifest, "v2d")
+    with pytest.raises(evaluate.V2EvaluationError, match="declared v2d splits"):
+        evaluate.validate_model_manifest(model_manifest(), "v2d")
+    run_root, artifact, _, tests, report = evaluate.campaign_paths("v2d")
+    assert tests == evaluate.CAMPAIGN_TESTS["v2d"]
+    assert all(run_id.startswith("aug2d-test-") for run_id, *_ in tests)
+    assert run_root.as_posix().endswith("augmented-v2d-test/runs")
+    assert artifact.name == "model_conditional_v2d.joblib"
+    assert report.name == "conditional-v2d-independent.json"
+    with pytest.raises(evaluate.V2EvaluationError, match="new v2d paths"):
+        evaluate.preflight(tmp_path / "wrong", artifact, report, campaign="v2d")
 
 
 def test_test_run_requires_exact_new_identity_and_pace():
@@ -48,7 +69,7 @@ def test_test_run_requires_exact_new_identity_and_pace():
 def test_preflight_refuses_old_runs_before_opening_any_rows(tmp_path):
     old = tmp_path / "conditional-followup-v5" / "runs"
     old.mkdir(parents=True)
-    with pytest.raises(evaluate.V2EvaluationError, match="new aug2 paths"):
+    with pytest.raises(evaluate.V2EvaluationError, match="new v2 paths"):
         evaluate.preflight(old, evaluate.ARTIFACT, evaluate.REPORT)
 
 

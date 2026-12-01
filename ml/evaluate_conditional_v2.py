@@ -1,4 +1,4 @@
-"""Score only the predeclared fresh augmented-v2 benign and DoW test groups.
+"""Score the predeclared independent augmented-v2/v2d test groups.
 
 No v1-v5 rows may enter this evaluator. The varied-benign acceptance is
 separate from fixed-benign diagnostics; kernel and non-chat probes have their
@@ -23,7 +23,8 @@ from ml.evaluate_conditional import (
     C3_DEFAULT, Scorer, acceptance, aggregate_metrics, load_test_run,
     sha256_file, summarize, timed, verify_frozen,
 )
-from ml.freeze_conditional_v2 import ARTIFACT, RUNS_ROOT, SPLITS
+from ml.freeze_conditional_v2 import (ARTIFACT, RUNS_ROOT, SPLITS,
+                                      campaign_settings)
 
 C3_SHA256 = "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3"
 TESTS = (
@@ -36,6 +37,34 @@ TESTS = (
     ("aug2-test-dow-pace-2_0", 1763, "dow", None, 2.0),
 )
 REPORT = ROOT / "eval/results/conditional-v2-independent.json"
+CAMPAIGN_TESTS = {
+    "v2": TESTS,
+    "v2d": (
+        *[(f"aug2d-test-fixed-r{i}", 1770 + i, "benign", "fixed-v1", None)
+          for i in (1, 2, 3)],
+        *[(f"aug2d-test-varied-r{i}", 1780 + i, "benign", "varied-v1", None)
+          for i in (1, 2, 3)],
+        ("aug2d-test-dow-pace-0_5", 1791, "dow", None, 0.5),
+        ("aug2d-test-dow-pace-1_0", 1792, "dow", None, 1.0),
+        ("aug2d-test-dow-pace-2_0", 1793, "dow", None, 2.0),
+    ),
+}
+CAMPAIGN_REPORTS = {
+    "v2": REPORT,
+    "v2d": ROOT / "eval/results/conditional-v2d-independent.json",
+}
+CAMPAIGN_TEST_ROOTS = {
+    "v2": RUNS_ROOT,
+    "v2d": ROOT / "eval/runs/augmented-v2d-test/runs",
+}
+
+
+def campaign_paths(campaign: str = "v2") -> tuple[Path, Path, dict, tuple, Path]:
+    if campaign not in CAMPAIGN_TESTS:
+        raise V2EvaluationError(f"unknown evaluation campaign {campaign!r}")
+    _, artifact, splits = campaign_settings(campaign)
+    return (CAMPAIGN_TEST_ROOTS[campaign], artifact, splits,
+            CAMPAIGN_TESTS[campaign], CAMPAIGN_REPORTS[campaign])
 
 
 class V2EvaluationError(ValueError):
@@ -72,10 +101,10 @@ def validate_test_manifest(manifest: dict, expected: tuple) -> None:
         raise V2EvaluationError(f"{run_id}: undeclared or invalid test manifest")
 
 
-def validate_model_manifest(manifest: dict) -> None:
+def validate_model_manifest(manifest: dict, campaign: str = "v2") -> None:
     expected = {
         role: [run_id for run_id, _, _ in entries]
-        for role, entries in SPLITS.items()
+        for role, entries in campaign_settings(campaign)[2].items()
     }
     recorded = manifest.get("runs") or {}
     if (manifest.get("schema_version") != 2
@@ -83,25 +112,29 @@ def validate_model_manifest(manifest: dict) -> None:
             or any([group.get("run_id") for group in recorded[role]]
                    != run_ids for role, run_ids in expected.items())
             or manifest.get("agent_steps") != [1, 3, 5, 8]):
-        raise V2EvaluationError("artifact was not frozen from the declared aug2 splits")
+        raise V2EvaluationError(
+            f"artifact was not frozen from the declared {campaign} splits")
     fit_ids = {run_id for run_ids in expected.values() for run_id in run_ids}
-    if fit_ids & {run_id for run_id, *_ in TESTS}:
+    if fit_ids & {run_id for run_id, *_ in CAMPAIGN_TESTS[campaign]}:
         raise V2EvaluationError("fit/calibration and test identities overlap")
 
 
 def preflight(runs: Path, model: Path, report: Path,
-              allow_revision_mismatch: bool = False) -> tuple[dict, str]:
+              allow_revision_mismatch: bool = False,
+              campaign: str = "v2") -> tuple[dict, str]:
     """Refuse old inputs/outputs before opening any independent test rows."""
-    if (runs.resolve() != RUNS_ROOT.resolve()
-            or model.resolve() != ARTIFACT.resolve()
-            or report.resolve() != REPORT.resolve()
+    run_root, artifact, _, tests, report_default = campaign_paths(campaign)
+    if (runs.resolve() != run_root.resolve()
+            or model.resolve() != artifact.resolve()
+            or report.resolve() != report_default.resolve()
             or report.exists()):
-        raise V2EvaluationError("use the new aug2 paths and an unused report path")
+        raise V2EvaluationError(
+            f"use the new {campaign} paths and an unused report path")
     manifest_path = model.with_suffix(".json")
     if not manifest_path.is_file() or not model.is_file():
         raise V2EvaluationError("new frozen candidate/manifest is missing")
     model_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    validate_model_manifest(model_manifest)
+    validate_model_manifest(model_manifest, campaign)
     if sha256_file(model) != model_manifest["model_sha256"]:
         raise V2EvaluationError("candidate artifact hash differs from its manifest")
     if sha256_file(C3_DEFAULT) != C3_SHA256:
@@ -126,7 +159,7 @@ def preflight(runs: Path, model: Path, report: Path,
     if check.returncode:
         raise V2EvaluationError("frozen model inputs/scorer changed before scoring")
     capture_revisions = set()
-    for expected in TESTS:
+    for expected in tests:
         run_id = expected[0]
         path = runs / run_id / "manifest.json"
         test_manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -152,11 +185,14 @@ def preflight(runs: Path, model: Path, report: Path,
     return model_manifest, capture_revision
 
 
-def score(runs: Path, model, c3, manifest: dict, capture_revision: str) -> dict:
+def score(runs: Path, model, c3, manifest: dict, capture_revision: str,
+          campaign: str = "v2") -> dict:
     """Load each new labeled test once; keep fixed and varied denominators apart."""
+    _, _, _, tests, _ = campaign_paths(campaign)
+    prefix = "aug2d-test-" if campaign == "v2d" else "aug2-test-"
     records = []
     run_reports = []
-    for expected in TESTS:
+    for expected in tests:
         run_id, _, workload, _, _ = expected
         path = runs / run_id / "manifest.json"
         validate_test_manifest(json.loads(path.read_text(encoding="utf-8")), expected)
@@ -189,9 +225,9 @@ def score(runs: Path, model, c3, manifest: dict, capture_revision: str) -> dict:
             "join_quality": run["quality"],
         })
     varied = [row for row in records
-              if row["run"]["run_id"].startswith("aug2-test-varied-")]
+              if row["run"]["run_id"].startswith(f"{prefix}varied-")]
     fixed = [row for row in records
-             if row["run"]["run_id"].startswith("aug2-test-fixed-")]
+             if row["run"]["run_id"].startswith(f"{prefix}fixed-")]
     attacks = [row for row in records if row["run"]["workload"] == "dow"]
     groups = summarize([*varied, *attacks])
     checks = acceptance(groups)
@@ -222,19 +258,25 @@ def score(runs: Path, model, c3, manifest: dict, capture_revision: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runs", type=Path, default=RUNS_ROOT)
-    parser.add_argument("--model", type=Path, default=ARTIFACT)
-    parser.add_argument("--out", type=Path, default=REPORT)
+    parser.add_argument("--campaign", choices=tuple(CAMPAIGN_TESTS), default="v2")
+    parser.add_argument("--runs", type=Path)
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--allow-revision-mismatch", action="store_true")
     args = parser.parse_args()
+    run_default, model_default, _, _, report_default = campaign_paths(args.campaign)
     runs, model_path, report_path = (value.resolve() for value in (
-        args.runs, args.model, args.out))
+        args.runs or run_default, args.model or model_default,
+        args.out or report_default))
     manifest, capture_revision = preflight(
-        runs, model_path, report_path, args.allow_revision_mismatch)
+        runs, model_path, report_path, args.allow_revision_mismatch,
+        campaign=args.campaign)
     frozen = verify_frozen(model_path, model_path.with_suffix(".json"),
                            args.allow_revision_mismatch)
     c3 = Scorer(C3_DEFAULT)
-    report = score(runs, frozen["model"], c3, manifest, capture_revision)
+    report = score(runs, frozen["model"], c3, manifest, capture_revision,
+                   campaign=args.campaign)
+    report["campaign"] = args.campaign
     report["scoring_revision"] = frozen["revision"]
     report["revision_mismatch_explicit"] = args.allow_revision_mismatch
     report_path.parent.mkdir(parents=True, exist_ok=True)

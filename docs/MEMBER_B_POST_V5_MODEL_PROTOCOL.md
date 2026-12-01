@@ -13,11 +13,11 @@ benign chat rows versus 585/1,095 C3 flags. Its kernel-mask ablation changed
 zero varied benign flags. The controlled kernel comparison also failed its
 pairing rule despite a measured churn signal. These facts motivate *new*
 prospective work; they do not authorize finding a favorable threshold,
-discarding a step group, fitting on any opened v1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œv5 capture, or rescoring v5
+discarding a step group, fitting on any opened v1ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“v5 capture, or rescoring v5
 as a new independent test.
 
 Keep the existing model, C3 default, budgets, application behavior, feature
-version 3, schema 2 and C0ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œC4 meanings unchanged. Ordinary C4 remains
+version 3, schema 2 and C0ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“C4 meanings unchanged. Ordinary C4 remains
 disabled. Member B owns model/freeze/evaluation code in `ml/` and application
 integration in `app/` and `waf/`; the traffic, sensor and capture harness in
 `locust/`, `ebpf/` and `eval/` remain Member A-owned and read-only here.
@@ -66,13 +66,13 @@ these roles are written down.
 
 | Role | New run IDs (each repetition is separate) | Seeds | Purpose |
 |---|---|---|---|
-| Fit fixed | `aug2-fit-fixed-r1`ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦`r3` | 1701ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1703 | Supported ordinary steps and spending |
-| Fit varied | `aug2-fit-varied-r1`ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦`r3` | 1711ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1713 | Legitimate varied tasks/shared sources |
-| Calibrate fixed | `aug2-cal-fixed-r1`ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦`r2` | 1721ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1722 | Separate benign threshold group |
-| Calibrate varied | `aug2-cal-varied-r1`ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦`r2` | 1731ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1732 | Separate benign threshold group |
-| Test fixed | `aug2-test-fixed-r1`ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦`r3` | 1741ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1743 | Independent control benign |
-| Test varied | `aug2-test-varied-r1`ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦`r3` | 1751ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1753 | Independent varied benign gate |
-| Test DoW | `aug2-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1761ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1763 | Independent labeled attack by pace |
+| Fit fixed | `aug2-fit-fixed-r1`ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦`r3` | 1701ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1703 | Supported ordinary steps and spending |
+| Fit varied | `aug2-fit-varied-r1`ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦`r3` | 1711ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1713 | Legitimate varied tasks/shared sources |
+| Calibrate fixed | `aug2-cal-fixed-r1`ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦`r2` | 1721ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1722 | Separate benign threshold group |
+| Calibrate varied | `aug2-cal-varied-r1`ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦`r2` | 1731ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1732 | Separate benign threshold group |
+| Test fixed | `aug2-test-fixed-r1`ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦`r3` | 1741ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1743 | Independent control benign |
+| Test varied | `aug2-test-varied-r1`ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦`r3` | 1751ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1753 | Independent varied benign gate |
+| Test DoW | `aug2-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1761ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1763 | Independent labeled attack by pace |
 | Kernel diagnostic | `aug2-test-kernel-keepalive-r1`, `-churn-r1` | 1771, 1771 | New controlled comparison, **not** fit |
 | Non-chat fallback | `aug2-test-credential-r1`, `-scraping-r1` | 1781, 1782 | C3-only, separate from chat recall |
 
@@ -102,8 +102,8 @@ controlled design. The current v5 pair had 798 context mismatches, eight
 relative-window shifts and two unmatched control rows; merely repeating it
 under a new ID is not a qualifying prospective control.
 
-Order must be **ten fit/calibration runs ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ verified model freeze ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ commit the
-exact artifact/manifest ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ nine independent offline test runs**. Independent
+Order must be **ten fit/calibration runs ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ verified model freeze ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ commit the
+exact artifact/manifest ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ nine independent offline test runs**. Independent
 test collection must refuse a missing/uncommitted artifact; the evaluator
 requires its exact bytes in the recorded test-capture commit. Kernel and
 non-chat probes are reported separately. A-owned collection needs an
@@ -187,7 +187,7 @@ another job, it checks the existing index and re-audits prior captures.
 Failed or unindexed artifacts prevent collection from continuing. The
 freezer also checks the complete index and hashes again before fitting.
 
-**VM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â goal: check all ten benign commands without traffic or resets.**
+**VM ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â goal: check all ten benign commands without traffic or resets.**
 On the intended clean feature revision:
 
 ```bash
@@ -198,7 +198,7 @@ sudo .venv/bin/python scripts/collect_conditional_v2_benign.py \
 A dry-run cannot demonstrate live sensor readiness. Live collection still
 requires confirming the dedicated VM instance is ready. This tool covers
 only fit/calibration. The controlled comparison and independent test
-collection are separate, as are IT-1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œIT-6, matched C0ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œC4/G5 and C4 acceptance.
+collection are separate, as are IT-1ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“IT-6, matched C0ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“C4/G5 and C4 acceptance.
 
 ### Collection outcome at `805bb83`
 
@@ -248,12 +248,12 @@ idle, dedicated VM DB0. DB15 remains reserved for isolated smokes.
 
 | Role | Fresh run IDs | Seeds |
 |---|---|---|
-| Fit fixed | `aug2b-fit-fixed-r1` through `r3` | 1701ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1703 |
-| Fit varied | `aug2b-fit-varied-r1` through `r3` | 1711ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1713 |
-| Calibrate fixed | `aug2b-cal-fixed-r1` through `r2` | 1721ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1722 |
-| Calibrate varied | `aug2b-cal-varied-r1` through `r2` | 1731ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1732 |
+| Fit fixed | `aug2b-fit-fixed-r1` through `r3` | 1701ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1703 |
+| Fit varied | `aug2b-fit-varied-r1` through `r3` | 1711ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1713 |
+| Calibrate fixed | `aug2b-cal-fixed-r1` through `r2` | 1721ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1722 |
+| Calibrate varied | `aug2b-cal-varied-r1` through `r2` | 1731ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1732 |
 
-**VM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â goal: dry-run the approved replacement without measured traffic.**
+**VM ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â goal: dry-run the approved replacement without measured traffic.**
 Use `scripts/collect_conditional_v2_benign.py --campaign v2b
 --redis-url redis://127.0.0.1:6379/0 --dry-run` from the clean capture revision
 with the VM virtualenv and root privileges. Confirm all ten preflights pass
@@ -323,10 +323,10 @@ Six fitting jobs precede four calibration jobs:
 
 | Role | Fresh run IDs | Seeds |
 |---|---|---|
-| Fit fixed | `aug2c-fit-fixed-r1` through `r3` | 1701ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1703 |
-| Fit varied | `aug2c-fit-varied-r1` through `r3` | 1711ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1713 |
-| Calibrate fixed | `aug2c-cal-fixed-r1` through `r2` | 1721ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1722 |
-| Calibrate varied | `aug2c-cal-varied-r1` through `r2` | 1731ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1732 |
+| Fit fixed | `aug2c-fit-fixed-r1` through `r3` | 1701ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1703 |
+| Fit varied | `aug2c-fit-varied-r1` through `r3` | 1711ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1713 |
+| Calibrate fixed | `aug2c-cal-fixed-r1` through `r2` | 1721ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1722 |
+| Calibrate varied | `aug2c-cal-varied-r1` through `r2` | 1731ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“1732 |
 
 The recipes, journey hashes, user counts, durations, seeds, timeout,
 75-second warm-up and 64-page setting match v2b. The sensor incorporates the
@@ -419,10 +419,10 @@ root is `eval/runs/augmented-v2d/`; the artifact is
 
 | Role | Fresh run IDs | Seeds |
 |---|---|---|
-| Fit fixed | `aug2d-fit-fixed-r1` through `r3` | 1701Ã¢â‚¬â€œ1703 |
-| Fit varied | `aug2d-fit-varied-r1` through `r3` | 1711Ã¢â‚¬â€œ1713 |
-| Calibrate fixed | `aug2d-cal-fixed-r1` through `r2` | 1721Ã¢â‚¬â€œ1722 |
-| Calibrate varied | `aug2d-cal-varied-r1` through `r2` | 1731Ã¢â‚¬â€œ1732 |
+| Fit fixed | `aug2d-fit-fixed-r1` through `r3` | 1701ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1703 |
+| Fit varied | `aug2d-fit-varied-r1` through `r3` | 1711ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1713 |
+| Calibrate fixed | `aug2d-cal-fixed-r1` through `r2` | 1721ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1722 |
+| Calibrate varied | `aug2d-cal-varied-r1` through `r2` | 1731ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1732 |
 
 Recipes, journey hashes, user counts, durations, seeds, timeout,
 75-second warm-up and the 64-page sensor setting match v2c. Every run must
@@ -474,14 +474,17 @@ campaign and smoke:
 
 | Group | Run IDs | Seeds | Settings |
 |---|---|---|---|
-| Fixed benign | `aug2d-test-fixed-r1`â€“`r3` | 1771â€“1773 | fixed-v1, 10 users, 120 s |
-| Varied benign | `aug2d-test-varied-r1`â€“`r3` | 1781â€“1783 | varied-v1, 10 users, 120 s |
-| DoW paces | `aug2d-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1791â€“1793 | undercap, 3 users, 60 s |
+| Fixed benign | `aug2d-test-fixed-r1`Ã¢â‚¬â€œ`r3` | 1771Ã¢â‚¬â€œ1773 | fixed-v1, 10 users, 120 s |
+| Varied benign | `aug2d-test-varied-r1`Ã¢â‚¬â€œ`r3` | 1781Ã¢â‚¬â€œ1783 | varied-v1, 10 users, 120 s |
+| DoW paces | `aug2d-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1791Ã¢â‚¬â€œ1793 | undercap, 3 users, 60 s |
 
 All test runs use the revised sensor at 64 pages, a 75-second warm-up and
-the supervised lifecycle. Collection verifies the exact frozen artifact and
-manifest before creating the output directory, refuses a dirty checkout,
-and stops on the first invalid or unindexed run. The evaluator requires the
-model and manifest bytes to exist at the recorded test-capture commit, and
-it keeps fixed-benign diagnostics separate from the varied/DoW acceptance
-groups. Kernel and non-chat probes are not counted as augmented chat recall.
+the supervised lifecycle. Collection is owned by
+`scripts/collect_conditional_v2d_tests.py`, which verifies the exact frozen
+artifact and manifest before creating the output directory, refuses a dirty
+checkout or a mismatched scorer, and stops on the first invalid or unindexed
+run. Its `--dry-run` prints and validates the matrix without creating the
+directory or sending traffic. The evaluator requires the model and manifest
+bytes to exist at the recorded test-capture commit, and it keeps
+fixed-benign diagnostics separate from the varied/DoW acceptance groups.
+Kernel and non-chat probes are not counted as augmented chat recall.

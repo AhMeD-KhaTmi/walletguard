@@ -2878,3 +2878,10 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   `5045f8eae9fbd233e96ba9ec24c74b82b98f3f79d1a905d33ce23ba3e47e6381`,
   1,906 fit and 1,273 calibration rows. Artifact and manifest committed at
   `8e00d30`. No test capture opened.
+- Bound the v2d independent matrix in code before any test traffic:
+  `scripts/collect_conditional_v2d_tests.py`, a separate
+  `eval/runs/augmented-v2d-test` root, `aug2d-test-*` IDs/seeds, and the
+  `--campaign v2d` evaluator path with its own report. The collector verifies
+  the frozen bytes, clean checkout, scorer parity and supervised-lifecycle
+  markers, and supports a no-traffic `--dry-run`. VM tests and dry-run
+  pending.
