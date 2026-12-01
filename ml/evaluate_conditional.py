@@ -45,6 +45,7 @@ BENIGN_JOURNEYS = {
     "fixed-v1": ROOT / "locust/fixed_journey.py",
     "varied-v1": ROOT / "locust/varied_journey.py",
     "kernel-pair-v1": ROOT / "locust/kernel_pair_journey.py",
+    "kernel-pair-v2": ROOT / "locust/kernel_pair_v2_journey.py",
 }
 
 
@@ -149,7 +150,7 @@ def load_test_run(runs_dir: pathlib.Path, run_id: str) -> dict:
         journey_sha = sha256_file(BENIGN_JOURNEYS[journey])
         if manifest.get("journey_script_sha256") != journey_sha:
             raise EvaluationError(f"{run_id}: journey script changed since the capture")
-        if journey == "kernel-pair-v1":
+        if journey.startswith("kernel-pair-"):
             probes = manifest.get("kernel_probes") or {}
             if probes.get("status") != "ok" or not probes.get("files"):
                 raise EvaluationError(f"{run_id}: kernel probe archive not verified")

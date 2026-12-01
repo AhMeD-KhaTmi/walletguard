@@ -117,7 +117,16 @@ JOURNEYS = {
         "connection_styles": ["keepalive", "churn"],
         "tail_drain_s": 18.0,
     },
+    "kernel-pair-v2": {
+        "script": "locust/kernel_pair_v2_journey.py",
+        "steps": [3],
+        "outputs": [64],
+        "wait_s": [2.0],
+        "connection_styles": ["keepalive", "churn"],
+        "tail_drain_s": 18.0,
+    },
 }
+KERNEL_PAIR_JOURNEYS = frozenset({"kernel-pair-v1", "kernel-pair-v2"})
 SETUP_GATED_WORKLOADS = {"dow"}
 SETUP_TIMEOUT_S = 45.0
 
@@ -239,15 +248,15 @@ def preflight(args, data: dict) -> list[str]:
             problems.append(f"journey workload missing: {JOURNEYS[args.journey]['script']}")
         if not math.isfinite(args.journey_cadence) or args.journey_cadence <= 0:
             problems.append("--journey-cadence must be positive and finite")
-        elif args.journey in {"varied-v1", "kernel-pair-v1"} and args.journey_cadence != 2.5:
+        elif args.journey in {"varied-v1", "kernel-pair-v1", "kernel-pair-v2"} and args.journey_cadence != 2.5:
             problems.append(f"{args.journey} has a fixed scripted gap schedule; "
                             "do not override --journey-cadence")
-    if getattr(args, "journey", None) == "kernel-pair-v1":
+    if getattr(args, "journey", None) in KERNEL_PAIR_JOURNEYS:
         if getattr(args, "journey_connection_style", None) not in {"keepalive", "churn"}:
-            problems.append("kernel-pair-v1 requires --journey-connection-style "
+            problems.append("kernel-pair journeys require --journey-connection-style "
                             "keepalive or churn")
     elif getattr(args, "journey_connection_style", None):
-        problems.append("--journey-connection-style is only valid with kernel-pair-v1")
+        problems.append("--journey-connection-style is only valid with a kernel-pair journey")
     if getattr(args, "sensor", False):
         if args.config != "C1":
             problems.append("--sensor requires --config C1 (the C1+sensor data-collection variant)")
@@ -810,12 +819,12 @@ def workload_metadata(args) -> dict:
         "journey_idle_pool_retire_s": (journey.get("idle_pool_retire_s")
                                      if journey else None),
         "journey_connection_style": (getattr(args, "journey_connection_style", None)
-                                     if getattr(args, "journey", None) == "kernel-pair-v1"
+                                     if getattr(args, "journey", None) in KERNEL_PAIR_JOURNEYS
                                      else None),
         "journey_extra_tcp_connections_per_chat": (
             3 if getattr(args, "journey_connection_style", None) == "churn"
-            and getattr(args, "journey", None) == "kernel-pair-v1" else
-            0 if getattr(args, "journey", None) == "kernel-pair-v1" else None),
+            and getattr(args, "journey", None) in KERNEL_PAIR_JOURNEYS else
+            0 if getattr(args, "journey", None) in KERNEL_PAIR_JOURNEYS else None),
         "sensor_variant": bool(getattr(args, "sensor", False)),
         "sensor_warmup_s": (args.sensor_warmup if getattr(args, "sensor", False) else None),
     }
@@ -1022,7 +1031,7 @@ def run(args) -> int:
         reasons = invalid_reasons(results, late_traffic)
         probes = (kernel_probe_summary(run_dir, args.run_id,
                                       args.journey_connection_style, args.users)
-                  if getattr(args, "journey", None) == "kernel-pair-v1" else None)
+                  if getattr(args, "journey", None) in KERNEL_PAIR_JOURNEYS else None)
         if probes is not None and probes["status"] != "ok":
             reasons.append("kernel_probe_evidence:" + probes.get("reason", "invalid"))
         app_evidence = None
@@ -1165,12 +1174,12 @@ def main() -> int:
                             help="perf ring pages per CPU; keep the production default")
     run_parser.add_argument("--journey", default=None,
                             help="benign only: declared deterministic journey "
-                                 "(fixed-v1, varied-v1, kernel-pair-v1)")
+                                 "(fixed-v1, varied-v1, kernel-pair-v1, kernel-pair-v2)")
     run_parser.add_argument("--journey-cadence", type=float, default=2.5,
                             help="fixed journey: seconds between actions (must be positive)")
     run_parser.add_argument("--journey-connection-style",
                             choices=["keepalive", "churn"], default=None,
-                            help="kernel-pair-v1 only: matched pooled versus "
+                            help="kernel-pair journeys: matched pooled versus "
                                  "explicit TCP churn diagnostic")
     args = parser.parse_args()
     args.model = args.model.resolve()

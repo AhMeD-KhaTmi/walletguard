@@ -22,10 +22,11 @@ from ml.evaluate_conditional import (C3_DEFAULT, ROOT, Scorer, load_test_run,
                                      sha256_file, verify_frozen)
 
 
-def score_run(model, c3, run_dir: Path, run_id: str, style: str) -> tuple[dict, dict]:
+def score_run(model, c3, run_dir: Path, run_id: str, style: str,
+              journey: str = "kernel-pair-v1") -> tuple[dict, dict]:
     run = load_test_run(run_dir.parent, run_id)
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
-    if (manifest.get("journey") != "kernel-pair-v1"
+    if (manifest.get("journey") != journey
             or manifest.get("journey_connection_style") != style
             or manifest.get("kernel_probes", {}).get("status") != "ok"):
         raise ValueError(f"{run_id}: wrong or invalid controlled journey")
@@ -139,6 +140,9 @@ def main() -> int:
                         default=ROOT / "ml/artifacts/model_conditional_v1.joblib")
     parser.add_argument("--manifest", type=Path,
                         default=ROOT / "ml/artifacts/model_conditional_v1.json")
+    parser.add_argument("--journey", default="kernel-pair-v1",
+                        choices=["kernel-pair-v1", "kernel-pair-v2"],
+                        help="declared controlled journey id for both arms")
     parser.add_argument("--c3-model", type=Path, default=C3_DEFAULT)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--allow-revision-mismatch", action="store_true")
@@ -150,13 +154,16 @@ def main() -> int:
     c3 = Scorer(args.c3_model.resolve())
     runs_dir = args.runs.resolve()
     control, control_summary = score_run(
-        frozen["model"], c3, runs_dir / args.control, args.control, "keepalive")
+        frozen["model"], c3, runs_dir / args.control, args.control, "keepalive",
+        journey=args.journey)
     churn, churn_summary = score_run(
-        frozen["model"], c3, runs_dir / args.churn, args.churn, "churn")
+        frozen["model"], c3, runs_dir / args.churn, args.churn, "churn",
+        journey=args.journey)
     pairing = compare_context(control, churn)
     report = {
         "schema": "p20-conditional-kernel-pair",
         "schema_version": 1,
+        "journey": args.journey,
         "model_sha256": frozen["manifest"]["model_sha256"],
         "frozen_revision": frozen["manifest"]["code_revision"],
         "scoring_revision": frozen["revision"],

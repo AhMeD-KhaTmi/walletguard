@@ -531,3 +531,46 @@ gate. Two job-1 gates remain open:
 The candidate therefore stays inactive for C4 until the remaining job-1
 gates and the G4/G5 work pass. Every opened test row is excluded from all
 future fitting, calibration and tuning.
+
+### Approved remaining job-1 captures
+
+The owner approved two new, separate capture groups on 2026-12-01. Neither
+group is fitting, calibration or augmented-chat recall, and neither reuses a
+failed run ID or an opened row.
+
+**Kernel controlled pair `kernel-pair-v2`.** The v5 pair did not qualify for
+two declared reasons: the churn arm alone sent `Connection: close`, so HTTP
+behaviour differed between arms, and free-running 0.5 s waits let the two
+separate captures drift (1,337 versus 1,335 rows), yielding 798 context
+mismatches and eight shifted relative windows. Version 2 keeps both arms on
+the same keep-alive HTTP client and replaces the free-running wait with an
+absolute per-user schedule: chat `i` targets `start + i × 2.0 s`. The churn
+arm opens three real, unused TCP connections 150 ms before each target; it
+sends no dummy HTTP request and changes no header. The pairing rule is
+unchanged: exact context equality, aligned per-source relative 10-second
+windows, no unpaired rows, zero control flag changes, and at least one
+churn flag change with measured connection uplift. New script
+`locust/kernel_pair_v2_journey.py`, SHA-256
+`61954fc66d8f6ca3e642cd64010c6aaead3a60b29a2fd43a8c09434ce462468b`.
+The failed `kernel-pair-v1` script and its evidence are unchanged.
+
+| Run ID | Journey / style | Seed | Users | Duration | Timeout |
+|---|---|---|---:|---:|---:|
+| `aug2d-test-kernel-keepalive-v2-r1` | `kernel-pair-v2` / keepalive | 1801 | 10 | 90 s | 15 s |
+| `aug2d-test-kernel-churn-v2-r1` | `kernel-pair-v2` / churn | 1801 | 10 | 90 s | 15 s |
+
+**Non-chat C3 fallback.** Two fresh C1 + sensor captures, scored only through
+the pinned C3 fallback; the candidate model is not applied to these rows and
+they are not counted as augmented chat recall.
+
+| Run ID | Workload | Seed | Users | Duration | Timeout |
+|---|---|---|---:|---:|---:|
+| `aug2d-test-credential-r1` | `credential_stuffing` | 1811 | 3 | 60 s | 15 s |
+| `aug2d-test-scraping-r1` | `scraping` | 1812 | 3 | 60 s | 15 s |
+
+Both groups use `scripts/collect_conditional_v2d_extra.py` with its own
+output root, `--config C1 --sensor`, 64 perf pages, 75 s warm-up and the
+supervised lifecycle. The collector verifies the frozen v2d bytes before
+creating a directory, stops on the first invalid run, and never retries a
+failed ID. Scoring uses the existing C3-only fallback evaluator and the
+journey-aware kernel evaluator; neither score is acceptance of C4.

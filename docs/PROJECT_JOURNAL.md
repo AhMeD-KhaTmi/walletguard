@@ -2894,3 +2894,12 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   committed at `838e27c`. Kernel masking changed 0/1,623 chat flags, so
   kernel attribution remains open; non-chat fallback and the acceptance
   decision also remain open. C4 stays disabled.
+- Defined the remaining job-1 captures without opening them. `kernel-pair-v2`
+  is a new script and journey that keeps both arms on the same keep-alive HTTP
+  client and replaces free-running waits with an absolute `start + i × 2.0 s`
+  schedule; only the churn arm opens three real unused TCP connections 150 ms
+  before each chat. The v1 script and evidence are unchanged. New collector
+  `scripts/collect_conditional_v2d_extra.py` covers the two kernel runs and
+  the two fresh non-chat C3 fallback runs in separate ignored roots, verifies
+  the frozen v2d bytes before creating a directory, and stops on the first
+  invalid run. VM tests and dry-runs remain before measured traffic.
