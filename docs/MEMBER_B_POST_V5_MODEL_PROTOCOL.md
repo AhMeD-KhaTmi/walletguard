@@ -235,5 +235,37 @@ The evidence is separate under `eval/runs/augmented-sensor-smoke/`.
 
 The original setting worked for this smoke. The earlier loss remains
 unexplained; the smoke is not fitting, calibration, or held-out evidence.
-No new measured campaign is declared here. A replacement requires an
-explicit prospective declaration with a new root and run IDs.
+The smoke itself did not authorize new measured collection.
+
+### Approved replacement fit/calibration matrix: `augmented-v2b`
+
+After reviewing the smoke, the project owner approved a separate benign
+campaign. It uses `eval/runs/augmented-v2b/` and the ten IDs below, in order.
+Only the IDs and paths change; the model recipe, seeds, journey hashes,
+source/account mapping, 10 users, 120-second duration, 25-second timeout,
+75-second warm-up and 64-page sensor setting stay fixed. Live runs use the
+idle, dedicated VM DB0. DB15 remains reserved for isolated smokes.
+
+| Role | Fresh run IDs | Seeds |
+|---|---|---|
+| Fit fixed | `aug2b-fit-fixed-r1` through `r3` | 1701–1703 |
+| Fit varied | `aug2b-fit-varied-r1` through `r3` | 1711–1713 |
+| Calibrate fixed | `aug2b-cal-fixed-r1` through `r2` | 1721–1722 |
+| Calibrate varied | `aug2b-cal-varied-r1` through `r2` | 1731–1732 |
+
+**VM — goal: dry-run the approved replacement without measured traffic.**
+Use `scripts/collect_conditional_v2_benign.py --campaign v2b
+--redis-url redis://127.0.0.1:6379/0 --dry-run` from the clean capture revision
+with the VM virtualenv and root privileges. Confirm all ten preflights pass
+before any measured run. Each live invocation names one next `aug2b-*` ID
+with `--run-id`. Stop on any failure and preserve the index and raw files;
+no retries or automatic replacement. The old `augmented-v2` and smoke
+directories are excluded.
+
+After 10/10 only, freeze on the same clean capture revision with
+`.venv/bin/python -m ml.freeze_conditional_v2 --campaign v2b`. The distinct
+outputs are `ml/artifacts/model_conditional_v2b.joblib` and its JSON
+manifest. Commit both before collecting independent test evidence. This
+declaration is for fitting and calibration only; the independent evaluator
+must be bound to the new artifact and fresh test runs in a separate review.
+No v2b capture or artifact exists at declaration time.

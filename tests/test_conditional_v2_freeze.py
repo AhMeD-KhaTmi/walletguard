@@ -148,10 +148,13 @@ def test_freeze_refuses_changed_indexed_evidence(tmp_path, monkeypatch):
         freeze.load_splits(root)
 
 
+@pytest.mark.parametrize("campaign,root_constant", [
+    ("v2", "RUNS_ROOT"), ("v2b", "REPLACEMENT_RUNS_ROOT"),
+])
 def test_benign_collector_dry_runs_then_preserves_a_failed_attempt(
-        tmp_path, monkeypatch):
-    out = tmp_path / "augmented-v2"
-    monkeypatch.setattr(collect, "RUNS_ROOT", out / "runs")
+        tmp_path, monkeypatch, campaign, root_constant):
+    out = tmp_path / f"augmented-{campaign}"
+    monkeypatch.setattr(freeze, root_constant, out / "runs")
     monkeypatch.setattr(collect, "git_revision",
                         lambda _: {"commit": "capture", "dirty": False})
     calls = []
@@ -162,14 +165,16 @@ def test_benign_collector_dry_runs_then_preserves_a_failed_attempt(
             raise subprocess.CalledProcessError(1, command)
 
     monkeypatch.setattr(collect.subprocess, "run", harness)
-    args = ["collector", "--redis-url", collect.REDIS_URL]
+    args = ["collector", "--campaign", campaign, "--redis-url", collect.REDIS_URL]
     monkeypatch.setattr("sys.argv", [*args, "--dry-run"])
     assert collect.main() == 0
     assert not out.exists()
     assert len(calls) == 10
     assert all("--dry-run" in command and "benign" in command for command in calls)
+    assert all(command[command.index("--sensor-perf-pages") + 1] == "64"
+               for command in calls)
 
-    run_id = collect.jobs()[0]["run_id"]
+    run_id = collect.jobs(campaign)[0]["run_id"]
     monkeypatch.setattr("sys.argv", [*args, "--run-id", run_id])
     with pytest.raises(subprocess.CalledProcessError):
         collect.main()
@@ -177,3 +182,15 @@ def test_benign_collector_dry_runs_then_preserves_a_failed_attempt(
     with pytest.raises(ValueError, match="unindexed"):
         collect.main()
     assert len(calls) == 11
+
+
+def test_replacement_keeps_settings_and_cannot_freeze_original_runs():
+    original, replacement = collect.jobs(), collect.jobs("v2b")
+    assert replacement == [
+        {**job, "run_id": job["run_id"].replace("aug2-", "aug2b-", 1)}
+        for job in original
+    ]
+    with pytest.raises(freeze.FreezeV2Error, match="augmented-v2b run root"):
+        freeze.load_splits(freeze.RUNS_ROOT, campaign="v2b")
+    with pytest.raises(freeze.FreezeV2Error, match="wrong run IDs"):
+        freeze.validate_splits(groups(), campaign="v2b")

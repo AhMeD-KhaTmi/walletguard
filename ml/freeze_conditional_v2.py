@@ -1,7 +1,7 @@
 """Freeze one prospectively declared diverse-benign augmented candidate.
 
-Only the fresh aug2 fit/calibration roles from the post-v5 protocol are
-eligible. Never use an old or held-out capture for fitting or calibration.
+Only the exact fit/calibration roles for the selected campaign are eligible.
+Never mix campaigns or use a held-out capture for fitting or calibration.
 This module does not change the historical v1 freezer or scorer.
 """
 
@@ -42,19 +42,35 @@ SPLITS = {
         ("aug2-cal-varied-r2", 1732, "varied-v1"),
     ),
 }
+REPLACEMENT_RUNS_ROOT = ROOT / "eval/runs/augmented-v2b/runs"
+REPLACEMENT_ARTIFACT = ROOT / "ml/artifacts/model_conditional_v2b.joblib"
+REPLACEMENT_SPLITS = {
+    role: tuple((run_id.replace("aug2-", "aug2b-", 1), seed, journey)
+                for run_id, seed, journey in entries)
+    for role, entries in SPLITS.items()
+}
+
+
+def campaign_settings(campaign: str) -> tuple[Path, Path, dict]:
+    if campaign == "v2":
+        return RUNS_ROOT, ARTIFACT, SPLITS
+    if campaign == "v2b":
+        return REPLACEMENT_RUNS_ROOT, REPLACEMENT_ARTIFACT, REPLACEMENT_SPLITS
+    raise ValueError(f"unknown benign campaign {campaign!r}")
 
 
 class FreezeV2Error(ValueError):
     """The proposed freeze is not eligible or would overwrite evidence."""
 
 
-def validate_splits(groups: dict[str, list[dict]]) -> None:
+def validate_splits(groups: dict[str, list[dict]], *, campaign: str = "v2") -> None:
     """Reject missing roles, reused UUIDs, wrong steps or mixed revisions."""
-    if set(groups) != set(SPLITS):
+    splits = campaign_settings(campaign)[2]
+    if set(groups) != set(splits):
         raise FreezeV2Error("expected exactly the fit and calibration roles")
     seen = set()
     revisions = set()
-    for role, expected in SPLITS.items():
+    for role, expected in splits.items():
         selected = groups[role]
         if [g["run_id"] for g in selected] != [run_id for run_id, _, _ in expected]:
             raise FreezeV2Error(f"{role}: wrong run IDs or order")
@@ -116,29 +132,30 @@ def load_group(runs: Path, run_id: str, seed: int, journey: str) -> dict:
     }
 
 
-def load_splits(runs: Path) -> dict[str, list[dict]]:
-    if runs.resolve() != RUNS_ROOT.resolve():
-        raise FreezeV2Error("v2 freeze requires the new augmented-v2 run root")
+def load_splits(runs: Path, *, campaign: str = "v2") -> dict[str, list[dict]]:
+    run_root, _, splits = campaign_settings(campaign)
+    if runs.resolve() != run_root.resolve():
+        raise FreezeV2Error(f"{campaign} freeze requires the new augmented-{campaign} run root")
     # Even *presence* of test data makes a prospective freeze too late.
     observed = {path.name for path in runs.iterdir()}
-    if any(name.startswith("aug2-test-") for name in observed):
+    if any(name.startswith(("aug2-test-", "aug2b-test-")) for name in observed):
         raise FreezeV2Error("test data already exists; freeze must precede testing")
-    expected = {run_id for entries in SPLITS.values() for run_id, _, _ in entries}
+    expected = {run_id for entries in splits.values() for run_id, _, _ in entries}
     if observed != expected or any(not (runs / name).is_dir() for name in expected):
         raise FreezeV2Error("run root must contain exactly the declared fit/calibration IDs")
     index_path = runs.parent / "index.json"
     if not index_path.is_file():
         raise FreezeV2Error("fit/calibration capture index is missing")
     index = json.loads(index_path.read_text(encoding="utf-8"))
-    ordered_ids = [run_id for entries in SPLITS.values() for run_id, _, _ in entries]
+    ordered_ids = [run_id for entries in splits.values() for run_id, _, _ in entries]
     if (not isinstance(index, list) or any(not isinstance(item, dict) for item in index)
             or [item.get("run_id") for item in index] != ordered_ids):
         raise FreezeV2Error("fit/calibration capture index is incomplete or out of order")
     groups = {
         role: [load_group(runs, *entry) for entry in entries]
-        for role, entries in SPLITS.items()
+        for role, entries in splits.items()
     }
-    validate_splits(groups)
+    validate_splits(groups, campaign=campaign)
     for entry, group in zip(index, (g for split in groups.values() for g in split),
                             strict=True):
         driver_log = runs.parent / f"{group['run_id']}.log"
@@ -151,14 +168,17 @@ def load_splits(runs: Path) -> dict[str, list[dict]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runs", type=Path, default=RUNS_ROOT)
-    parser.add_argument("--out", type=Path, default=ARTIFACT)
+    parser.add_argument("--campaign", choices=("v2", "v2b"), default="v2")
+    parser.add_argument("--runs", type=Path)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    runs, out = args.runs.resolve(), args.out.resolve()
+    run_root, artifact, _ = campaign_settings(args.campaign)
+    runs = (args.runs or run_root).resolve()
+    out = (args.out or artifact).resolve()
     manifest_out = out.with_suffix(".json")
-    if out != ARTIFACT.resolve() or out.exists() or manifest_out.exists():
-        raise FreezeV2Error("v2 artifact path is fixed and must not already exist")
-    groups = load_splits(runs)
+    if out != artifact.resolve() or out.exists() or manifest_out.exists():
+        raise FreezeV2Error("campaign artifact path is fixed and must not already exist")
+    groups = load_splits(runs, campaign=args.campaign)
     revision = manifest_mod.git_revision(ROOT)
     if (revision.get("dirty") is not False
             or revision.get("commit")
@@ -205,8 +225,10 @@ def main() -> int:
         "code_revision": revision, "software": dependency_versions(),
         "environment": manifest_mod.environment(),
         "created_utc": manifest_mod.utc_now(),
-        "notes": ["prospective diverse-benign fit; no aug2 test data opened"],
+        "notes": ["prospective diverse-benign fit; no independent test data opened"],
     }
+    if args.campaign == "v2b":
+        report["campaign"] = "augmented-v2b"
     manifest_out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
                             encoding="utf-8")
     print(f"FROZEN {out} sha256={report['model_sha256']} threshold={model.threshold}")

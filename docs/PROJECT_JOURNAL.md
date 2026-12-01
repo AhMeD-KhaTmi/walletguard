@@ -2806,3 +2806,11 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   zero callback losses, fresh join coverage `1.0`, and successful accounting
   audit. DB15 was checked empty before use and was not flushed. The smoke
   stays outside all model splits and does not explain the earlier loss.
+- Following explicit approval, declared the separate `augmented-v2b`
+  benign fit/calibration campaign at the unchanged workload, seeds and
+  64-page setting. The collector and freezer now accept `--campaign v2b`
+  with disjoint IDs, root and model artifact; the collector explicitly
+  passes and verifies the page count. Regression coverage checks settings
+  parity, cross-campaign refusal and preservation of failed attempts.
+  No measured runs started; the Linux unit tests and no-traffic dry-run
+  remain the next gate.

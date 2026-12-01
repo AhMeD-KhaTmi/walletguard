@@ -14,7 +14,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from eval.manifest import git_revision
-from ml.freeze_conditional_v2 import ARTIFACT, RUNS_ROOT, SPLITS, load_group
+from ml.freeze_conditional_v2 import campaign_settings, load_group
 from ml.freeze_conditional import sha256_file
 from scripts.collect_conditional_followup import command_for
 
@@ -23,14 +23,15 @@ JOURNEY_HASHES = {
     "varied-v1": "20eed68e6faee7ad07a2b92f556ad05ef656509ceba4dc0570eb7889b559f458",
 }
 REDIS_URL = "redis://127.0.0.1:6379/0"
+SENSOR_PERF_PAGES = 64
 
 
-def jobs() -> list[dict]:
+def jobs(campaign: str = "v2") -> list[dict]:
     return [
         {"run_id": run_id, "seed": seed, "journey": journey, "style": None,
          "workload": "benign", "users": 10, "seconds": 120, "timeout": 25,
          "repetition": int(run_id[-1]), "role": role}
-        for role, entries in SPLITS.items()
+        for role, entries in campaign_settings(campaign)[2].items()
         for run_id, seed, journey in entries
     ]
 
@@ -47,6 +48,7 @@ def audit(out: Path, job: dict, revision: str) -> dict:
             or manifest.get("client_timeout_s") != job["timeout"]
             or manifest.get("repetition") != job["repetition"]
             or manifest.get("sensor_warmup_s") != 75
+            or manifest["sensor"]["attached"].get("perf_page_cnt") != SENSOR_PERF_PAGES
             or (job["journey"] == "fixed-v1"
                 and manifest.get("journey_cadence_s") != 2.5)):
         raise ValueError(f"{run_id}: capture settings or revision differ from the plan")
@@ -59,14 +61,20 @@ def audit(out: Path, job: dict, revision: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--campaign", choices=("v2", "v2b"), default="v2")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")
-    mode.add_argument("--run-id", choices=[job["run_id"] for job in jobs()])
+    mode.add_argument("--run-id")
     parser.add_argument("--redis-url", required=True, choices=[REDIS_URL],
                         help="confirm that the dedicated VM DB0 is safe for this harness")
     args = parser.parse_args()
+    matrix = jobs(args.campaign)
+    if args.run_id is not None and args.run_id not in {job["run_id"] for job in matrix}:
+        parser.error("--run-id must belong to the selected benign campaign")
+    run_root, artifact, _ = campaign_settings(args.campaign)
     args.python = str(ROOT / ".venv/bin/python")
     args.sensor_python = "python3"
+    sensor_options = ["--sensor-perf-pages", str(SENSOR_PERF_PAGES)]
 
     revision = git_revision(ROOT)
     if revision.get("dirty") is not False or not revision.get("commit"):
@@ -75,19 +83,20 @@ def main() -> int:
         script = ROOT / "locust" / f"{journey.removesuffix('-v1')}_journey.py"
         if sha256_file(script) != digest:
             raise ValueError(f"{journey}: journey hash differs from the declaration")
-    if ARTIFACT.exists() or ARTIFACT.with_suffix(".json").exists():
-        raise ValueError("v2 freeze already started; preserve the existing files")
+    if artifact.exists() or artifact.with_suffix(".json").exists():
+        raise ValueError("a freeze already started for this campaign; preserve the existing files")
 
-    matrix = jobs()
-    out = RUNS_ROOT.parent
+    out = run_root.parent
     plan = {"revision": revision["commit"], "journey_sha256": JOURNEY_HASHES,
             "redis_url": args.redis_url, "jobs": matrix}
+    if args.campaign == "v2b":
+        plan.update(campaign="augmented-v2b", sensor_perf_pages=SENSOR_PERF_PAGES)
     if args.dry_run:
         if out.exists():
             raise ValueError("campaign path already exists; preserve it")
         for job in matrix:
             print(f"PREFLIGHT {job['run_id']}", flush=True)
-            subprocess.run(command_for(job, args, out) + ["--dry-run"],
+            subprocess.run(command_for(job, args, out) + sensor_options + ["--dry-run"],
                            cwd=ROOT, check=True)
         print("DRY RUN COMPLETE: 10/10 benign jobs; no measured traffic")
         return 0
@@ -103,7 +112,7 @@ def main() -> int:
         ids = {job["run_id"] for job in matrix[:len(index)]}
         expected = {"plan.json", "index.json", "runs"} | {f"{key}.log" for key in ids}
         if ({path.name for path in out.iterdir()} != expected
-                or {path.name for path in RUNS_ROOT.iterdir()} != ids):
+                or {path.name for path in run_root.iterdir()} != ids):
             raise ValueError("unindexed or missing evidence; preserve and stop")
         if any(entry != audit(out, job, plan["revision"])
                for entry, job in zip(index, matrix)):
@@ -113,7 +122,7 @@ def main() -> int:
             raise ValueError(f"the first declared job is {matrix[0]['run_id']}")
         out.mkdir(parents=True, exist_ok=False)
         plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
-        RUNS_ROOT.mkdir()
+        run_root.mkdir()
         index = []
         index_path.write_text("[]\n", encoding="utf-8")
 
@@ -121,7 +130,7 @@ def main() -> int:
     if args.run_id != job["run_id"]:
         raise ValueError(f"the next declared job is {job['run_id']}")
     with (out / f"{args.run_id}.log").open("x", encoding="utf-8") as log:
-        subprocess.run(command_for(job, args, out), cwd=ROOT,
+        subprocess.run(command_for(job, args, out) + sensor_options, cwd=ROOT,
                        stdout=log, stderr=subprocess.STDOUT, check=True,
                        env={**os.environ, "WAF_TELEMETRY_LIMIT": "100000"})
     index.append(audit(out, job, plan["revision"]))
