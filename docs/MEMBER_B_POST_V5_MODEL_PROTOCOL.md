@@ -268,4 +268,16 @@ outputs are `ml/artifacts/model_conditional_v2b.joblib` and its JSON
 manifest. Commit both before collecting independent test evidence. This
 declaration is for fitting and calibration only; the independent evaluator
 must be bound to the new artifact and fresh test runs in a separate review.
-No v2b capture or artifact exists at declaration time.
+No v2b capture or artifact existed at declaration time.
+
+### Replacement outcome at `27375ae`
+
+The VM passed 16 focused tests and all ten no-traffic preflights. The live
+collector stopped on the first fitting job, `aug2b-fit-fixed-r1`, because
+the manifest reported sensor loss. The job is unindexed (0/10); none of the
+other jobs started, and no model was fitted. This is a second interrupted
+campaign, separate from the loss at `aug2-cal-varied-r1`. Preserve
+`eval/runs/augmented-v2b/`, including the failed driver's log, and inspect
+the captured loss counters and their position in the sensor log before
+deciding on any remediation. The same configuration passing an isolated
+smoke did not establish reliability during collection.

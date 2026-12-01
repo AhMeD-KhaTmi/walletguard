@@ -2814,3 +2814,9 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   parity, cross-campaign refusal and preservation of failed attempts.
   No measured runs started; the Linux unit tests and no-traffic dry-run
   remain the next gate.
+- At `27375ae` the VM passed 16 focused tests and ten benign dry-runs,
+  then stopped `augmented-v2b` at **0/10 indexed** when the first fitting
+  job (`aug2b-fit-fixed-r1`) reported sensor loss. The failed job remains
+  unindexed, the remaining nine were not started, and no model was fitted.
+  Exact counters and timing context still need read-only inspection;
+  do not infer that the earlier and later losses share a cause.
