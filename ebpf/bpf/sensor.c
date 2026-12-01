@@ -50,12 +50,17 @@ BPF_HASH(pending, unsigned int, struct pending_connect);
 BPF_HASH(egress_pending, unsigned int, struct egress_scope);
 BPF_HASH(descendants, unsigned int, unsigned char);
 BPF_PERF_OUTPUT(events);
-// BPF perf output drops silently when a ring is full and does not produce a
-// PERF_RECORD_LOST sample, so bookkeeping must follow the helper's return.
+// BCC auto-attaches TRACEPOINT_PROBE handlers before userspace opens the
+// perf buffers. Enable output only when all buffers and probes are ready.
+BPF_ARRAY(capture_enabled, u32, 1);
+// A failed perf submission is not necessarily reported as PERF_RECORD_LOST.
 BPF_ARRAY(submit_dropped, u64, 1);
 
 static __always_inline void emit(void *ctx, struct kernel_event *event) {
     unsigned int key = 0;
+    u32 *enabled = capture_enabled.lookup(&key);
+    if (!enabled || !*enabled)
+        return;
     if (events.perf_submit(ctx, event, sizeof(*event)) < 0) {
         u64 *dropped = submit_dropped.lookup(&key);
         if (dropped)

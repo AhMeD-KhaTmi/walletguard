@@ -2820,3 +2820,11 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   unindexed, the remaining nine were not started, and no model was fitted.
   Exact counters and timing context still need read-only inspection;
   do not infer that the earlier and later losses share a cause.
+- The v2b sensor log showed four failed perf submissions at line 3, with no
+  increase by shutdown and zero callback losses. Recorded all four evidence
+  hashes. Added an output gate in `ebpf/bpf/sensor.c` armed only after
+  `ebpf/sensor.py` opens the perf buffers; post-arming loss still follows
+  the existing accounting and signal-invalidating path. The startup order
+  was a plausible contributor, not a proven cause of either loss. Added
+  a mocked startup/loss regression; 14 sensor/signals unit tests passed
+  locally. Linux BCC compilation and a live benign smoke are pending.

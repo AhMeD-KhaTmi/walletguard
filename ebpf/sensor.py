@@ -150,8 +150,6 @@ def main():
         attached_channels.add("inbound_bytes")
     if egress_bytes_attached:
         attached_channels.add("egress_bytes")
-    attached_ns = time.monotonic_ns()
-    loss_ns = attached_ns
     lost_events = 0
     reported_drops = 0
     perf_lost_records = 0
@@ -184,10 +182,15 @@ def main():
                           "run_id": args.run_id}), flush=True)
 
     bpf["events"].open_perf_buffer(receive, lost_cb=lost,
-                                   page_cnt=args.perf_page_cnt)
+                                    page_cnt=args.perf_page_cnt)
+    capture_enabled = bpf["capture_enabled"]
+    capture_enabled[capture_enabled.Key(0)] = capture_enabled.Leaf(1)
+    attached_ns = time.monotonic_ns()
+    loss_ns = attached_ns
     print(json.dumps({"sensor": "attached", "pid": args.pid,
                       "api_port": args.api_port, "mock_port": args.mock_port,
                       "perf_page_cnt": args.perf_page_cnt,
+                      "capture_armed_after_perf_setup": True,
                       "loss_detector": "perf_submit_return",
                       "run_id": args.run_id,
                       "syn_probe": "attached" if syn_attached else "unavailable",
@@ -212,6 +215,7 @@ def main():
                 reported_drops = drops
                 loss_ns = time.monotonic_ns()
                 print(json.dumps({"lost_perf_events": lost_events,
+                                  "observed_after_attach_ms": (loss_ns - attached_ns) // 1_000_000,
                                   "run_id": args.run_id}), flush=True)
             now = time.monotonic()
             if publisher is not None and now >= next_publish:

@@ -276,8 +276,24 @@ The VM passed 16 focused tests and all ten no-traffic preflights. The live
 collector stopped on the first fitting job, `aug2b-fit-fixed-r1`, because
 the manifest reported sensor loss. The job is unindexed (0/10); none of the
 other jobs started, and no model was fitted. This is a second interrupted
-campaign, separate from the loss at `aug2-cal-varied-r1`. Preserve
-`eval/runs/augmented-v2b/`, including the failed driver's log, and inspect
-the captured loss counters and their position in the sensor log before
-deciding on any remediation. The same configuration passing an isolated
-smoke did not establish reliability during collection.
+campaign, separate from the loss at `aug2-cal-varied-r1`. The sensor
+reported four failed perf submissions at line 3, shortly after its attach
+record at line 1. The stop record at line 6,729 still showed four failed
+submissions and zero callback losses. Preserve `eval/runs/augmented-v2b/`.
+
+| File relative to that root | SHA-256 |
+|---|---|
+| `index.json` | `37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570` |
+| `runs/aug2b-fit-fixed-r1/manifest.json` | `1d605ece113f20021f90456565fcce46537745318c7d5e8b0b5abbffd1ce88e7` |
+| `runs/aug2b-fit-fixed-r1/sensor.log` | `d6b499971e00112460e9e348b5126e4d5e40b860a721fdbef0af77ecbaa48de7` |
+| `aug2b-fit-fixed-r1.log` | `2602a72680a8b82bd0dd0c82da5e817e053a5e5a5befdde5fe8d1dd458baf5df` |
+
+The early report is consistent with a startup ordering race, but the old
+log does not establish the kernel helper's failure reason. BCC can
+auto-attach tracepoints during initialization; explicit probes were also
+attached before the perf buffers opened. The sensor now arms BPF output
+after buffer setup, starts the freshness clock at arming, and records when
+any later perf-submit loss was observed. Post-arming loss still invalidates
+sensor evidence. The 64-page setting and zero-loss acceptance are unchanged.
+Verify this change with an isolated benign fixed-journey smoke before
+considering another declared campaign. No replacement is authorized here.

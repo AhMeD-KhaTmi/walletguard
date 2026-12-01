@@ -1,10 +1,12 @@
 import json
 import socket
 import struct
+import sys
 from types import SimpleNamespace
 
 import pytest
 
+from ebpf import sensor
 from ebpf.sensor import event_record
 
 
@@ -117,3 +119,56 @@ def test_received_payload_bytes_have_source_peer_and_no_fake_http_attribution():
     assert json.loads(row["detail"]) == {
         "api_port": 8000, "tcp_payload_bytes": 82,
         "retransmissions": "excluded (TCP delivered)"}
+
+
+def test_sensor_arms_after_perf_setup_and_keeps_runtime_loss(monkeypatch, capsys):
+    class CaptureMap(dict):
+        Key = Leaf = int
+
+        def __setitem__(self, key, value):
+            assert perf_opened
+            super().__setitem__(key, value)
+
+    capture_map = CaptureMap()
+    perf_opened = False
+    polled = False
+
+    def open_perf_buffer(receive, *, lost_cb, page_cnt):
+        nonlocal perf_opened
+        assert not capture_map
+        assert page_cnt == 64
+        perf_opened = True
+
+    class FakeBPF:
+        def attach_kprobe(self, **kwargs):
+            pass
+
+        attach_kretprobe = attach_kprobe
+
+        def __init__(self, **kwargs):
+            self.maps = {
+                "events": SimpleNamespace(open_perf_buffer=open_perf_buffer),
+                "capture_enabled": capture_map,
+                "submit_dropped": {0: SimpleNamespace(value=0)},
+            }
+
+        def __getitem__(self, key):
+            return self.maps[key]
+
+        def perf_buffer_poll(self, *, timeout):
+            nonlocal polled
+            assert capture_map[0] == 1
+            if polled:
+                raise KeyboardInterrupt
+            polled = True
+            self.maps["submit_dropped"][0].value = 2
+
+    monkeypatch.setitem(sys.modules, "bcc", SimpleNamespace(BPF=FakeBPF))
+    monkeypatch.setattr(sensor.pathlib.Path, "is_dir", lambda self: True)
+    monkeypatch.setattr(sys, "argv", ["sensor", "--pid", "3", "--run-id", "unit"])
+    sensor.main()
+    attached, loss, stopped = map(json.loads, capsys.readouterr().out.splitlines())
+    assert attached["capture_armed_after_perf_setup"] is True
+    assert loss["lost_perf_events"] == stopped["lost_perf_events"] == 2
+    assert loss["observed_after_attach_ms"] >= 0
+    assert stopped["perf_lost_records"] == 0
