@@ -2885,3 +2885,12 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   the frozen bytes, clean checkout, scorer parity and supervised-lifecycle
   markers, and supports a no-traffic `--dry-run`. VM tests and dry-run
   pending.
+- `v2d` passed the independent offline gate at capture/scoring revision
+  `63a419c`: 9/9 valid test runs with 100% join coverage and zero sensor
+  loss; `offline_passed` true with 0/1,106 varied benign false alerts
+  versus C3 585/1,106, full DoW recall at all three paces and 0/810 fixed
+  benign diagnostics. Report
+  `5bea5f48bcac1cd6012c3d747335f8ea6a5a23535e0843bb56264d88b29515b5`
+  committed at `838e27c`. Kernel masking changed 0/1,623 chat flags, so
+  kernel attribution remains open; non-chat fallback and the acceptance
+  decision also remain open. C4 stays disabled.

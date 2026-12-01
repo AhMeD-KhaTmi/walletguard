@@ -487,9 +487,47 @@ run. Its `--dry-run` prints and validates the matrix without creating the
 directory or sending traffic. Because the collector lives on the same branch
 after the freeze commit, the test capture runs at the collector commit with
 `--allow-revision-mismatch`; the collector refuses that deviation unless the
-four frozen scorer files are byte-identical to `8e00d30`, and `plan.json`
+four frozen scorer files are byte-identical to the freeze revision `70540c8`
+(the artifact itself was published at `8e00d30`), and `plan.json`
 records both the freeze and capture revisions. The evaluator reports the same
 deviation explicitly instead of hiding it. The evaluator requires the model
 and manifest bytes to exist at the recorded test-capture commit, and it keeps
 fixed-benign diagnostics separated from the varied/DoW acceptance groups.
 Kernel and non-chat probes are not counted as augmented chat recall.
+
+### Independent evaluation outcome for `v2d`
+
+Collection completed **9/9** valid runs at capture revision `63a419c`:
+three fixed benign, three varied benign and three paced DoW, all with 100%
+request-id and fresh-join coverage, zero unknown outcomes and zero sensor
+loss. The evaluator ran at the same clean revision, verified the frozen
+artifact at the capture commit, and recorded the explicit revision
+deviation. Report SHA-256:
+`5bea5f48bcac1cd6012c3d747335f8ea6a5a23535e0843bb56264d88b29515b5`,
+committed at `838e27c`.
+
+| Gate | Candidate | C3 |
+|---|---|---|
+| Varied benign false alerts | 0 / 1,106 (0.00%) | 585 / 1,106 (52.89%) |
+| Benign steps 1 / 3 / 5 / 8 | 0.00% each | 0 / 45 / 270 / 270 flags |
+| DoW recall at 0.5 / 1.0 / 2.0 s | 276/276, 157/157, 84/84 | identical, zero C3-only |
+| Aggregate chat recall | 517 / 517 (1.00) | 517 / 517 |
+| Fixed benign diagnostics | 0 / 810 (0.00%) | 390 / 810 (48.15%) |
+| Offline scoring time | 0.00574 ms/row | 0.00346 ms/row |
+
+All predeclared acceptance checks passed and `offline_passed` is true.
+This qualifies the candidate on the independent varied-benign and DoW chat
+gate. Two job-1 gates remain open:
+
+- **Kernel attribution.** Masking the kernel features changed **0 of 1,623**
+  chat-row flags, so `masked` and `candidate` are identical on this matrix.
+  These rows do not demonstrate any kernel contribution. The dedicated
+  controlled pair still requires a newly agreed matching design and fresh
+  captures; repeating the failed v5 pair is not acceptable.
+- **Non-chat C3 fallback.** Credential and scraping probes are separate from
+  augmented chat recall and have not been captured or scored for this
+  candidate.
+
+The candidate therefore stays inactive for C4 until the remaining job-1
+gates and the G4/G5 work pass. Every opened test row is excluded from all
+future fitting, calibration and tuning.
