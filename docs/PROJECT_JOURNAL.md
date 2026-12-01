@@ -2903,3 +2903,18 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   the two fresh non-chat C3 fallback runs in separate ignored roots, verifies
   the frozen v2d bytes before creating a directory, and stops on the first
   invalid run. VM tests and dry-runs remain before measured traffic.
+- Collected and scored both remaining job-1 groups. All four captures were
+  valid. The non-chat C3 fallback ran 5,348 credential rows with 5,312 flags
+  and 7,614 scraping rows with 7,578 flags, 100% joins. The
+  `kernel-pair-v2` pair was **rejected**: control 360 rows versus churn 370,
+  ten unpaired churn chats, 183 context mismatches, 31 relative-window
+  shifts, zero churn flag changes, `controlled: false`. Cause was design, not
+  evidence: the churn tail check ran at probe start and could chat after the
+  cutoff, and a 2.0 s period put the 60 s/10 s features on exact boundaries
+  while two users shared each IP. Reports
+  `09c4d432e76af62a3762b675186e6b33d1df96a0893c316c61d4d133fbd06b73`
+  and `b03e2b104b4b6cee32e79360e2b2d06758bce7979d36c60def5550e420a0b689`,
+  committed at `a08367f`. The fallback report records a dirty scoring
+  revision because the untracked kernel report existed; the kernel report is
+  clean. No v2 ID will be retried. A `kernel-pair-v3` design (one user per
+  IP, 2.2 s period, fixed 32 chats) is proposed and awaits owner approval.

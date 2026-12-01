@@ -574,3 +574,63 @@ supervised lifecycle. The collector verifies the frozen v2d bytes before
 creating a directory, stops on the first invalid run, and never retries a
 failed ID. Scoring uses the existing C3-only fallback evaluator and the
 journey-aware kernel evaluator; neither score is acceptance of C4.
+
+### Kernel-pair-v2 outcome (rejected)
+
+All four captures were valid, but the controlled pair did not qualify.
+Report SHA-256
+`09c4d432e76af62a3762b675186e6b33d1df96a0893c316c61d4d133fbd06b73`,
+committed at `a08367f`.
+
+| Arm | Rows | Candidate flags | Masked flags | C3 flags | Changed flags | Mean connections/10 s |
+|---|---:|---:|---:|---:|---:|---:|
+| Keep-alive control | 360 | 0 | 0 | 100 | 0 | 0.278 |
+| Churn | 370 | 0 | 0 | 110 | 0 | 27.886 |
+
+- 10 unpaired churn rows, one extra chat per user.
+- 183 different HTTP/reservation contexts (181
+  `prior_requested_tokens_60s`, 2 `req_10s`), and 31 relative-window shifts.
+- Zero churn flag changes, so no kernel contribution is demonstrated.
+- `controlled: false`, `qualifying_flag_flip_observed: false`.
+
+The v2 design had two independent defects. First, the churn task checked the
+tail cutoff at probe start (`target − 0.15 s`) and could still chat after the
+cutoff, producing one extra chat per user; the control checked at the target.
+Second, a 2.0 s period puts exactly 30 chats in the 60 s spending window and
+five in the 10 s request window, and two users shared each IP. Tiny
+arm-to-arm offsets flipped one chat in or out of those exact boundaries. This
+is a design failure, not a sensor, join, accounting or provenance failure.
+The v2 run IDs are preserved and will not be retried.
+
+### Non-chat C3 fallback outcome
+
+Report SHA-256
+`b03e2b104b4b6cee32e79360e2b2d06758bce7979d36c60def5550e420a0b689`,
+committed at `a08367f`. These rows are C3-only and are not augmented-chat
+detection results.
+
+| Run | Rows | C3 flags | Raw flag rate | Objective success | Join |
+|---|---:|---:|---:|---:|---:|
+| `aug2d-test-credential-r1` | 5,348 | 5,312 | 99.33% | 549 / 5,348 | 5,348 / 5,348 |
+| `aug2d-test-scraping-r1` | 7,614 | 7,578 | 99.53% | 7,614 / 7,614 | 7,614 / 7,614 |
+
+Both captures have 100% request-ID and fresh-sensor joins. The report records
+`scoring_revision.dirty: true` because the just-written kernel report was
+still untracked when the fallback ran; the capture and C3 guards passed. The
+flag is retained as recorded rather than rewritten.
+
+### Proposed kernel-pair-v3 (awaiting owner approval)
+
+The replacement removes the two v2 defects rather than repeating them:
+
+- one user per benign identity (5 users, `10.20.0.11`–`.15`), so no second
+  user can enter the same per-IP 60 s or 10 s window;
+- a 2.2 s period, which is not a divisor of 10 s or 60 s, and exactly 32
+  chats per user by fixed count (no wall-clock cutoff decides the count);
+- the churn arm still opens three real unused TCP connections 150 ms before
+  each target, with identical keep-alive HTTP requests in both arms;
+- new script, IDs, seed and output root; v2 evidence stays untouched.
+
+No v3 traffic may start until the owner explicitly approves this declaration.
+
+## Kernel-pair-v2 capture details
