@@ -528,8 +528,8 @@ gate. Two job-1 gates remain open:
   augmented chat recall and have not been captured or scored for this
   candidate.
 
-The candidate therefore stays inactive for C4 until the remaining job-1
-gates and the G4/G5 work pass. Every opened test row is excluded from all
+The candidate stays inactive until model qualification passes, and ordinary
+C4 stays disabled until G4 passes. Every opened test row is excluded from all
 future fitting, calibration and tuning.
 
 ### Approved remaining job-1 captures
@@ -619,7 +619,7 @@ Both captures have 100% request-ID and fresh-sensor joins. The report records
 still untracked when the fallback ran; the capture and C3 guards passed. The
 flag is retained as recorded rather than rewritten.
 
-### Proposed kernel-pair-v3 (awaiting owner approval)
+### Kernel-pair-v3 declaration (measured capture approval pending)
 
 The replacement removes the two v2 defects rather than repeating them:
 
@@ -629,8 +629,43 @@ The replacement removes the two v2 defects rather than repeating them:
   chats per user by fixed count (no wall-clock cutoff decides the count);
 - the churn arm still opens three real unused TCP connections 150 ms before
   each target, with identical keep-alive HTTP requests in both arms;
-- new script, IDs, seed and output root; v2 evidence stays untouched.
+- `locust/kernel_pair_v3_journey.py` SHA-256:
+  `84f9e38916d8500fd1e4185213f2fb99c876dfac55e63827e1b6141b869e44bc`.
 
-No v3 traffic may start until the owner explicitly approves this declaration.
+| Arm | Run ID | Seed | Users | Duration | Timeout |
+|---|---|---:|---:|---:|---:|
+| Keep-alive | `aug2d-test-kernel-keepalive-v3-r1` | 1821 | 5 | 90 s | 15 s |
+| Churn | `aug2d-test-kernel-churn-v3-r1` | 1821 | 5 | 90 s | 15 s |
 
-## Kernel-pair-v2 capture details
+Use `scripts/collect_conditional_v2d_extra.py --group kernel-v3` with the
+separate `eval/runs/augmented-v2d-kernel-v3` root, C1 on idle DB0, real sensor,
+64 pages, 75 s warm-up, 18 s tail drain and supervised shutdown. The dry run
+checks both jobs through harness readiness without opening the cohort.
+Collection requires 32 fresh, probe-joined chats from each declared source,
+both sensor loss counters present and zero, and API/mock/WAF accounting.
+Score at the capture revision against the completed capture index and exact
+frozen v2d and C3 artifacts. The unchanged attribution gate requires all
+160 rows matched, exact HTTP/reservation context, aligned actual relative
+10-second windows, zero control mask flips and a churn mask flip with
+measured connection uplift. Fixing the schedule may improve matching; it
+does not establish that the frozen candidate will produce a flag flip.
+
+No v3 traffic may start until the owner explicitly approves measured capture.
+A failed gate leaves the candidate inactive; preserve the evidence and do
+not retry an ID or tune on these rows.
+
+### Milestones after model qualification
+
+1. **G4:** Bind the exact accepted artifact and C3 fallback in a qualification
+   configuration. Record the real sensor and enforcement backend and attach
+   mode. Review retained IT-1–IT-6 evidence for ban propagation/expiry,
+   signal freshness and attribution, API/mock usage and traffic accounting,
+   end-to-end attribution, outage recovery, and independent benign safety
+   (zero autobans and at most 1% enforcement FPR). Enable ordinary C4 only
+   after G4 passes.
+2. **G5:** After G4 passes, freeze a single source revision, model and policy
+   hashes, and a matched C0–C4 matrix with at least three repetitions per
+   evaluated workload/configuration. Retain manifests and raw results.
+   Publish validated success rates, detection coverage, benign enforcement
+   FPR, simulated cost, ban/drop timing, and client and WAF p50/p95 in a
+   separate CSV. Preserve the historical 81-run C0/C2/C3 benchmark.

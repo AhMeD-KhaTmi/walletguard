@@ -46,6 +46,7 @@ BENIGN_JOURNEYS = {
     "varied-v1": ROOT / "locust/varied_journey.py",
     "kernel-pair-v1": ROOT / "locust/kernel_pair_journey.py",
     "kernel-pair-v2": ROOT / "locust/kernel_pair_v2_journey.py",
+    "kernel-pair-v3": ROOT / "locust/kernel_pair_v3_journey.py",
 }
 
 

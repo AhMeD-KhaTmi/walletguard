@@ -26,8 +26,10 @@ if __package__ in {None, ""}:
 from eval.compute_metrics import read_attempts
 from eval.harness import JOURNEYS
 from eval.manifest import git_revision
-from ml.evaluate_conditional import load_test_run, sha256_file, verify_frozen
+from ml.evaluate_conditional import load_test_run, read_jsonl, sha256_file, verify_frozen
+from ml.evaluate_conditional_v2 import require_model_at_capture
 from ml.evaluate_followup_fallback import load_fallback_run
+from scripts.audit_conditional_accounting import audit_run
 from scripts.supervised_harness import DRIVER, LIFECYCLE, STOP_TIMEOUT_S, WRAPPER
 
 CAMPAIGN = "v2d"
@@ -39,8 +41,14 @@ SCORER_FILES = ("ml/conditional_spending.py", "ml/reservation_history.py",
 FROZEN_MODEL_SHA256 = "6364ce45f30b375c90eb1dc03b2641f97be54d5a1b35e6c7270f2253b84f97ce"
 KERNEL_JOURNEY = "kernel-pair-v2"
 KERNEL_SCRIPT = ROOT / "locust/kernel_pair_v2_journey.py"
+KERNEL_V3 = "kernel-pair-v3"
+KERNEL_V3_SCRIPT = ROOT / "locust/kernel_pair_v3_journey.py"
+KERNEL_V3_SHA256 = "84f9e38916d8500fd1e4185213f2fb99c876dfac55e63827e1b6141b869e44bc"
+KERNEL_V3_SOURCES = {f"10.20.0.{suffix}" for suffix in range(11, 16)}
+KERNEL_V3_CHATS = 32
 OUTPUT_ROOTS = {
     "kernel": ROOT / "eval/runs/augmented-v2d-kernel",
+    "kernel-v3": ROOT / "eval/runs/augmented-v2d-kernel-v3",
     "fallback": ROOT / "eval/runs/augmented-v2d-fallback",
 }
 
@@ -52,6 +60,14 @@ def expected_runs(group: str) -> list[dict]:
             {"group": "kernel", "run_id": f"aug2d-test-kernel-{style}-v2-r1",
              "workload": "benign", "seed": 1801, "repetition": 1, "users": 10,
              "seconds": 90, "journey": KERNEL_JOURNEY, "journey_cadence": 2.5,
+             "style": style, "dow_pace_s": None, "timeout_s": 15.0}
+            for style in ("keepalive", "churn")
+        ]
+    if group == "kernel-v3":
+        return [
+            {"group": group, "run_id": f"aug2d-test-kernel-{style}-v3-r1",
+             "workload": "benign", "seed": 1821, "repetition": 1, "users": 5,
+             "seconds": 90, "journey": KERNEL_V3, "journey_cadence": 2.5,
              "style": style, "dow_pace_s": None, "timeout_s": 15.0}
             for style in ("keepalive", "churn")
         ]
@@ -70,14 +86,15 @@ def expected_runs(group: str) -> list[dict]:
 
 
 def validate_matrix(group: str) -> None:
-    if group == "kernel":
-        if KERNEL_JOURNEY not in JOURNEYS:
-            raise ValueError("kernel-pair-v2 is not registered in eval/harness.py")
-        if JOURNEYS[KERNEL_JOURNEY]["script"] != str(KERNEL_SCRIPT.relative_to(ROOT)):
-            raise ValueError("kernel-pair-v2 registration points at another script")
-        if not KERNEL_SCRIPT.is_file():
-            raise ValueError(f"kernel-pair-v2 script missing: {KERNEL_SCRIPT}")
     jobs = expected_runs(group)
+    journey = jobs[0]["journey"]
+    if journey:
+        script = KERNEL_V3_SCRIPT if journey == KERNEL_V3 else KERNEL_SCRIPT
+        if (JOURNEYS.get(journey, {}).get("script") != script.relative_to(ROOT).as_posix()
+                or not script.is_file()):
+            raise ValueError(f"{journey}: missing or incorrectly registered journey script")
+        if journey == KERNEL_V3 and sha256_file(script) != KERNEL_V3_SHA256:
+            raise ValueError("kernel-pair-v3 journey hash differs from the declaration")
     if len({job["run_id"] for job in jobs}) != len(jobs):
         raise ValueError("duplicate run id in the declared matrix")
     # The matched kernel arms deliberately share one seed; the style is part of
@@ -144,9 +161,11 @@ def validate_common(manifest: dict, job: dict, revision: str) -> None:
 def validate_run(manifest: dict, job: dict, revision: str, out: Path) -> None:
     run_id = job["run_id"]
     validate_common(manifest, job, revision)
-    if job["group"] == "kernel":
+    if job["journey"]:
+        v3 = job["journey"] == KERNEL_V3
+        script = KERNEL_V3_SCRIPT if v3 else KERNEL_SCRIPT
         if (manifest.get("journey_connection_style") != job["style"]
-                or manifest.get("journey_script_sha256") != sha256_file(KERNEL_SCRIPT)
+                or manifest.get("journey_script_sha256") != sha256_file(script)
                 or manifest.get("journey_extra_tcp_connections_per_chat")
                 != (3 if job["style"] == "churn" else 0)
                 or (manifest.get("kernel_probes") or {}).get("status") != "ok"):
@@ -154,12 +173,37 @@ def validate_run(manifest: dict, job: dict, revision: str, out: Path) -> None:
         run = load_test_run(out / "runs", run_id)
         if not run["quality"]["passed"]:
             raise ValueError(f"{run_id}: join quality failed: {run['quality']}")
+        if v3:
+            if (manifest.get("users"), manifest.get("duration_requested"),
+                    manifest.get("client_timeout_s")) != (
+                    job["users"], f"{job['seconds']}s", job["timeout_s"]):
+                raise ValueError(f"{run_id}: v3 user count, duration or timeout differs")
+            validate_v3_evidence(out / "runs" / run_id, manifest, run["rows"])
         return
     load_fallback_run(out / "runs", run_id, job["workload"])
     measured = [row for row in read_attempts(out / "runs" / run_id)
                 if row.get("phase") == "measured"]
     if not measured or any(row.get("route") == "/chat" for row in measured):
         raise ValueError(f"{run_id}: missing non-chat observations or unexpected chat")
+
+
+def validate_v3_evidence(run_dir: Path, manifest: dict, rows: list[dict]) -> None:
+    probes = [row for item in manifest["kernel_probes"]["files"]
+              for row in read_jsonl(run_dir / item["file"])]
+    expected = {(ip, 0, index) for ip in KERNEL_V3_SOURCES
+                for index in range(1, KERNEL_V3_CHATS + 1)}
+    actual = {(row["ip"], row["user_index"], row["chat_index"]) for row in probes}
+    if (actual != expected or len(probes) != len(expected)
+            or len(rows) != len(expected)
+            or {row["request_id"] for row in probes} != {row["request_id"] for row in rows}):
+        raise ValueError(f"{run_dir.name}: expected 32 fresh, joined chats per declared source")
+    stopped = manifest["sensor"]["stopped"]
+    if any(stopped.get(field) != 0 for field in ("lost_perf_events", "perf_lost_records")):
+        raise ValueError(f"{run_dir.name}: missing or nonzero sensor loss counters")
+    audit_run(run_dir, {
+        "rows": len(expected), "manifest_sha256": sha256_file(run_dir / "manifest.json"),
+        "features_sha256": manifest["features"]["sha256"],
+    })
 
 
 def require_capture_revision(revision: dict, freeze_revision: str,
@@ -211,6 +255,23 @@ def main() -> int:
         "freeze_revision": frozen["manifest"]["code_revision"]["commit"],
         "jobs": expected_runs(args.group),
     }
+    if args.group == "kernel-v3":
+        revision = frozen["revision"]
+        require_capture_revision(revision, plan["freeze_revision"],
+                                 args.allow_revision_mismatch)
+        if manifest_path != model.with_suffix(".json"):
+            raise ValueError("kernel-v3 requires the committed companion manifest")
+        require_model_at_capture(revision["commit"], model)
+        if out.exists():
+            raise ValueError(f"{args.group} output already exists; preserve it")
+        plan["capture_revision"] = revision["commit"]
+        plan["journey_sha256"] = KERNEL_V3_SHA256
+        plan["expected_chats_per_source"] = KERNEL_V3_CHATS
+        plan["sources"] = sorted(KERNEL_V3_SOURCES)
+        if args.dry_run:
+            for job in plan["jobs"]:
+                subprocess.run(harness_command(job, args, out) + ["--dry-run"],
+                               cwd=ROOT, check=True)
     if args.dry_run:
         print(json.dumps(plan, indent=2, sort_keys=True))
         print(f"DRY RUN: verified frozen artifact and {args.group} matrix; "

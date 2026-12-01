@@ -131,6 +131,52 @@ def compare_context(control: dict, churn: dict) -> dict:
     }
 
 
+def verify_v3_capture(args, frozen: dict) -> str:
+    """Bind v3 scoring to the completed, predeclared cohort and its capture revision."""
+    from scripts import collect_conditional_v2d_extra as collector
+
+    group = "kernel-v3"
+    collector.validate_matrix(group)
+    root = collector.OUTPUT_ROOTS[group]
+    jobs = collector.expected_runs(group)
+    revision = frozen["revision"]
+    metadata = frozen["manifest"]
+    if (args.runs.resolve() != (root / "runs").resolve()
+            or (args.control, args.churn) != tuple(job["run_id"] for job in jobs)
+            or metadata["model_sha256"] != collector.FROZEN_MODEL_SHA256
+            or args.manifest.resolve() != args.model.resolve().with_suffix(".json")):
+        raise ValueError("use the declared v3 runs and exact frozen v2d artifact")
+    from ml.evaluate_conditional_v2 import C3_SHA256, require_model_at_capture
+
+    if sha256_file(args.c3_model.resolve()) != C3_SHA256:
+        raise ValueError("C3 comparison artifact changed")
+    freeze_revision = metadata["code_revision"]["commit"]
+    collector.require_capture_revision(revision, freeze_revision, args.allow_revision_mismatch)
+    commit = revision["commit"]
+    require_model_at_capture(commit, args.model.resolve())
+    plan = json.loads((root / "plan.json").read_text(encoding="utf-8"))
+    if (plan.get("capture_revision") != commit or plan.get("freeze_revision") != freeze_revision
+            or plan.get("jobs") != jobs or plan.get("journey_sha256") != collector.KERNEL_V3_SHA256
+            or plan.get("frozen_model_sha256") != metadata["model_sha256"]):
+        raise ValueError("v3 capture plan or revision differs from scoring checkout")
+    index_path = root / "index.json"
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    if len(index) != len(jobs):
+        raise ValueError("v3 capture index is incomplete")
+    for job, entry in zip(jobs, index, strict=True):
+        run_id = job["run_id"]
+        run_dir = root / "runs" / run_id
+        manifest_path = run_dir / "manifest.json"
+        if (any(entry.get(key) != value for key, value in job.items())
+                or entry.get("manifest_sha256") != sha256_file(manifest_path)
+                or entry.get("features_sha256") != sha256_file(run_dir / "features.jsonl")
+                or entry.get("driver_log_sha256") != sha256_file(root / f"{run_id}.log")):
+            raise ValueError(f"{run_id}: capture evidence differs from v3 index")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        collector.validate_run(manifest, job, commit, root)
+    return sha256_file(index_path)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, required=True)
@@ -141,7 +187,7 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path,
                         default=ROOT / "ml/artifacts/model_conditional_v1.json")
     parser.add_argument("--journey", default="kernel-pair-v1",
-                        choices=["kernel-pair-v1", "kernel-pair-v2"],
+                        choices=["kernel-pair-v1", "kernel-pair-v2", "kernel-pair-v3"],
                         help="declared controlled journey id for both arms")
     parser.add_argument("--c3-model", type=Path, default=C3_DEFAULT)
     parser.add_argument("--out", type=Path, required=True)
@@ -151,6 +197,7 @@ def main() -> int:
         raise ValueError(f"refusing to overwrite {args.out}")
     frozen = verify_frozen(args.model.resolve(), args.manifest.resolve(),
                            args.allow_revision_mismatch)
+    index_sha256 = verify_v3_capture(args, frozen) if args.journey == "kernel-pair-v3" else None
     c3 = Scorer(args.c3_model.resolve())
     runs_dir = args.runs.resolve()
     control, control_summary = score_run(
@@ -177,11 +224,15 @@ def main() -> int:
             and pairing["churn_mask_flag_changes_with_measured_connection_uplift"] > 0
             and control_summary["changed_flag_count"] == 0),
     }
+    if index_sha256 is not None:
+        report["capture_index_sha256"] = index_sha256
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {args.out}; controlled={pairing['controlled']}, "
-          f"churn flag flips={churn_summary['changed_flag_count']}, "
-          f"control flag flips={control_summary['changed_flag_count']}")
+           f"churn flag flips={churn_summary['changed_flag_count']}, "
+           f"control flag flips={control_summary['changed_flag_count']}")
+    if index_sha256 is not None:
+        print(f"qualifying_flag_flip_observed={report['qualifying_flag_flip_observed']}")
     return 0
 
 

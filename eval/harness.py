@@ -125,8 +125,16 @@ JOURNEYS = {
         "connection_styles": ["keepalive", "churn"],
         "tail_drain_s": 18.0,
     },
+    "kernel-pair-v3": {
+        "script": "locust/kernel_pair_v3_journey.py",
+        "steps": [3],
+        "outputs": [64],
+        "wait_s": [2.2],
+        "connection_styles": ["keepalive", "churn"],
+        "tail_drain_s": 18.0,
+    },
 }
-KERNEL_PAIR_JOURNEYS = frozenset({"kernel-pair-v1", "kernel-pair-v2"})
+KERNEL_PAIR_JOURNEYS = frozenset({"kernel-pair-v1", "kernel-pair-v2", "kernel-pair-v3"})
 SETUP_GATED_WORKLOADS = {"dow"}
 SETUP_TIMEOUT_S = 45.0
 
@@ -248,7 +256,8 @@ def preflight(args, data: dict) -> list[str]:
             problems.append(f"journey workload missing: {JOURNEYS[args.journey]['script']}")
         if not math.isfinite(args.journey_cadence) or args.journey_cadence <= 0:
             problems.append("--journey-cadence must be positive and finite")
-        elif args.journey in {"varied-v1", "kernel-pair-v1", "kernel-pair-v2"} and args.journey_cadence != 2.5:
+        elif (args.journey == "varied-v1" or args.journey in KERNEL_PAIR_JOURNEYS
+              ) and args.journey_cadence != 2.5:
             problems.append(f"{args.journey} has a fixed scripted gap schedule; "
                             "do not override --journey-cadence")
     if getattr(args, "journey", None) in KERNEL_PAIR_JOURNEYS:
@@ -1174,7 +1183,7 @@ def main() -> int:
                             help="perf ring pages per CPU; keep the production default")
     run_parser.add_argument("--journey", default=None,
                             help="benign only: declared deterministic journey "
-                                 "(fixed-v1, varied-v1, kernel-pair-v1, kernel-pair-v2)")
+                                 f"({', '.join(JOURNEYS)})")
     run_parser.add_argument("--journey-cadence", type=float, default=2.5,
                             help="fixed journey: seconds between actions (must be positive)")
     run_parser.add_argument("--journey-connection-style",

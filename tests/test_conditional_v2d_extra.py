@@ -85,6 +85,31 @@ def test_extra_matrix_is_exact_and_uses_fresh_ids():
                for job in fallback)
 
 
+def test_kernel_v3_declares_one_user_per_source_with_shared_seed():
+    extra.validate_matrix("kernel-v3")
+    jobs = extra.expected_runs("kernel-v3")
+    assert [(job["run_id"], job["seed"], job["users"]) for job in jobs] == [
+        ("aug2d-test-kernel-keepalive-v3-r1", 1821, 5),
+        ("aug2d-test-kernel-churn-v3-r1", 1821, 5),
+    ]
+    source = ast.parse(extra.KERNEL_V3_SCRIPT.read_text(encoding="utf-8"))
+    constants = {node.targets[0].id: node.value.value for node in source.body
+                 if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)}
+    assert (constants["CHAT_COUNT"], constants["PERIOD_S"]) == (32, 2.2)
+
+
+def test_kernel_v3_rejects_missing_chat_even_if_all_other_joins_pass(tmp_path):
+    probes = [
+        {"ip": ip, "user_index": 0, "chat_index": index, "request_id": f"{ip}:{index}"}
+        for ip in sorted(extra.KERNEL_V3_SOURCES) for index in range(1, 33)
+    ]
+    archive = tmp_path / "probes.jsonl"
+    archive.write_text("".join(json.dumps(row) + "\n" for row in probes), encoding="utf-8")
+    manifest = {"kernel_probes": {"files": [{"file": archive.name}]}}
+    with pytest.raises(ValueError, match="32 fresh, joined chats"):
+        extra.validate_v3_evidence(tmp_path, manifest, probes[:-1])
+
+
 def test_extra_collector_commands_keep_the_sensor_and_declared_journey(tmp_path):
     args = SimpleNamespace(python="python3", redis_url=extra.REDIS_URL,
                            sensor_python="python3")

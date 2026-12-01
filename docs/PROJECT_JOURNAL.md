@@ -2918,3 +2918,9 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   revision because the untracked kernel report existed; the kernel report is
   clean. No v2 ID will be retried. A `kernel-pair-v3` design (one user per
   IP, 2.2 s period, fixed 32 chats) is proposed and awaits owner approval.
+- Prepared the declared `kernel-pair-v3` fixed-count benign journey, separate
+  capture root and two no-traffic VM readiness checks. The collector requires
+  160 fresh joined chats per arm, exact per-source counts, both sensor loss
+  counters and accounting. The evaluator verifies the completed index and
+  unchanged model inputs before applying the existing attribution rule.
+  No v3 data opened; VM tests, readiness and owner capture approval pending.
