@@ -150,6 +150,7 @@ def test_freeze_refuses_changed_indexed_evidence(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("campaign,root_constant", [
     ("v2", "RUNS_ROOT"), ("v2b", "REPLACEMENT_RUNS_ROOT"), ("v2c", "ARMED_RUNS_ROOT"),
+    ("v2d", "RECOVERED_RUNS_ROOT"),
 ])
 def test_benign_collector_dry_runs_then_preserves_a_failed_attempt(
         tmp_path, monkeypatch, campaign, root_constant):
@@ -184,7 +185,9 @@ def test_benign_collector_dry_runs_then_preserves_a_failed_attempt(
     assert len(calls) == 11
 
 
-@pytest.mark.parametrize("campaign,prefix", [("v2b", "aug2b"), ("v2c", "aug2c")])
+@pytest.mark.parametrize("campaign,prefix", [
+    ("v2b", "aug2b"), ("v2c", "aug2c"), ("v2d", "aug2d"),
+])
 def test_replacement_keeps_settings_and_cannot_freeze_original_runs(campaign, prefix):
     original, replacement = collect.jobs(), collect.jobs(campaign)
     assert replacement == [
@@ -197,18 +200,20 @@ def test_replacement_keeps_settings_and_cannot_freeze_original_runs(campaign, pr
         freeze.validate_splits(groups(), campaign=campaign)
 
 
-def test_armed_campaign_requires_sensor_startup_evidence(tmp_path, monkeypatch):
+@pytest.mark.parametrize("campaign", ["v2c", "v2d"])
+def test_armed_campaign_requires_sensor_startup_evidence(tmp_path, monkeypatch, campaign):
     monkeypatch.setattr(collect, "load_group", lambda *args: {
         "manifest": {"sensor": {"attached": {"perf_page_cnt": 64}}},
     })
     with pytest.raises(ValueError, match="sensor arming evidence is missing"):
-        collect.audit(tmp_path, collect.jobs("v2c")[0], "capture", campaign="v2c")
+        collect.audit(tmp_path, collect.jobs(campaign)[0], "capture", campaign=campaign)
 
 
-def test_armed_campaign_requires_supervised_lifecycle(tmp_path, monkeypatch):
+@pytest.mark.parametrize("campaign", ["v2c", "v2d"])
+def test_armed_campaign_requires_supervised_lifecycle(tmp_path, monkeypatch, campaign):
     monkeypatch.setattr(collect, "load_group", lambda *args: {
         "manifest": {"sensor": {"attached": {
             "perf_page_cnt": 64, "capture_armed_after_perf_setup": True}}},
     })
     with pytest.raises(ValueError, match="supervised worker lifecycle is missing"):
-        collect.audit(tmp_path, collect.jobs("v2c")[0], "capture", campaign="v2c")
+        collect.audit(tmp_path, collect.jobs(campaign)[0], "capture", campaign=campaign)

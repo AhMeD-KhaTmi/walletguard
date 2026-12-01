@@ -46,7 +46,10 @@ REPLACEMENT_RUNS_ROOT = ROOT / "eval/runs/augmented-v2b/runs"
 REPLACEMENT_ARTIFACT = ROOT / "ml/artifacts/model_conditional_v2b.joblib"
 ARMED_RUNS_ROOT = ROOT / "eval/runs/augmented-v2c/runs"
 ARMED_ARTIFACT = ROOT / "ml/artifacts/model_conditional_v2c.joblib"
-CAMPAIGNS = ("v2", "v2b", "v2c")
+RECOVERED_RUNS_ROOT = ROOT / "eval/runs/augmented-v2d/runs"
+RECOVERED_ARTIFACT = ROOT / "ml/artifacts/model_conditional_v2d.joblib"
+CAMPAIGNS = ("v2", "v2b", "v2c", "v2d")
+SUPERVISED_CAMPAIGNS = frozenset({"v2c", "v2d"})
 CAMPAIGN_SPLITS = {
     campaign: {
         role: tuple((run_id.replace("aug2-", f"aug{campaign[1:]}-", 1), seed, journey)
@@ -64,6 +67,8 @@ def campaign_settings(campaign: str) -> tuple[Path, Path, dict]:
         return REPLACEMENT_RUNS_ROOT, REPLACEMENT_ARTIFACT, CAMPAIGN_SPLITS[campaign]
     if campaign == "v2c":
         return ARMED_RUNS_ROOT, ARMED_ARTIFACT, CAMPAIGN_SPLITS[campaign]
+    if campaign == "v2d":
+        return RECOVERED_RUNS_ROOT, RECOVERED_ARTIFACT, CAMPAIGN_SPLITS[campaign]
     raise ValueError(f"unknown benign campaign {campaign!r}")
 
 
@@ -146,7 +151,7 @@ def load_splits(runs: Path, *, campaign: str = "v2") -> dict[str, list[dict]]:
         raise FreezeV2Error(f"{campaign} freeze requires the new augmented-{campaign} run root")
     # Even *presence* of test data makes a prospective freeze too late.
     observed = {path.name for path in runs.iterdir()}
-    if any(name.startswith(("aug2-test-", "aug2b-test-", "aug2c-test-"))
+    if any(name.startswith(("aug2-test-", "aug2b-test-", "aug2c-test-", "aug2d-test-"))
            for name in observed):
         raise FreezeV2Error("test data already exists; freeze must precede testing")
     expected = {run_id for entries in splits.values() for run_id, _, _ in entries}
@@ -172,7 +177,7 @@ def load_splits(runs: Path, *, campaign: str = "v2") -> dict[str, list[dict]]:
                 or not driver_log.is_file()
                 or entry.get("driver_log_sha256") != sha256_file(driver_log)):
             raise FreezeV2Error(f"{group['run_id']}: indexed evidence changed")
-        if campaign == "v2c":
+        if campaign in SUPERVISED_CAMPAIGNS:
             manifest = group["manifest"]
             if (manifest["sensor"]["attached"].get(
                     "capture_armed_after_perf_setup") is not True):

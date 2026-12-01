@@ -14,7 +14,8 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from eval.manifest import git_revision
-from ml.freeze_conditional_v2 import CAMPAIGNS, campaign_settings, load_group
+from ml.freeze_conditional_v2 import (CAMPAIGNS, SUPERVISED_CAMPAIGNS,
+                                      campaign_settings, load_group)
 from ml.freeze_conditional import sha256_file
 from scripts.collect_conditional_followup import command_for
 from scripts.supervised_harness import DRIVER, LIFECYCLE, STOP_TIMEOUT_S, WRAPPER
@@ -42,15 +43,17 @@ def audit(out: Path, job: dict, revision: str, *, campaign: str = "v2") -> dict:
     group = load_group(out / "runs", run_id, job["seed"], job["journey"])
     manifest = group["manifest"]
     attached = manifest["sensor"]["attached"]
-    if campaign == "v2c" and attached.get("capture_armed_after_perf_setup") is not True:
+    if campaign in SUPERVISED_CAMPAIGNS and attached.get(
+            "capture_armed_after_perf_setup") is not True:
         raise ValueError(f"{run_id}: sensor arming evidence is missing")
-    if campaign == "v2c" and (
+    if campaign in SUPERVISED_CAMPAIGNS and (
             manifest.get("worker_lifecycle") != LIFECYCLE
             or manifest.get("worker_stop_timeout_s") != STOP_TIMEOUT_S
             or manifest.get("worker_driver_sha256")
             != sha256_file(DRIVER)):
         raise ValueError(f"{run_id}: supervised worker lifecycle is missing")
-    if campaign == "v2c" and manifest.get("worker_wrapper_sha256") != sha256_file(WRAPPER):
+    if campaign in SUPERVISED_CAMPAIGNS and manifest.get(
+            "worker_wrapper_sha256") != sha256_file(WRAPPER):
         raise ValueError(f"{run_id}: supervised worker wrapper is missing")
     if (manifest.get("code_revision", {}).get("commit") != revision
             or manifest.get("code_revision", {}).get("dirty") is not False
@@ -87,8 +90,8 @@ def main() -> int:
     args.python = str(ROOT / ".venv/bin/python")
     args.sensor_python = "python3"
     sensor_options = ["--sensor-perf-pages", str(SENSOR_PERF_PAGES)]
-    harness_script = ("scripts/supervised_harness.py" if args.campaign == "v2c"
-                      else "eval/harness.py")
+    harness_script = ("scripts/supervised_harness.py"
+                      if args.campaign in SUPERVISED_CAMPAIGNS else "eval/harness.py")
 
     revision = git_revision(ROOT)
     if revision.get("dirty") is not False or not revision.get("commit"):
@@ -105,7 +108,7 @@ def main() -> int:
             "redis_url": args.redis_url, "jobs": matrix}
     if args.campaign != "v2":
         plan.update(campaign=f"augmented-{args.campaign}", sensor_perf_pages=SENSOR_PERF_PAGES)
-    if args.campaign == "v2c":
+    if args.campaign in SUPERVISED_CAMPAIGNS:
         plan["capture_armed_after_perf_setup"] = True
     if args.dry_run:
         if out.exists():

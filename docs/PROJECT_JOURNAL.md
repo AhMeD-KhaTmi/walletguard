@@ -2864,3 +2864,8 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   unknowns, 100% fresh join coverage and a passing accounting audit. The
   smoke is excluded from every split. No campaign declared; waiting for
   explicit owner approval of new IDs.
+- The owner approved `augmented-v2d`. Declared the same ten benign jobs
+  with `aug2d-*` IDs, new root/artifact, supervised lifecycle and the
+  same sensor/recipe settings. Collector and freezer now accept v2d and
+  require the arming plus lifecycle markers. Matrix parity and guard tests
+  extended. No measured traffic started; VM tests and preflight pending.
