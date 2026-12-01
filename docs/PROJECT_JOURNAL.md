@@ -2762,3 +2762,9 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   eight window shifts and two unpaired control rows. No collection is
   authorized by this parameter review; an A-owned single-job matrix,
   controlled-probe redesign, ID/collision checks and joint review remain.
+- Deadline handoff: Member A is covering both tracks for review today. The
+  local and published feature branch matched at `fda7e1f` before packaging.
+  `docs/FINAL_HANDOFF.md` inventories the measured evidence and outstanding
+  gates; `docs/FINAL_DEFENSE.md` drafts all 18 slides and links the demo
+  walkthrough. Rehearsals and the backup recording were not performed.
+  No fresh capture, model or C4 acceptance was claimed.
