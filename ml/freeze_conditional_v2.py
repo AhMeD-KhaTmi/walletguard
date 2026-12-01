@@ -126,11 +126,26 @@ def load_splits(runs: Path) -> dict[str, list[dict]]:
     expected = {run_id for entries in SPLITS.values() for run_id, _, _ in entries}
     if observed != expected or any(not (runs / name).is_dir() for name in expected):
         raise FreezeV2Error("run root must contain exactly the declared fit/calibration IDs")
+    index_path = runs.parent / "index.json"
+    if not index_path.is_file():
+        raise FreezeV2Error("fit/calibration capture index is missing")
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    ordered_ids = [run_id for entries in SPLITS.values() for run_id, _, _ in entries]
+    if (not isinstance(index, list) or any(not isinstance(item, dict) for item in index)
+            or [item.get("run_id") for item in index] != ordered_ids):
+        raise FreezeV2Error("fit/calibration capture index is incomplete or out of order")
     groups = {
         role: [load_group(runs, *entry) for entry in entries]
         for role, entries in SPLITS.items()
     }
     validate_splits(groups)
+    for entry, group in zip(index, (g for split in groups.values() for g in split),
+                            strict=True):
+        driver_log = runs.parent / f"{group['run_id']}.log"
+        if (entry.get("evidence_sha256") != group["evidence_sha256"]
+                or not driver_log.is_file()
+                or entry.get("driver_log_sha256") != sha256_file(driver_log)):
+            raise FreezeV2Error(f"{group['run_id']}: indexed evidence changed")
     return groups
 
 

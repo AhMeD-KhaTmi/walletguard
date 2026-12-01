@@ -1,0 +1,138 @@
+"""Preflight or collect one declared benign fit/calibration run for v2."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(ROOT))
+
+from eval.manifest import git_revision
+from ml.freeze_conditional_v2 import ARTIFACT, RUNS_ROOT, SPLITS, load_group
+from ml.freeze_conditional import sha256_file
+from scripts.collect_conditional_followup import command_for
+
+JOURNEY_HASHES = {
+    "fixed-v1": "c7b81ba73fff55e84c8d575c9af114bb7a6fc151d40484d38a40b512348370ac",
+    "varied-v1": "20eed68e6faee7ad07a2b92f556ad05ef656509ceba4dc0570eb7889b559f458",
+}
+REDIS_URL = "redis://127.0.0.1:6379/0"
+
+
+def jobs() -> list[dict]:
+    return [
+        {"run_id": run_id, "seed": seed, "journey": journey, "style": None,
+         "workload": "benign", "users": 10, "seconds": 120, "timeout": 25,
+         "repetition": int(run_id[-1]), "role": role}
+        for role, entries in SPLITS.items()
+        for run_id, seed, journey in entries
+    ]
+
+
+def audit(out: Path, job: dict, revision: str) -> dict:
+    run_id = job["run_id"]
+    group = load_group(out / "runs", run_id, job["seed"], job["journey"])
+    manifest = group["manifest"]
+    if (manifest.get("code_revision", {}).get("commit") != revision
+            or manifest.get("code_revision", {}).get("dirty") is not False
+            or manifest.get("readiness") != "ok"
+            or manifest.get("users") != job["users"]
+            or manifest.get("duration_requested") != f"{job['seconds']}s"
+            or manifest.get("client_timeout_s") != job["timeout"]
+            or manifest.get("repetition") != job["repetition"]
+            or manifest.get("sensor_warmup_s") != 75
+            or (job["journey"] == "fixed-v1"
+                and manifest.get("journey_cadence_s") != 2.5)):
+        raise ValueError(f"{run_id}: capture settings or revision differ from the plan")
+    return {
+        "run_id": run_id,
+        "evidence_sha256": group["evidence_sha256"],
+        "driver_log_sha256": sha256_file(out / f"{run_id}.log"),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--run-id", choices=[job["run_id"] for job in jobs()])
+    parser.add_argument("--redis-url", required=True, choices=[REDIS_URL],
+                        help="confirm that the dedicated VM DB0 is safe for this harness")
+    args = parser.parse_args()
+    args.python = str(ROOT / ".venv/bin/python")
+    args.sensor_python = "python3"
+
+    revision = git_revision(ROOT)
+    if revision.get("dirty") is not False or not revision.get("commit"):
+        raise ValueError("collection requires a clean committed checkout")
+    for journey, digest in JOURNEY_HASHES.items():
+        script = ROOT / "locust" / f"{journey.removesuffix('-v1')}_journey.py"
+        if sha256_file(script) != digest:
+            raise ValueError(f"{journey}: journey hash differs from the declaration")
+    if ARTIFACT.exists() or ARTIFACT.with_suffix(".json").exists():
+        raise ValueError("v2 freeze already started; preserve the existing files")
+
+    matrix = jobs()
+    out = RUNS_ROOT.parent
+    plan = {"revision": revision["commit"], "journey_sha256": JOURNEY_HASHES,
+            "redis_url": args.redis_url, "jobs": matrix}
+    if args.dry_run:
+        if out.exists():
+            raise ValueError("campaign path already exists; preserve it")
+        for job in matrix:
+            print(f"PREFLIGHT {job['run_id']}", flush=True)
+            subprocess.run(command_for(job, args, out) + ["--dry-run"],
+                           cwd=ROOT, check=True)
+        print("DRY RUN COMPLETE: 10/10 benign jobs; no measured traffic")
+        return 0
+
+    plan_path = out / "plan.json"
+    index_path = out / "index.json"
+    if out.exists():
+        if json.loads(plan_path.read_text(encoding="utf-8")) != plan:
+            raise ValueError("existing collection plan differs; preserve and stop")
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        if not isinstance(index, list) or len(index) >= len(matrix):
+            raise ValueError("index is invalid or collection already complete")
+        ids = {job["run_id"] for job in matrix[:len(index)]}
+        expected = {"plan.json", "index.json", "runs"} | {f"{key}.log" for key in ids}
+        if ({path.name for path in out.iterdir()} != expected
+                or {path.name for path in RUNS_ROOT.iterdir()} != ids):
+            raise ValueError("unindexed or missing evidence; preserve and stop")
+        if any(entry != audit(out, job, plan["revision"])
+               for entry, job in zip(index, matrix)):
+            raise ValueError("previous capture evidence changed; preserve and stop")
+    else:
+        if args.run_id != matrix[0]["run_id"]:
+            raise ValueError(f"the first declared job is {matrix[0]['run_id']}")
+        out.mkdir(parents=True, exist_ok=False)
+        plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+        RUNS_ROOT.mkdir()
+        index = []
+        index_path.write_text("[]\n", encoding="utf-8")
+
+    job = matrix[len(index)]
+    if args.run_id != job["run_id"]:
+        raise ValueError(f"the next declared job is {job['run_id']}")
+    with (out / f"{args.run_id}.log").open("x", encoding="utf-8") as log:
+        subprocess.run(command_for(job, args, out), cwd=ROOT,
+                       stdout=log, stderr=subprocess.STDOUT, check=True,
+                       env={**os.environ, "WAF_TELEMETRY_LIMIT": "100000"})
+    index.append(audit(out, job, plan["revision"]))
+    pending_index = index_path.with_suffix(".pending")
+    with pending_index.open("x", encoding="utf-8") as handle:
+        json.dump(index, handle, indent=2)
+        handle.write("\n")
+    pending_index.replace(index_path)
+    print(f"VALID {args.run_id} ({len(index)}/{len(matrix)})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

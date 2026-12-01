@@ -177,8 +177,25 @@ artifact and all nine *new* test groups are required before running it;
 it has not been run on real rows. The controlled kernel pair and non-chat
 fallback remain separate reports, not optional criteria.
 
-Next: reconcile A's capture matrix and controlled probe before any traffic;
-do not fit on historical data.
-Member A's real-sensor run definitions and controlled probe require a
-separate review before VM traffic. Joint IT-1–IT-6, matched C0–C4/G5,
-presentation and C4 acceptance remain separate milestones.
+### Benign fit/calibration collection tooling
+
+`scripts/collect_conditional_v2_benign.py` implements the first ten roles,
+in table order, against the unchanged harness. It pins both journey hashes,
+uses the dedicated VM DB0, and runs exactly one named benign job per live
+invocation. It binds the plan to one clean Git revision; before accepting
+another job, it checks the existing index and re-audits prior captures.
+Failed or unindexed artifacts prevent collection from continuing. The
+freezer also checks the complete index and hashes again before fitting.
+
+**VM — goal: check all ten benign commands without traffic or resets.**
+On the intended clean feature revision:
+
+```bash
+sudo .venv/bin/python scripts/collect_conditional_v2_benign.py \
+  --redis-url redis://127.0.0.1:6379/0 --dry-run
+```
+
+A dry-run cannot demonstrate live sensor readiness. Live collection still
+requires confirming the dedicated VM instance is ready. This tool covers
+only fit/calibration. The controlled comparison and independent test
+collection are separate, as are IT-1–IT-6, matched C0–C4/G5 and C4 acceptance.

@@ -2,10 +2,12 @@
 
 import copy
 import json
+import subprocess
 
 import pytest
 
 from ml import freeze_conditional_v2 as freeze
+from scripts import collect_conditional_v2_benign as collect
 
 
 def groups():
@@ -121,3 +123,57 @@ def test_loader_rejects_wrong_seed_before_opening_features(
                         lambda *args: pytest.fail("wrong seed must not open rows"))
     with pytest.raises(freeze.FreezeV2Error, match="undeclared identity"):
         freeze.load_group(root, run_id, 1701, "fixed-v1")
+
+
+def test_freeze_refuses_changed_indexed_evidence(tmp_path, monkeypatch):
+    root = tmp_path / "augmented-v2" / "runs"
+    root.mkdir(parents=True)
+    monkeypatch.setattr(freeze, "RUNS_ROOT", root)
+    captured = {}
+    index = []
+    for group in (group for split in groups().values() for group in split):
+        run_id = group["run_id"]
+        (root / run_id).mkdir()
+        log = root.parent / f"{run_id}.log"
+        log.write_text("synthetic\n", encoding="utf-8")
+        group["evidence_sha256"] = {"features.jsonl": "unchanged"}
+        captured[run_id] = group
+        index.append({"run_id": run_id, "evidence_sha256": group["evidence_sha256"],
+                      "driver_log_sha256": freeze.sha256_file(log)})
+    (root.parent / "index.json").write_text(json.dumps(index), encoding="utf-8")
+    monkeypatch.setattr(freeze, "load_group", lambda runs, run_id, *_: captured[run_id])
+    freeze.load_splits(root)
+    (root.parent / f"{index[-1]['run_id']}.log").write_text("changed\n", encoding="utf-8")
+    with pytest.raises(freeze.FreezeV2Error, match="indexed evidence changed"):
+        freeze.load_splits(root)
+
+
+def test_benign_collector_dry_runs_then_preserves_a_failed_attempt(
+        tmp_path, monkeypatch):
+    out = tmp_path / "augmented-v2"
+    monkeypatch.setattr(collect, "RUNS_ROOT", out / "runs")
+    monkeypatch.setattr(collect, "git_revision",
+                        lambda _: {"commit": "capture", "dirty": False})
+    calls = []
+
+    def harness(command, **kwargs):
+        calls.append(command)
+        if "--dry-run" not in command:
+            raise subprocess.CalledProcessError(1, command)
+
+    monkeypatch.setattr(collect.subprocess, "run", harness)
+    args = ["collector", "--redis-url", collect.REDIS_URL]
+    monkeypatch.setattr("sys.argv", [*args, "--dry-run"])
+    assert collect.main() == 0
+    assert not out.exists()
+    assert len(calls) == 10
+    assert all("--dry-run" in command and "benign" in command for command in calls)
+
+    run_id = collect.jobs()[0]["run_id"]
+    monkeypatch.setattr("sys.argv", [*args, "--run-id", run_id])
+    with pytest.raises(subprocess.CalledProcessError):
+        collect.main()
+    assert (out / f"{run_id}.log").is_file()
+    with pytest.raises(ValueError, match="unindexed"):
+        collect.main()
+    assert len(calls) == 11

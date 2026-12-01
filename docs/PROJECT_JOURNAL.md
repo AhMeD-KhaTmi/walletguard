@@ -2787,3 +2787,10 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   offline evaluation and freeze metadata against `qualification.json`.
   The readiness decision now labels its earlier live statuses as historical
   summaries with supporting evidence unavailable for this review.
+- Added `scripts/collect_conditional_v2_benign.py` for the ten declared
+  benign fitting/calibration jobs on the unchanged harness. It dry-runs
+  the matrix or collects one ordered ID, pins journey hashes and source
+  revision, re-audits previous evidence, and stops on an unindexed attempt.
+  The v2 freezer now requires the complete index and checks all raw and
+  driver-log hashes before fitting. No live collection or model freeze
+  was performed; the Linux preflight and the new regression remain to run.
