@@ -1,0 +1,378 @@
+{
+  "schema": "p20-conditional-kernel-pair",
+  "schema_version": 1,
+  "journey": "kernel-pair-v3",
+  "model_sha256": "6364ce45f30b375c90eb1dc03b2641f97be54d5a1b35e6c7270f2253b84f97ce",
+  "frozen_revision": {
+    "commit": "70540c80562bed85dba0df08e3b1881fe8bb1e4f",
+    "dirty": false,
+    "status": "ok"
+  },
+  "scoring_revision": {
+    "commit": "7906f203bc47eb2211a9aec6fd16e7c9acf032bd",
+    "dirty": false,
+    "status": "ok"
+  },
+  "revision_mismatch_explicit": true,
+  "c3_sha256": "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3",
+  "control": {
+    "run_id": "aug2d-test-kernel-keepalive-v3-r1",
+    "style": "keepalive",
+    "rows": 160,
+    "join_quality": {
+      "attempts": 165,
+      "eligible": 160,
+      "joined": 160,
+      "request_id_coverage": 1.0,
+      "fresh_coverage": 1.0,
+      "excluded": [],
+      "unknowns": 0,
+      "passed": true
+    },
+    "kernel_probes": {
+      "accepted": 0,
+      "attempted": 0,
+      "files": [
+        {
+          "file": "kernel-probes-10.20.0.11-10704-user0.jsonl",
+          "sha256": "af380a656a74c3f2e77adcea86da985322eb6e403d1f879e7a08e4a66c7c0e68"
+        },
+        {
+          "file": "kernel-probes-10.20.0.12-10705-user0.jsonl",
+          "sha256": "2a3c91950c91d2aa9f501edd426fe70c57f6db68692cbe69ff9651825b5e4544"
+        },
+        {
+          "file": "kernel-probes-10.20.0.13-10706-user0.jsonl",
+          "sha256": "3a476115ac74fd412402f971dc7167f274bdce4284e4db480a9af1c160dfc919"
+        },
+        {
+          "file": "kernel-probes-10.20.0.14-10707-user0.jsonl",
+          "sha256": "eec5b0b29201f085d573f2ad6485fbb840f815199ad0a8d5836218e6878ad6f4"
+        },
+        {
+          "file": "kernel-probes-10.20.0.15-10708-user0.jsonl",
+          "sha256": "62dad661d35354b4fc0566d3f4f76485bb8d22fbe53695ecb21609f5b00c2151"
+        }
+      ],
+      "rows": 160,
+      "status": "ok"
+    },
+    "candidate_flags": 0,
+    "masked_flags": 0,
+    "c3_flags": 0,
+    "changed_flag_count": 0,
+    "changed_score_count": 0,
+    "mean_score_delta_all_rows": 0.0,
+    "mean_connections_10s": 0.125,
+    "changed_request_ids": []
+  },
+  "churn": {
+    "run_id": "aug2d-test-kernel-churn-v3-r1",
+    "style": "churn",
+    "rows": 160,
+    "join_quality": {
+      "attempts": 165,
+      "eligible": 160,
+      "joined": 160,
+      "request_id_coverage": 1.0,
+      "fresh_coverage": 1.0,
+      "excluded": [],
+      "unknowns": 0,
+      "passed": true
+    },
+    "kernel_probes": {
+      "accepted": 480,
+      "attempted": 480,
+      "files": [
+        {
+          "file": "kernel-probes-10.20.0.11-10744-user0.jsonl",
+          "sha256": "5153221672ad44683444ebbc32e8a618e3b760c8102eff8dcff89cb60b5bc081"
+        },
+        {
+          "file": "kernel-probes-10.20.0.12-10745-user0.jsonl",
+          "sha256": "d7c64b4ae65aeb7255c280035a259251bbd65250f7943cec51d7b0944389cb75"
+        },
+        {
+          "file": "kernel-probes-10.20.0.13-10746-user0.jsonl",
+          "sha256": "55520645fbb7ea5c7a661c4a9455afad0a7120fcee870bbbb8b5d5e3b45bdb1d"
+        },
+        {
+          "file": "kernel-probes-10.20.0.14-10747-user0.jsonl",
+          "sha256": "737d86dc78694ed946ca230b9f51e95f4b46003a884743786c6da8069dfd05f6"
+        },
+        {
+          "file": "kernel-probes-10.20.0.15-10748-user0.jsonl",
+          "sha256": "cb377e276b9e8256a86c77e0dcde0d79da81cf39808f09619bb48b35e99d4c8e"
+        }
+      ],
+      "rows": 160,
+      "status": "ok"
+    },
+    "candidate_flags": 0,
+    "masked_flags": 0,
+    "c3_flags": 0,
+    "changed_flag_count": 0,
+    "changed_score_count": 0,
+    "mean_score_delta_all_rows": 0.0,
+    "mean_connections_10s": 12.5375,
+    "changed_request_ids": []
+  },
+  "pairing": {
+    "matched_rows": 160,
+    "unpaired_control_rows": 0,
+    "unpaired_churn_rows": 0,
+    "different_http_or_reservation_context_rows": 0,
+    "different_relative_10s_window_rows": 0,
+    "per_source_relative_10s_windows": [
+      {
+        "ip": "10.20.0.11",
+        "relative_window_10s": 0,
+        "rows": 5,
+        "control_connections_10s": 0.8,
+        "churn_connections_10s": 6.8
+      },
+      {
+        "ip": "10.20.0.11",
+        "relative_window_10s": 1,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.11",
+        "relative_window_10s": 2,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.11",
+        "relative_window_10s": 3,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.11",
+        "relative_window_10s": 4,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.11",
+        "relative_window_10s": 5,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.11",
+        "relative_window_10s": 6,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.12",
+        "relative_window_10s": 0,
+        "rows": 5,
+        "control_connections_10s": 0.8,
+        "churn_connections_10s": 6.8
+      },
+      {
+        "ip": "10.20.0.12",
+        "relative_window_10s": 1,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.12",
+        "relative_window_10s": 2,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.12",
+        "relative_window_10s": 3,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.12",
+        "relative_window_10s": 4,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.12",
+        "relative_window_10s": 5,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.12",
+        "relative_window_10s": 6,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.13",
+        "relative_window_10s": 0,
+        "rows": 5,
+        "control_connections_10s": 0.8,
+        "churn_connections_10s": 6.8
+      },
+      {
+        "ip": "10.20.0.13",
+        "relative_window_10s": 1,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.13",
+        "relative_window_10s": 2,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.13",
+        "relative_window_10s": 3,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.13",
+        "relative_window_10s": 4,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.13",
+        "relative_window_10s": 5,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.13",
+        "relative_window_10s": 6,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.14",
+        "relative_window_10s": 0,
+        "rows": 5,
+        "control_connections_10s": 0.8,
+        "churn_connections_10s": 6.8
+      },
+      {
+        "ip": "10.20.0.14",
+        "relative_window_10s": 1,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.14",
+        "relative_window_10s": 2,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.14",
+        "relative_window_10s": 3,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.14",
+        "relative_window_10s": 4,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.14",
+        "relative_window_10s": 5,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.14",
+        "relative_window_10s": 6,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.15",
+        "relative_window_10s": 0,
+        "rows": 5,
+        "control_connections_10s": 0.8,
+        "churn_connections_10s": 6.8
+      },
+      {
+        "ip": "10.20.0.15",
+        "relative_window_10s": 1,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.15",
+        "relative_window_10s": 2,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 12.0
+      },
+      {
+        "ip": "10.20.0.15",
+        "relative_window_10s": 3,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.15",
+        "relative_window_10s": 4,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.15",
+        "relative_window_10s": 5,
+        "rows": 5,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      },
+      {
+        "ip": "10.20.0.15",
+        "relative_window_10s": 6,
+        "rows": 4,
+        "control_connections_10s": 0.0,
+        "churn_connections_10s": 15.0
+      }
+    ],
+    "churn_mask_flag_changes_with_measured_connection_uplift": 0,
+    "controlled": true
+  },
+  "qualifying_flag_flip_observed": false,
+  "capture_index_sha256": "1cd1d31aed1e12870cd1564baad3af41edd05980af17db6e5a6ebefbea5cf2e8"
+}
