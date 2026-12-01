@@ -13,11 +13,11 @@ benign chat rows versus 585/1,095 C3 flags. Its kernel-mask ablation changed
 zero varied benign flags. The controlled kernel comparison also failed its
 pairing rule despite a measured churn signal. These facts motivate *new*
 prospective work; they do not authorize finding a favorable threshold,
-discarding a step group, fitting on any opened v1â€“v5 capture, or rescoring v5
+discarding a step group, fitting on any opened v1Ã¢â‚¬â€œv5 capture, or rescoring v5
 as a new independent test.
 
 Keep the existing model, C3 default, budgets, application behavior, feature
-version 3, schema 2 and C0â€“C4 meanings unchanged. Ordinary C4 remains
+version 3, schema 2 and C0Ã¢â‚¬â€œC4 meanings unchanged. Ordinary C4 remains
 disabled. Member B owns model/freeze/evaluation code in `ml/` and application
 integration in `app/` and `waf/`; the traffic, sensor and capture harness in
 `locust/`, `ebpf/` and `eval/` remain Member A-owned and read-only here.
@@ -66,13 +66,13 @@ these roles are written down.
 
 | Role | New run IDs (each repetition is separate) | Seeds | Purpose |
 |---|---|---|---|
-| Fit fixed | `aug2-fit-fixed-r1`â€¦`r3` | 1701â€“1703 | Supported ordinary steps and spending |
-| Fit varied | `aug2-fit-varied-r1`â€¦`r3` | 1711â€“1713 | Legitimate varied tasks/shared sources |
-| Calibrate fixed | `aug2-cal-fixed-r1`â€¦`r2` | 1721â€“1722 | Separate benign threshold group |
-| Calibrate varied | `aug2-cal-varied-r1`â€¦`r2` | 1731â€“1732 | Separate benign threshold group |
-| Test fixed | `aug2-test-fixed-r1`â€¦`r3` | 1741â€“1743 | Independent control benign |
-| Test varied | `aug2-test-varied-r1`â€¦`r3` | 1751â€“1753 | Independent varied benign gate |
-| Test DoW | `aug2-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1761â€“1763 | Independent labeled attack by pace |
+| Fit fixed | `aug2-fit-fixed-r1`Ã¢â‚¬Â¦`r3` | 1701Ã¢â‚¬â€œ1703 | Supported ordinary steps and spending |
+| Fit varied | `aug2-fit-varied-r1`Ã¢â‚¬Â¦`r3` | 1711Ã¢â‚¬â€œ1713 | Legitimate varied tasks/shared sources |
+| Calibrate fixed | `aug2-cal-fixed-r1`Ã¢â‚¬Â¦`r2` | 1721Ã¢â‚¬â€œ1722 | Separate benign threshold group |
+| Calibrate varied | `aug2-cal-varied-r1`Ã¢â‚¬Â¦`r2` | 1731Ã¢â‚¬â€œ1732 | Separate benign threshold group |
+| Test fixed | `aug2-test-fixed-r1`Ã¢â‚¬Â¦`r3` | 1741Ã¢â‚¬â€œ1743 | Independent control benign |
+| Test varied | `aug2-test-varied-r1`Ã¢â‚¬Â¦`r3` | 1751Ã¢â‚¬â€œ1753 | Independent varied benign gate |
+| Test DoW | `aug2-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1761Ã¢â‚¬â€œ1763 | Independent labeled attack by pace |
 | Kernel diagnostic | `aug2-test-kernel-keepalive-r1`, `-churn-r1` | 1771, 1771 | New controlled comparison, **not** fit |
 | Non-chat fallback | `aug2-test-credential-r1`, `-scraping-r1` | 1781, 1782 | C3-only, separate from chat recall |
 
@@ -102,8 +102,8 @@ controlled design. The current v5 pair had 798 context mismatches, eight
 relative-window shifts and two unmatched control rows; merely repeating it
 under a new ID is not a qualifying prospective control.
 
-Order must be **ten fit/calibration runs â†’ verified model freeze â†’ commit the
-exact artifact/manifest â†’ nine independent offline test runs**. Independent
+Order must be **ten fit/calibration runs Ã¢â€ â€™ verified model freeze Ã¢â€ â€™ commit the
+exact artifact/manifest Ã¢â€ â€™ nine independent offline test runs**. Independent
 test collection must refuse a missing/uncommitted artifact; the evaluator
 requires its exact bytes in the recorded test-capture commit. Kernel and
 non-chat probes are reported separately. A-owned collection needs an
@@ -187,7 +187,7 @@ another job, it checks the existing index and re-audits prior captures.
 Failed or unindexed artifacts prevent collection from continuing. The
 freezer also checks the complete index and hashes again before fitting.
 
-**VM â€” goal: check all ten benign commands without traffic or resets.**
+**VM Ã¢â‚¬â€ goal: check all ten benign commands without traffic or resets.**
 On the intended clean feature revision:
 
 ```bash
@@ -198,7 +198,7 @@ sudo .venv/bin/python scripts/collect_conditional_v2_benign.py \
 A dry-run cannot demonstrate live sensor readiness. Live collection still
 requires confirming the dedicated VM instance is ready. This tool covers
 only fit/calibration. The controlled comparison and independent test
-collection are separate, as are IT-1â€“IT-6, matched C0â€“C4/G5 and C4 acceptance.
+collection are separate, as are IT-1Ã¢â‚¬â€œIT-6, matched C0Ã¢â‚¬â€œC4/G5 and C4 acceptance.
 
 ### Collection outcome at `805bb83`
 
@@ -248,12 +248,12 @@ idle, dedicated VM DB0. DB15 remains reserved for isolated smokes.
 
 | Role | Fresh run IDs | Seeds |
 |---|---|---|
-| Fit fixed | `aug2b-fit-fixed-r1` through `r3` | 1701â€“1703 |
-| Fit varied | `aug2b-fit-varied-r1` through `r3` | 1711â€“1713 |
-| Calibrate fixed | `aug2b-cal-fixed-r1` through `r2` | 1721â€“1722 |
-| Calibrate varied | `aug2b-cal-varied-r1` through `r2` | 1731â€“1732 |
+| Fit fixed | `aug2b-fit-fixed-r1` through `r3` | 1701Ã¢â‚¬â€œ1703 |
+| Fit varied | `aug2b-fit-varied-r1` through `r3` | 1711Ã¢â‚¬â€œ1713 |
+| Calibrate fixed | `aug2b-cal-fixed-r1` through `r2` | 1721Ã¢â‚¬â€œ1722 |
+| Calibrate varied | `aug2b-cal-varied-r1` through `r2` | 1731Ã¢â‚¬â€œ1732 |
 
-**VM â€” goal: dry-run the approved replacement without measured traffic.**
+**VM Ã¢â‚¬â€ goal: dry-run the approved replacement without measured traffic.**
 Use `scripts/collect_conditional_v2_benign.py --campaign v2b
 --redis-url redis://127.0.0.1:6379/0 --dry-run` from the clean capture revision
 with the VM virtualenv and root privileges. Confirm all ten preflights pass
@@ -323,10 +323,10 @@ Six fitting jobs precede four calibration jobs:
 
 | Role | Fresh run IDs | Seeds |
 |---|---|---|
-| Fit fixed | `aug2c-fit-fixed-r1` through `r3` | 1701â€“1703 |
-| Fit varied | `aug2c-fit-varied-r1` through `r3` | 1711â€“1713 |
-| Calibrate fixed | `aug2c-cal-fixed-r1` through `r2` | 1721â€“1722 |
-| Calibrate varied | `aug2c-cal-varied-r1` through `r2` | 1731â€“1732 |
+| Fit fixed | `aug2c-fit-fixed-r1` through `r3` | 1701Ã¢â‚¬â€œ1703 |
+| Fit varied | `aug2c-fit-varied-r1` through `r3` | 1711Ã¢â‚¬â€œ1713 |
+| Calibrate fixed | `aug2c-cal-fixed-r1` through `r2` | 1721Ã¢â‚¬â€œ1722 |
+| Calibrate varied | `aug2c-cal-varied-r1` through `r2` | 1731Ã¢â‚¬â€œ1732 |
 
 The recipes, journey hashes, user counts, durations, seeds, timeout,
 75-second warm-up and 64-page setting match v2b. The sensor incorporates the
@@ -382,3 +382,30 @@ duration or the 64-page sensor setting, and does not relax the
 attempt-outcome, accounting, sensor-loss or join gates. `v2c` remains
 closed at 4/10. A fresh campaign may be proposed only after the wrapper
 passes an isolated smoke and the owner explicitly authorizes new IDs.
+
+### Supervised-lifecycle smoke at `22eb209`
+
+The isolated smoke `aug-smoke-supervised-120-r1` used the same fixed
+benign profile as the failed run: seed 1701, 10 users, 120 seconds, a
+25-second timeout, 75 seconds of sensor warm-up, 64 perf pages and the
+revised sensor. It ran under
+`eval/runs/augmented-smoke-supervised/` on a private loopback Redis with
+DB15 confirmed empty; the instance was shut down without saving. It is not
+fit, calibration or held-out evidence.
+
+The manifest recorded a clean revision (`22eb209`, not dirty),
+`invalid: false`, no late traffic, no overrun, and
+`worker_lifecycle: supervised_deadline_v1` with a 5-second stop. Both the
+driver and wrapper hashes matched. The sensor stopped with
+`lost_perf_events: 0` and `perf_lost_records: 0`. Attempts were 470
+measured successes plus 10 setup logins, with no unknown, error or timeout.
+Join quality passed at 470/470 eligible and joined, `request_id_coverage`
+1.0, `fresh_coverage` 1.0, zero unknowns. The read-only accounting audit
+passed: 470 measured attempts, 270 measured chats, 1,103,480 input and
+387,200 output tokens, and a zero client/mock/API cost difference within
+tolerance. Manifest SHA-256:
+`ac209882df8f1016b31ceb3645342bd7cf5cd9a8fee55e4f9fb8a6fea822a9fd`.
+
+This is one passing smoke on the startup and shutdown path. It does not
+prove the frequency of the earlier interruption. No campaign has been
+declared or restarted from it.

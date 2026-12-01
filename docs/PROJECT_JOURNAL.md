@@ -2857,3 +2857,10 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   v2c collection and freeze now require the arming and lifecycle markers.
   Added transform/metadata and audit tests. `v2c` stays closed at 4/10; an
   isolated smoke must pass before proposing new campaign IDs.
+- Isolated `aug-smoke-supervised-120-r1` passed at `22eb209` on a private
+  DB15 loopback Redis: clean non-dirty revision, no invalid reasons, no
+  late traffic or overrun, supervised lifecycle with verified driver and
+  wrapper hashes, zero sensor losses, 470/470 measured successes with no
+  unknowns, 100% fresh join coverage and a passing accounting audit. The
+  smoke is excluded from every split. No campaign declared; waiting for
+  explicit owner approval of new IDs.
