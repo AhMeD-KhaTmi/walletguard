@@ -14,7 +14,7 @@ from redis.asyncio.retry import Retry
 from redis.backoff import NoBackoff
 
 from app.schemas import ChatIn, AgentCompletion, LoginIn
-from app.agent import run_agent
+from app.agent import run_agent, run_live_chat
 from common.agent import AGENT_VERSION
 from common.tokens import TOKENIZER_VERSION
 from app.settings import Settings
@@ -32,9 +32,13 @@ PRODUCTS = [
 
 def create_app(settings: Settings | None = None, waf_config: Config | None = None) -> FastAPI:
     cfg = settings or Settings.from_env()
+    live_demo = bool(cfg.freellmapi_key)
     policy = waf_config or Config.from_env(mode=cfg.waf_mode, redis_url=cfg.redis_url)
     if policy.mode != cfg.waf_mode or policy.redis_url != cfg.redis_url:
         raise ValueError("application and WAF configuration must agree")
+    if live_demo and (policy.mode == "observe" or policy.use_ebpf_signals
+                      or policy.c4_qualify or policy.spend_cap_microusd):
+        raise ValueError("FreeLLMAPI supports baseline or application enforcement with output-token budgets")
     if policy.c4_qualify and not (policy.mode == "enforce" and policy.use_ebpf_signals and policy.enable_ml and policy.enable_buckets and policy.enable_honeypot and policy.c4_qualification_manifest):
         raise ValueError("qualification requires enforce, all controls, and an explicit manifest")
     if policy.use_ebpf_signals and not policy.c4_qualify and (policy.mode != "observe" or policy.enable_ml):
@@ -59,6 +63,7 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
             httpx.AsyncClient(
                 base_url=cfg.llm_base_url, timeout=cfg.llm_timeout_s,
                 trust_env=False,
+                headers={"Authorization": f"Bearer {cfg.freellmapi_key}"} if live_demo else None,
             ) as llm_client,
         ):
             protected_redis = redis_client
@@ -89,17 +94,23 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
 
     @api.get("/health", tags=["Operations"])
     async def health(response: Response):
-        dependencies = {"redis": "unavailable", "mock_llm": "unavailable"}
+        llm_dependency = "freellmapi" if live_demo else "mock_llm"
+        dependencies = {"redis": "unavailable", llm_dependency: "unavailable"}
         try:
             if await api.state.redis.ping():
                 dependencies["redis"] = "ok"
         except RedisError:
             pass
         try:
-            result = await api.state.llm.get("/health")
-            if (result.status_code == 200 and result.json().get("backend") == "synthetic"
-                    and result.json().get("tokenizer") == TOKENIZER_VERSION):
-                dependencies["mock_llm"] = "ok"
+            result = await api.state.llm.get("models" if live_demo else "/health")
+            if result.status_code == 200:
+                info = result.json()
+                backend_ready = (
+                    isinstance(info.get("data"), list) if live_demo else
+                    info.get("backend") == "synthetic" and info.get("tokenizer") == TOKENIZER_VERSION
+                )
+                if backend_ready:
+                    dependencies[llm_dependency] = "ok"
         except (httpx.HTTPError, ValueError, AttributeError):
             pass
         sensor = {"collection_enabled": runtime.sensor_reader is not None, "host_status": "not_used"}
@@ -118,7 +129,8 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
             "status": "ok" if ready else "degraded",
             "waf_mode": cfg.waf_mode,
             "dependencies": dependencies,
-            "cost_is_simulated": True,
+            "cost_is_simulated": not live_demo,
+            **({"llm_backend": "freellmapi", "live_output_budget": policy.wallet_capacity} if live_demo else {}),
             "agent_version": AGENT_VERSION, "tokenizer": TOKENIZER_VERSION,
             "active_agent_tasks": runtime.active_agent_tasks,
             "sensor": sensor,
@@ -174,6 +186,8 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
         body: ChatIn, response: Response, request: Request,
         authorization: str | None = Header(default=None),
     ):
+        if live_demo:
+            raise HTTPException(404, "Use the FreeLLMAPI live chat demo")
         user = await current_user(authorization)
         runtime.active_agent_tasks += 1
         try:
@@ -197,6 +211,14 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
         response.headers["X-Tokenizer"] = TOKENIZER_VERSION
         return completion
 
+    if live_demo:
+        @api.post("/chat/live", include_in_schema=False)
+        async def live_chat(body: ChatIn, request: Request, authorization: str | None = Header(default=None)):
+            if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
+                raise HTTPException(403, "Live chat requires a loopback connection")
+            await current_user(authorization)
+            return await run_live_chat(api.state.llm, body, request.scope)
+
     @api.get("/_metrics/usage", tags=["Operations"])
     async def usage():
         try:
@@ -213,7 +235,7 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
 
     if cfg.waf_mode != "off":
         from waf.middleware import WAFMiddleware
-        api.add_middleware(WAFMiddleware, state=runtime)
+        api.add_middleware(WAFMiddleware, state=runtime, live_chat=live_demo)
     return api
 
 

@@ -15,6 +15,25 @@ is deterministic and configurable through `MOCK_TOKENS_PER_S`, `MOCK_BASE_MS`,
 configuration in every run. `/_metrics/usage` on the mock supplies independent
 call/token totals for cross-checks. Real-provider compatibility is optional.
 
+### Optional FreeLLMAPI demo
+
+The loopback-only `POST /chat/live` route is registered when launching the
+[FreeLLMAPI demo](../README.md#optional-live-chat-with-freellmapi). It accepts the
+same bearer session and chat fields, with one step, a 2,000-character prompt
+limit and at most 256 requested output tokens. The gateway selects a model with
+`auto`. Successful responses include `text`, `model`, any reported
+`usage.prompt_tokens` and `usage.completion_tokens`, and a decimal-string
+`estimated_cost_usd` when both usage and a published rate are available.
+
+In C3, the WAF reserves the requested output allowance before dispatch.
+The demo's 64-token wallet rejects a 128-token request with HTTP 400 and
+`wallet_task_exceeds_capacity`. After dispatch, the output reservation remains
+charged even if the gateway times out. The optional demo uses separate Redis
+state by default and does not write provider usage into the mock benchmark ledger
+or publish its bans to the shared kernel channel. The baseline OpenAPI snapshot
+describes the mock-backed API. Live `/health` checks the gateway's model list;
+individual providers can still fail or time out.
+
 WAF reservation covers all repeated inputs, outputs and tool markers before
 any agent call. If later steps fail, counters retain confirmed earlier usage.
 Timeouts leave the remaining generation uncertain and keep the reservation.

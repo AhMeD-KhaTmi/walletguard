@@ -52,11 +52,13 @@ def web_router() -> APIRouter:
     async def dashboard_data(request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
         r = request.app.state.redis
+        live_demo = bool(request.app.state.settings.freellmapi_key)
+        llm_dependency = "freellmapi" if live_demo else "mock_llm"
         result = {
             "updated_ms": int(time.time() * 1000),
             "mode": request.app.state.settings.waf_mode,
             "integration": "not_connected",
-            "dependencies": {"redis": "unavailable", "mock_llm": "unavailable"},
+            "dependencies": {"redis": "unavailable", llm_dependency: "unavailable"},
             "usage": None, "decisions": None, "bans": None,
             "telemetry_note": "WAF telemetry awaits verified schema-v2 output.",
             "limits": {"decisions": 20, "ban_keys_scanned": 200},
@@ -78,14 +80,15 @@ def web_router() -> APIRouter:
         try:
             await r.ping()
             result["dependencies"]["redis"] = "ok"
-            raw = await r.hgetall("p20:app:usage:total")
-            usage = {
-                field: float(raw.get(field, 0)) if field == "cost_usd" else int(raw.get(field, 0))
-                for field in ("requests", "tokens_in", "tokens_out", "cost_usd")
-            }
-            if any(not math.isfinite(value) or value < 0 for value in usage.values()):
-                raise ValueError("invalid usage counters")
-            result["usage"] = usage
+            if not live_demo:
+                raw = await r.hgetall("p20:app:usage:total")
+                usage = {
+                    field: float(raw.get(field, 0)) if field == "cost_usd" else int(raw.get(field, 0))
+                    for field in ("requests", "tokens_in", "tokens_out", "cost_usd")
+                }
+                if any(not math.isfinite(value) or value < 0 for value in usage.values()):
+                    raise ValueError("invalid usage counters")
+                result["usage"] = usage
             # Application decisions do not establish kernel map/drop state.
             rows = await r.xrevrange("p20:stream:waf_decisions", count=20)
             if rows and all(row.get("schema_version") == "2" for _, row in rows):
@@ -114,9 +117,11 @@ def web_router() -> APIRouter:
         except (RedisError, ValueError, TypeError):
             result["telemetry_note"] = "Redis telemetry could not be read completely; refresh after recovery."
         try:
-            health = await request.app.state.llm.get("/health")
-            if health.status_code == 200 and health.json().get("backend") == "synthetic":
-                result["dependencies"]["mock_llm"] = "ok"
+            health = await request.app.state.llm.get("models" if live_demo else "/health")
+            if health.status_code == 200:
+                info = health.json()
+                if (isinstance(info.get("data"), list) if live_demo else info.get("backend") == "synthetic"):
+                    result["dependencies"][llm_dependency] = "ok"
         except (httpx.HTTPError, ValueError, AttributeError):
             pass
         return result

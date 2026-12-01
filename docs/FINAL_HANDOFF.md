@@ -12,13 +12,14 @@ remains disabled, and the final matched C0–C4 benchmark was not run.
 | Deliverable | Status | Evidence |
 |---|---|---|
 | API, synthetic mock, dashboard and Redis bridge contract | Implemented | [Quick start](../README.md#quick-start), [OpenAPI](../contract/openapi.json), [schema v2](../contract/redis_schema.md) |
+| Live FreeLLMAPI C0/C3 | Verified live reply, pre-generation wallet block, and in-budget reply | [Live demo setup](../README.md#optional-live-chat-with-freellmapi) |
 | Application-only comparison | 81 valid matched C0/C2/C3 runs at the recorded revision; original safety and performance issues retained | [Report](PROFESSOR_BENCHMARK_RESULTS.md), [per-run CSV](evidence/professor_benchmark/results.csv), [summary CSV](evidence/professor_benchmark/summary.csv) |
 | Later C3 model and resource policy | Separate validation campaigns | [Directional-volume model](DETECTOR_VOLUME_RESULTS.md), [resource-policy follow-up](FOLLOWUP_RESULTS.md) |
 | Real-sensor independent v5 evaluation | 7/7 indexed and verified; no retuning | [Results](CONDITIONAL_V5_RESULTS.md), [verification](../eval/results/conditional-v5-verification.json), [benign](../eval/results/conditional-v5-benign.json), [kernel](../eval/results/conditional-v5-kernel.json), [fallback](../eval/results/conditional-v5-fallback.json) |
 | Exact-candidate IT-1–IT-6 and ordinary C4 | Open; the [readiness decision](C4_READINESS_DECISION.md) summarizes prior diagnostics on a different configuration | [Acceptance tests](MASTER_PLAN.md#8-integration-acceptance-tests) |
 | Matched C0–C4 benchmark | Not run; no C4 values to report | [Measurement protocol](MASTER_PLAN.md#7-evaluation-specification) |
 | Post-v5 model experiment | `v2d` collected 10/10 and passed independent chat-benign/DoW evaluation (0/1,106 varied benign vs C3 585/1,106; 517/517 DoW). Separate non-chat C3 fallback was reported. The v3 kernel pair matched all 160 rows with measured connection uplift, but masking changed zero scores and zero flags. **v2d did not qualify; C4 stays disabled and G4/G5 remain blocked.** | [Independent evaluation](MEMBER_B_POST_V5_MODEL_PROTOCOL.md#independent-evaluation-outcome-for-v2d) and [qualification decision](MEMBER_B_POST_V5_MODEL_PROTOCOL.md#final-v2d-qualification-decision) |
-| Defense | [18-slide PowerPoint](WalletGuard_Defense.pptx), [slide source](FINAL_DEFENSE.md), demo script and [narrated backup walkthrough](WalletGuard_Backup_Walkthrough.mp4) prepared; two rehearsals pending | This handoff |
+| Defense | [20-slide HTML deck](WalletGuard_Final_2026-2027.html) with the live C0/C3 walkthrough. The [18-slide PowerPoint](WalletGuard_Defense.pptx) and [narrated backup walkthrough](WalletGuard_Backup_Walkthrough.mp4) cover the earlier demo. | This handoff |
 
 The four v5 reports were published in `00fcf4f`. The raw v5 captures remain on
 the VM under `~/walletguard-audit-d54bc9f/eval/runs/conditional-followup-v5/`.
@@ -41,6 +42,25 @@ readiness summary but not independently verified here. Recovered
 diagnostics would still be for an earlier configuration.
 
 ## Demo script
+
+Use slide 18 of the [HTML deck](WalletGuard_Final_2026-2027.html). Start both
+instances using the [FreeLLMAPI setup](../README.md#optional-live-chat-with-freellmapi).
+
+1. In C0 on port 8002, send an ordinary greeting with a 128-token output limit.
+   Show the returned model and reported input and output token counts.
+2. In C3 on port 8003, send the same prompt with the same limit. The 64-token
+   demo wallet rejects it before generation. Open `/dashboard` and point to
+   `wallet_task_exceeds_capacity` under **Recent WAF decisions**.
+3. In C3, lower the limit to 32 and show an in-budget request reaching the model.
+4. Present the archived ASR, benign false positives and latency from slides
+   16–17. Present the eBPF capture separately and report the open C4 gates.
+
+If the live provider times out, use the archived benchmark and the dashboard's
+fresh C3 denial. [The Windows check](../scripts/check_live_defense.py) verifies the
+C3 rejection before requesting a C0 reply. [The ASR script](../scripts/show_defense_asr.py)
+recalculates the archived per-run results and medians.
+
+### Mock-backed fallback
 
 **VM — goal: show the application and dashboard using local synthetic data.**
 Use the existing project virtual environment and a dedicated demo Redis
@@ -74,10 +94,9 @@ does not capture a fresh live run or show C4 enforcement.
 
 ## Before submitting
 
-- Rehearse the 18-slide walkthrough twice and check playback in the
+- Rehearse the 20-slide walkthrough and check playback in the
   presentation environment. Record the live demo if required by the rubric.
-- Submit the feature branch, this handoff, the PowerPoint and the backup
+- Submit the feature branch, this handoff, the HTML deck and the backup
   video. Preserve the VM raw archives.
-- If the original rubric requires accepted C4 and G5, report them as open.
-  The post-v5 fit/calibration campaigns did not complete. There is no
-  replacement model to qualify.
+- Report C4 and G5 as open. The v2d candidate failed the independent kernel
+  attribution gate.

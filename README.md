@@ -5,7 +5,8 @@
 ### Behavioral API protection against LLM Denial-of-Wallet
 
 A reproducible Red-vs-Blue security lab combining application budgets,
-behavioral detection, and a planned Linux kernel enforcement layer.
+behavioral detection, and Linux kernel observation. The optional live demo
+shows C0 and C3 with FreeLLMAPI.
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](app/main.py)
@@ -13,7 +14,7 @@ behavioral detection, and a planned Linux kernel enforcement layer.
 [![Validation](https://img.shields.io/badge/App%20tests-133%20passed-76A946)](docs/evidence/followup/application.xml)
 [![Status](https://img.shields.io/badge/Stage-Before%20kernel%20integration-D4A24C)](docs/evidence/independent_status.json)
 
-[Overview](#overview) · [Quick start](#quick-start) · [Validation](#validation) · [Documentation](#documentation) · [Team](#team)
+[Overview](#overview) · [Quick start](#quick-start) · [FreeLLMAPI demo](#optional-live-chat-with-freellmapi) · [Validation](#validation) · [Defense deck](docs/WalletGuard_Final_2026-2027.html)
 
 **Project 20 · API Security · Master SSI 2026–2027 · ISG Tunis**
 
@@ -31,8 +32,10 @@ vulnerable baseline or behind an ASGI behavioral WAF, making comparisons reprodu
 | Bulk API scraping | Request budgets, behavioral features and honeypot detection | Products extracted and attack success rate |
 | LLM Denial-of-Wallet | Whole-task account/global reservations, refunds and optional absolute synthetic cap | Tokens consumed and simulated cost |
 
-**This is an academic prototype for an isolated lab.** Credentials and workloads
-are synthetic; the LLM is a local HTTP mock. All displayed costs are simulated.
+**This is an academic prototype for an isolated lab.** The archived benchmark uses
+synthetic workloads, a local HTTP mock and simulated costs. The optional
+FreeLLMAPI demo sends one live model call per chat request and displays the
+gateway's model and reported token counts plus a list-price estimate when available.
 
 ## Current status
 
@@ -41,6 +44,7 @@ are synthetic; the LLM is a local HTTP mock. All displayed costs are simulated.
 | FastAPI target, HTTP mock and usage accounting | Implemented and independently tested |
 | C1 observation and C2 application defenses | Implemented and independently tested |
 | Demo application and restricted dashboard | Implemented; browser-checked on desktop/mobile |
+| FreeLLMAPI live C0/C3 demo | Verified that C0 generates, C3 rejects an over-budget request, and C3 allows an in-budget request |
 | Redis outage handling and conservative recovery | Implemented; includes disposable-Redis outage tests |
 | Base IsolationForest (C3) | Uses the current agent-loop feature version and disjoint C1 run groups |
 | Held-out detector evaluation | Qualified volume model: 99.01% recall / 99.58% precision; benign detector flags 5.77% |
@@ -48,7 +52,7 @@ are synthetic; the LLM is a local HTTP mock. All displayed costs are simulated.
 | Qualified resource policy | Task-size wallet lanes, fitted IP bursts and item quotas pass93 component +12 combined runs; zero denials across3,780 combined candidate benign requests. [Results](docs/FOLLOWUP_RESULTS.md) |
 | Absolute synthetic spending | Opt-in persistent period cap; all six capped runs stay at$0.991620 under a$1 allowance. [Controls](docs/FOLLOWUP_CONTROLS.md) |
 | Fixed-policy robustness study | 45 fresh runs expose slow/distributed and legitimate account/burst limits; see the [results](docs/ROBUSTNESS_RESULTS.md) |
-| eBPF sensor, XDP and C4 integration | Pending; C4 startup is explicitly blocked |
+| eBPF and C4 | Real C1 sensor data collected. Ordinary C4 remains disabled and the matched C0–C4 benchmark is open. [Decision](docs/C4_READINESS_DECISION.md) |
 
 The [robustness study](docs/ROBUSTNESS_RESULTS.md) evaluates new traffic beyond the
 earlier model acceptance envelope. Its unfavorable outcomes remain published;
@@ -86,9 +90,10 @@ results remain [historical evidence](docs/ACCOUNT_WALLET_REMEDY_RESULTS.md).
 flowchart LR
     Client["API clients"] --> WAF["ASGI behavioral WAF"]
     WAF --> API["FastAPI target"]
-    API --> Mock["Local HTTP mock LLM"]
+    API --> Mock["Local HTTP mock · benchmark"]
+    API --> Live["FreeLLMAPI · live C0/C3 demo"]
     WAF <-->|"Budgets, bans, decisions"| Redis[(Redis)]
-    subgraph Pending["Kernel layer · pending integration"]
+    subgraph Pending["Kernel layer · C4 acceptance open"]
         Sensor["eBPF runtime sensor"]
         XDP["XDP packet enforcement"]
     end
@@ -99,7 +104,8 @@ flowchart LR
 
 Redis is the shared contract between the application and kernel tracks. The WAF
 uses the source address from the ASGI connection and reserves token budget before
-generation, refunding only known unused tokens. See the
+generation. The mock-backed WAF refunds known unused tokens. The live WAF
+retains the requested output allowance once a gateway call is dispatched. See the
 [master plan](docs/MASTER_PLAN.md) and [Redis schema v2](contract/redis_schema.md).
 
 ## Quick start
@@ -145,7 +151,66 @@ data automatically, and stops both owned services with **Ctrl+C**.
 
 Synthetic demo login: **`user1` / `Passw0rd!1`**. Accounts `user1` through `user50`
 use matching `Passw0rd!<n>` passwords. The mock uses port **8001**; clients call
-the target API on port **8000**. No paid LLM service or API key is required.
+the target API on port **8000**. No paid LLM service or API key is required for the mock.
+
+### Optional live chat with FreeLLMAPI
+
+Run the FreeLLMAPI desktop gateway on Windows. From a Windows terminal, start an
+SSH session with forwards in both directions, substituting your VM login and IP.
+Close the older live tunnel if it already uses port 8002 or forwards port 31415.
+
+```powershell
+ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:8002:127.0.0.1:8002 -L 127.0.0.1:8003:127.0.0.1:8003 -R 127.0.0.1:31415:127.0.0.1:31415 p20@VM_IP
+```
+
+In that Ubuntu session, change to the checkout and enter the gateway key at the
+hidden prompt. Keep this SSH session open while presenting. Ctrl+C stops the
+two launchers started in this block.
+
+```bash
+(
+  read -rsp 'FreeLLMAPI key: ' gateway_key
+  printf '\n'
+  trap 'kill ${live_c0_pid:-} ${live_c3_pid:-} 2>/dev/null || true' EXIT
+  trap 'exit 130' INT TERM
+  FREELLMAPI_API_KEY="$gateway_key" .venv/bin/python scripts/run_demo.py --freellmapi --port 8002 &
+  live_c0_pid=$!
+  FREELLMAPI_API_KEY="$gateway_key" .venv/bin/python scripts/run_demo.py --freellmapi \
+    --mode enforce --model ml/artifacts/model_base_volume_v1.joblib --live-output-budget 64 --port 8003 &
+  live_c3_pid=$!
+  unset gateway_key
+  wait -n "$live_c0_pid" "$live_c3_pid"
+)
+```
+
+Open [C0 on port 8002](http://127.0.0.1:8002/) and [C3 on port 8003](http://127.0.0.1:8003/) and sign in with the usual
+synthetic account. Submit the same ordinary prompt at the default limit of
+128 output tokens. C0 calls the live model. C3 rejects the task before generation
+because its requested output exceeds the demo wallet capacity of 64. Find the
+`wallet_task_exceeds_capacity` decision in the [live C3 dashboard](http://127.0.0.1:8003/dashboard).
+Use a lower limit such as 32 to show an allowed live request in C3.
+FreeLLMAPI chooses the model with `auto`. The app shows the selected model and
+any token counts the gateway returns. Live chat is loopback-only with one model
+call per request. C3 reserves the requested output allowance and charges the full
+allowance if a call is dispatched. The provider's actual counts and the price
+estimate are shown separately. The live launcher uses Redis DB 14 by default
+and keeps provider usage out of the synthetic benchmark counters.
+When the gateway reports both token counts for a supported Groq route, the app
+estimates the USD cost using the [published per-million token rates](https://console.groq.com/docs/models).
+This is a list-price estimate before any free-tier allowance or discounts. Other
+routes and replies with incomplete token counts show an unavailable estimate.
+Use the mock launcher modes for C0/C2/C3 measurements. A gateway timeout can
+interrupt a live reply even when `/health` reports the gateway is reachable.
+
+From the checkout on Windows:
+
+```powershell
+python .\scripts\check_live_defense.py
+python .\scripts\show_defense_asr.py
+```
+
+The first command checks a fresh live C3 decision, then requests a live C0 reply.
+The second recomputes credential-stuffing and scraping ASR from the archived CSV.
 
 <details>
 <summary><strong>Manual services and VM deployment</strong></summary>

@@ -38,11 +38,20 @@ async function refresh() {
     const response = await fetch("/dashboard/data", {cache: "no-store"});
     if (!response.ok) throw new Error(response.status === 403 ? "Management access denied. Use an allowed connection IP." : "Could not load the snapshot.");
     const data = await response.json();
+    const live = Object.hasOwn(data.dependencies, "freellmapi");
     chip("redis-status", data.dependencies.redis);
-    chip("mock-status", data.dependencies.mock_llm);
+    chip("mock-status", live ? data.dependencies.freellmapi : data.dependencies.mock_llm);
     $("dashboard-notice").textContent = data.mode === "off"
       ? "C0 · Intentionally vulnerable baseline. Application defenses are switched off."
       : `WAF mode: ${data.mode}. Application checks are implemented; joint attack and kernel validation are pending.`;
+    if (live) {
+      const backend = $("mock-status").parentElement;
+      backend.querySelector("h3").textContent = "FreeLLMAPI";
+      backend.querySelector("p").textContent = "Live generation";
+      document.querySelector(".metric-grid").hidden = true;
+      const configuration = data.mode === "off" ? "C0" : data.controls.ml_loaded ? "C3" : "C2";
+      $("dashboard-notice").textContent = `${configuration} · FreeLLMAPI live demo · Provider token counts and price estimates are shown in the chat.`;
+    }
     $("dashboard-notice").classList.toggle("warning", Object.values(data.dependencies).some((v) => v !== "ok"));
     if (Object.values(data.dependencies).some((v) => v !== "ok")) {
       $("dashboard-notice").textContent = "A dependency is unavailable. This snapshot may be partial; unavailable readings are shown as —. Integration remains disconnected.";

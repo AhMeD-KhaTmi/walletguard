@@ -1,6 +1,7 @@
 """Bounded simulated tool loop with real local HTTP calls and growing context."""
 
 import math
+from decimal import Decimal
 
 import httpx
 from fastapi import HTTPException
@@ -10,6 +11,55 @@ from app.mock_llm import IN_PER_1K, OUT_PER_1K
 from app.schemas import AgentCompletion, AgentStep, ChatIn, Completion, Usage
 from common.agent import MOCK_OUTPUT_CAP, next_context, tool_result
 from common.tokens import TOKENIZER_VERSION, estimate_tokens
+
+# Published Groq Developer Plan prices in USD per million tokens, checked 2026-12-01.
+# https://console.groq.com/docs/models
+LIVE_LIST_RATES = {
+    "groq/qwen/qwen3.8-27b": (Decimal("0.80"), Decimal("4.00")),
+    "groq/openai/gpt-oss-20b": (Decimal("0.17"), Decimal("0.36")),
+    "groq/openai/gpt-oss-120b": (Decimal("0.33"), Decimal("0.71")),
+}
+
+
+async def run_live_chat(client: httpx.AsyncClient, body: ChatIn, scope: dict) -> dict:
+    if body.agent_steps != 1 or body.max_output_tokens > 256 or len(body.prompt) > 2000:
+        raise HTTPException(400, "Live chat allows one step, up to 256 output tokens and a 2,000-character prompt")
+    scope["p20.live_dispatched"] = True
+    try:
+        response = await client.post("chat/completions", headers={"X-FreeLLM-Cache": "off"}, json={
+            "model": "auto",
+            "messages": [{"role": "user", "content": body.prompt}],
+            "max_tokens": body.max_output_tokens,
+            "stream": False,
+        })
+        response.raise_for_status()
+        payload = response.json()
+        reply = payload["choices"][0]["message"]["content"]
+        if not isinstance(reply, str) or not reply.strip():
+            raise ValueError("empty completion")
+    except httpx.TimeoutException as exc:
+        raise HTTPException(504, "FreeLLMAPI did not respond in time") from exc
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
+        raise HTTPException(502, "FreeLLMAPI could not return a reply. Check the gateway key and enabled providers.") from exc
+
+    raw_usage = payload.get("usage")
+    usage = {}
+    if isinstance(raw_usage, dict):
+        usage = {key: raw_usage[key] for key in ("prompt_tokens", "completion_tokens")
+                 if type(raw_usage.get(key)) is int and raw_usage[key] >= 0}
+    route = response.headers.get("x-routed-via")
+    model = route or payload.get("model")
+    rates = LIVE_LIST_RATES.get(route)
+    estimate = None
+    if rates is not None and len(usage) == 2:
+        input_rate, output_rate = rates
+        estimate = (usage["prompt_tokens"] * input_rate + usage["completion_tokens"] * output_rate) / 1_000_000
+    return {
+        "text": reply,
+        "model": model if isinstance(model, str) else None,
+        "usage": usage,
+        "estimated_cost_usd": format(estimate, "f") if estimate is not None else None,
+    }
 
 
 async def run_agent(client: httpx.AsyncClient, body: ChatIn, scope: dict) -> AgentCompletion:

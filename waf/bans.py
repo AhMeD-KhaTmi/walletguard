@@ -17,7 +17,7 @@ remaining=math.min(remaining,tonumber(ARGV[5])-now)
 if remaining <= 0 then return 0 end
 if redis.call('PTTL',KEYS[2]) < remaining then
   redis.call('SET',KEYS[2],ARGV[2],'PX',remaining)
-  redis.call('PUBLISH','p20:ch:ban',ARGV[4])
+  if ARGV[6] ~= '0' then redis.call('PUBLISH','p20:ch:ban',ARGV[4]) end
 end
 return 1
 """
@@ -33,11 +33,12 @@ return {count,redis.call('PTTL',KEYS[1])}
 
 
 class BanStore:
-    def __init__(self, state, *, shadow=False):
+    def __init__(self, state, *, shadow=False, publish=True):
         self.state = state
         self.cfg = state.config
         self.prefix = "p20:shadow:" if shadow else "p20:"
         self.shadow = shadow
+        self.publish = publish
         self.cache = OrderedDict()
         self.pending = OrderedDict()
         self.strikes = OrderedDict()
@@ -48,7 +49,7 @@ class BanStore:
         return await self.state.r.eval(
             BAN_LUA, 2, self.cfg.allowlist_key, f"p20:ban:{ip}",
             ip, json.dumps(payload), remaining_ms, event,
-            payload["ts_ms"]+payload["ttl_s"]*1000,
+            payload["ts_ms"]+payload["ttl_s"]*1000, int(self.publish),
         )
 
     async def _reconcile(self):

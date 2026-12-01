@@ -1,5 +1,9 @@
 # WalletGuard — 18-slide defense draft
 
+The [20-slide HTML deck](WalletGuard_Final_2026-2027.html) includes the current
+FreeLLMAPI walkthrough. Use the [live demo run of show](FINAL_HANDOFF.md#demo-script)
+with slide 18 of that deck. The outline below corresponds to the 18-slide PowerPoint.
+
 Use one numbered section per slide. The team’s [master plan](MASTER_PLAN.md#9-presentation-and-final-package) records the original allocation. The [final handoff](FINAL_HANDOFF.md) contains the live demo sequence.
 
 ### 1. WalletGuard: application and kernel defense

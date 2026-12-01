@@ -68,11 +68,13 @@ async def send_error(send, verdict, request_id):
 
 
 class WAFMiddleware:
-    def __init__(self, app, *, state):
+    def __init__(self, app, *, state, live_chat=False):
         self.app, self.state, self.cfg = app, state, state.config
+        self.live_chat = live_chat
         self.tb = TokenBucket(state, max_keys=5*self.cfg.max_clients)
         self.spend = SpendLedger(state)
-        self.bans = BanStore(state, shadow=self.cfg.mode == "observe")
+        # Redis pub/sub spans databases. Live demo bans must stay in the application.
+        self.bans = BanStore(state, shadow=self.cfg.mode == "observe", publish=not live_chat)
         self.features = FeatureStore(state)
         state.waf = self
 
@@ -82,7 +84,10 @@ class WAFMiddleware:
         cfg = self.cfg
         started = time.perf_counter()
         ip = scope.get("client", ("unknown", 0))[0]
-        path, method = scope["path"], scope["method"]
+        route, method = scope["path"], scope["method"]
+        live_request = self.live_chat and route == "/chat/live"
+        # Reuse the chat policy and chat features while preserving the actual route in telemetry.
+        path = "/chat" if live_request else route
         try:
             local = ipaddress.ip_address(ip).is_loopback
         except ValueError:
@@ -157,6 +162,9 @@ class WAFMiddleware:
             generation = scope.get("p20.generation", "not_started")
             known = generation in {"not_started", "not_generated", "completed"} or not forwarded
             charged = usage.tokens_in+usage.tokens_out if usage else 0 if known else ""
+            if live_request and scope.get("p20.live_dispatched") and verdict.reserved:
+                # Charge the output allowance once dispatched, even if provider usage is missing.
+                charged = verdict.reserved[1]
             if verdict.reserved:
                 key, reserve = verdict.reserved
                 if known:
@@ -191,7 +199,7 @@ class WAFMiddleware:
                 shown = "would_"+shown
             fields = {
                 "schema_version": "2", "run_id": cfg.run_id, "request_id": request_id,
-                "ts_ms": decision_ms, "ip": ip, "client_id": user or "", "route": path,
+                "ts_ms": decision_ms, "ip": ip, "client_id": user or "", "route": route,
                 "decision": shown, "reason": verdict.reason, "mode": cfg.mode,
                 "anomaly_score": score if score is not None else "",
                 "llm_tokens_charged": charged, "tokens_reserved": verdict.reserved[1] if verdict.reserved else 0,
@@ -199,7 +207,7 @@ class WAFMiddleware:
                 "sensor_status": extracted.get("sensor_status", "not_used"), "latency_ms": round((time.perf_counter()-started-downstream)*1000, 3),
                 "sensor_detail": extracted.get("sensor_detail", "not_used"),
                 "agent_steps_completed": scope.get("p20.agent_steps_completed", 0),
-                "tokenizer": TOKENIZER_VERSION,
+                "tokenizer": "requested-output-limit" if live_request else TOKENIZER_VERSION,
             }
             if composed is not None:
                 fields.update(self.state.qualification.telemetry(composed, extracted))
@@ -277,7 +285,7 @@ class WAFMiddleware:
             result = await take("chat_req", user)
             if result.decision != "allow":
                 return result
-            reserve = reserve_tokens(prompt, output, steps)
+            reserve = output if self.live_chat else reserve_tokens(prompt, output, steps)
             result = await take("llm_tok", user, reserve)
             if result.decision == "allow":
                 result.reserved = (f"{prefix}llm_tok:{user}", reserve)

@@ -2932,3 +2932,36 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   The report at `1dc3cfb` binds capture index `1cd1d31a…`; report SHA-256
   `02c650b2d9ef6564458b91c4cdff10d109174955a8fe32ef8f48f47557c087d9`.
   v2d did not qualify; C4 stays disabled and G4/G5 remain blocked.
+
+### 2026-12-01 — optional FreeLLMAPI live chat
+
+- Added a loopback-only, opt-in launcher and chat route that sends one bounded
+  completion with automatic model routing and displays reported model/usage.
+  The live route keeps provider usage out of the synthetic benchmark ledger.
+  Documented Windows/Ubuntu SSH forwarding and server-side key entry.
+- Applied the runtime update to the Ubuntu demo checkout and verified the
+  Windows-to-VM-to-gateway route on port 8002. A single live completion returned
+  from `groq/qwen/qwen3.8-27b` with reported input and output token counts.
+- Added a live-only list-price estimate for three Groq routes, using the gateway's
+  reported token counts and explicit provider/model identity. Unpriced routes
+  and incomplete usage show an unavailable estimate. The live request disables
+  gateway response caching. Six focused response cases, JavaScript syntax, and
+  the deployment patch check passed. Ports 8000 and 8002 remain separate.
+- Extended the live launcher to run FreeLLMAPI in both C0 and C3. C3 admits
+  requests against the requested output allowance and retains that reservation
+  once a model call is dispatched. Actual provider counts and price estimates
+  remain on the chat response. The live demo uses Redis DB 14 and keeps its bans
+  out of the shared kernel pub/sub channel. Added regression coverage for the
+  allowed, blocked, and quota-retention cases. Both modes passed the local ASGI
+  check with in-process gateway and Redis substitutes.
+- Restarted both live modes on the Ubuntu VM through one SSH session and verified
+  them from Windows. C0 returned a live completion at a requested maximum of
+  128 tokens. C3 blocked that same request with `wallet_task_exceeds_capacity`,
+  recorded the decision in its dashboard, and returned a live completion when
+  the same prompt requested at most 32 tokens.
+- Added `scripts/show_defense_asr.py` for the defense. It reads the committed
+  benchmark CSV, checks the matched repetitions and ASR denominators, and prints
+  the credential-stuffing and catalogue-scraping comparison without traffic.
+- Added `scripts/check_live_defense.py` for a fresh Windows-side check of both
+  FreeLLMAPI demo ports. It checks ordinary sign-in and catalogue access, then
+  matches C3's budget denial to its new request ID in dashboard evidence.
