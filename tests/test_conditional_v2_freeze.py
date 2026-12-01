@@ -1,0 +1,123 @@
+"""Synthetic guard tests only; these fixtures are never model-training data."""
+
+import copy
+import json
+
+import pytest
+
+from ml import freeze_conditional_v2 as freeze
+
+
+def groups():
+    result = {}
+    for role, entries in freeze.SPLITS.items():
+        selected = []
+        for run_id, _, _ in entries:
+            selected.append({
+                "run_id": run_id,
+                "manifest": {"code_revision": {"commit": "capture", "dirty": False}},
+                "rows": [
+                    {"request_id": f"{run_id}-{index}", "run_id": run_id,
+                     "label": "benign", "agent_steps": (1, 3, 5, 8)[index % 4]}
+                    for index in range(8)
+                ],
+            })
+        result[role] = selected
+    return result
+
+
+def test_only_exact_new_disjoint_roles_are_eligible():
+    eligible = groups()
+    freeze.validate_splits(eligible)
+    for role in ("fit", "calibration"):
+        broken = copy.deepcopy(eligible)
+        broken[role][0]["run_id"] = "conditional-v5-varied-benign-r1"
+        with pytest.raises(freeze.FreezeV2Error, match="wrong run IDs"):
+            freeze.validate_splits(broken)
+
+
+def test_rejects_reused_uuid_and_misattributed_rows():
+    broken = groups()
+    broken["calibration"][0]["rows"][0]["request_id"] = (
+        broken["fit"][0]["rows"][0]["request_id"])
+    with pytest.raises(freeze.FreezeV2Error, match="invalid/reused"):
+        freeze.validate_splits(broken)
+    broken = groups()
+    broken["fit"][0]["rows"][0]["run_id"] = "another-run"
+    with pytest.raises(freeze.FreezeV2Error, match="invalid/reused"):
+        freeze.validate_splits(broken)
+
+
+def test_rejects_missing_steps_dirty_capture_and_revision_mixing():
+    broken = groups()
+    for group in broken["calibration"]:
+        for row in group["rows"]:
+            if row["agent_steps"] == 8:
+                row["agent_steps"] = 5
+    with pytest.raises(freeze.FreezeV2Error, match="supported steps"):
+        freeze.validate_splits(broken)
+
+    broken = groups()
+    broken["fit"][0]["manifest"]["code_revision"]["dirty"] = True
+    with pytest.raises(freeze.FreezeV2Error, match="dirty"):
+        freeze.validate_splits(broken)
+
+    broken = groups()
+    broken["calibration"][0]["manifest"]["code_revision"]["commit"] = "different"
+    with pytest.raises(freeze.FreezeV2Error, match="different revisions"):
+        freeze.validate_splits(broken)
+
+
+def test_freeze_refuses_opened_test_directory_before_loading_fit(
+        tmp_path, monkeypatch):
+    root = tmp_path / "augmented-v2" / "runs"
+    root.mkdir(parents=True)
+    monkeypatch.setattr(freeze, "RUNS_ROOT", root)
+    monkeypatch.setattr(freeze, "load_group",
+                        lambda *args: pytest.fail("fit data must not be opened"))
+    (root / "aug2-test-varied-r1").mkdir()
+    with pytest.raises(freeze.FreezeV2Error, match="test data already exists"):
+        freeze.load_splits(root)
+
+
+def test_freeze_refuses_wrong_root_without_loading_any_data(
+        tmp_path, monkeypatch):
+    root = tmp_path / "augmented-v2" / "runs"
+    root.mkdir(parents=True)
+    monkeypatch.setattr(freeze, "RUNS_ROOT", root)
+    monkeypatch.setattr(freeze, "load_group",
+                        lambda *args: pytest.fail("wrong root must not be opened"))
+    other = tmp_path / "old-v5"
+    other.mkdir()
+    with pytest.raises(freeze.FreezeV2Error, match="new augmented-v2 run root"):
+        freeze.load_splits(other)
+
+
+def test_freeze_rejects_unexpected_run_before_loading_fit(tmp_path, monkeypatch):
+    root = tmp_path / "augmented-v2" / "runs"
+    root.mkdir(parents=True)
+    monkeypatch.setattr(freeze, "RUNS_ROOT", root)
+    monkeypatch.setattr(freeze, "load_group",
+                        lambda *args: pytest.fail("unexpected root must not be read"))
+    for entries in freeze.SPLITS.values():
+        for run_id, _, _ in entries:
+            (root / run_id).mkdir()
+    (root / "conditional-v5-varied-benign-r1").mkdir()
+    with pytest.raises(freeze.FreezeV2Error, match="exactly the declared"):
+        freeze.load_splits(root)
+
+
+def test_loader_rejects_wrong_seed_before_opening_features(
+        tmp_path, monkeypatch):
+    run_id = freeze.SPLITS["fit"][0][0]
+    root = tmp_path / "runs"
+    run_dir = root / run_id
+    run_dir.mkdir(parents=True)
+    (run_dir / "manifest.json").write_text(json.dumps({
+        "run_id": run_id, "seed": 9999, "workload": "benign",
+        "journey": "fixed-v1", "invalid_reasons": [],
+    }))
+    monkeypatch.setattr(freeze, "load_test_run",
+                        lambda *args: pytest.fail("wrong seed must not open rows"))
+    with pytest.raises(freeze.FreezeV2Error, match="undeclared identity"):
+        freeze.load_group(root, run_id, 1701, "fixed-v1")

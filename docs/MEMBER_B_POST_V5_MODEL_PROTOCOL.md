@@ -1,0 +1,132 @@
+# Member B: prospective augmented-model recovery after v5
+
+**Status (2026-12-01): design for review only. No new captures, fitted model,
+threshold, validation result or C4 authorization exists under this protocol.**
+The seven-run v5 matrix is complete and immutable; it is not another fitting,
+calibration or test pool. This is a new model experiment, **not v6** of the
+stopped follow-up campaign.
+
+## Decision and separation
+
+The frozen conditional candidate at `035b9e3` failed on 1,061/1,095 varied
+benign chat rows versus 585/1,095 C3 flags. Its kernel-mask ablation changed
+zero varied benign flags. The controlled kernel comparison also failed its
+pairing rule despite a measured churn signal. These facts motivate *new*
+prospective work; they do not authorize finding a favorable threshold,
+discarding a step group, fitting on any opened v1–v5 capture, or rescoring v5
+as a new independent test.
+
+Keep the existing model, C3 default, budgets, application behavior, feature
+version 3, schema 2 and C0–C4 meanings unchanged. Ordinary C4 remains
+disabled. Member B owns model/freeze/evaluation code in `ml/` and application
+integration in `app/` and `waf/`; the traffic, sensor and capture harness in
+`locust/`, `ebpf/` and `eval/` remain Member A-owned and read-only here.
+
+## One candidate hypothesis, fixed before new data
+
+**First candidate: diverse-benign refit of the existing directional
+IsolationForest, not an on-v5 parameter search.** Use the unchanged
+`ConditionalSpendingScorer` inputs, score mapping, connection corroboration,
+100 trees, seed 42, step-specific fitting 95th-percentile scales and separate
+benign-calibration lower 0.5th-percentile threshold. In particular, do not
+replace absent sensor values with zero or weaken the connection mask.
+
+Unlike the old fixed-v1-only fit, eligible fresh fitting and calibration
+groups contain **both** fixed-v1 and varied-v1 benign chat. This tests the
+hypothesis that calibration support should include legitimate large/varied
+tasks and shared-source context. No result on v5 can establish that the new
+fit works. If this one candidate fails its fresh independent test, report the
+failure and stop; do not choose another fit mixture, percentile, feature or
+threshold using those test rows.
+
+The new B-owned freeze entry point must accept only explicitly listed
+journey IDs, verify each journey script hash and every manifest/raw evidence
+hash, reject overlapping run/request IDs and different capture revisions,
+require real attached/stopped sensor with zero loss and fresh join coverage
+at least 98% per run, and verify API/mock usage accounting before fitting.
+All intended step groups `{1, 3, 5, 8}` must be represented in **each**
+fit and calibration split; neither the connection probe nor attack rows
+belong in either split. Do not change `ml/freeze_conditional.py` in ways that
+alter the historical v1 reproduction. Freeze the new artifact with a
+different name and a complete versioned manifest (feature order, journey
+hashes, dataset/manifest hashes, split IDs, threshold, code/dependency
+versions) **before** opening independent test data. Never overwrite the v1
+artifact. Synthetic unit fixtures may test logic but cannot qualify the model.
+
+## Proposed fresh capture roles (requires A/VM preflight)
+
+Use *new* root and IDs, fixed-v1 and varied-v1 scripts at their recorded
+hashes, real C1+sensor, five namespace source IPs, disjoint synthetic
+accounts, setup excluded from measured denominators, and existing recorded
+usage/probe gates. These are distinct groups; seeds are identifiers, not a
+promise of deterministic timing. Do not start traffic merely because these
+roles are written down.
+
+| Role | New run IDs (each repetition is separate) | Seeds | Purpose |
+|---|---|---|---|
+| Fit fixed | `aug2-fit-fixed-r1`…`r3` | 1701–1703 | Supported ordinary steps and spending |
+| Fit varied | `aug2-fit-varied-r1`…`r3` | 1711–1713 | Legitimate varied tasks/shared sources |
+| Calibrate fixed | `aug2-cal-fixed-r1`…`r2` | 1721–1722 | Separate benign threshold group |
+| Calibrate varied | `aug2-cal-varied-r1`…`r2` | 1731–1732 | Separate benign threshold group |
+| Test fixed | `aug2-test-fixed-r1`…`r3` | 1741–1743 | Independent control benign |
+| Test varied | `aug2-test-varied-r1`…`r3` | 1751–1753 | Independent varied benign gate |
+| Test DoW | `aug2-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1761–1763 | Independent labeled attack by pace |
+| Kernel diagnostic | `aug2-test-kernel-keepalive-r1`, `-churn-r1` | 1771, 1771 | New controlled comparison, **not** fit |
+| Non-chat fallback | `aug2-test-credential-r1`, `-scraping-r1` | 1781, 1782 | C3-only, separate from chat recall |
+
+Before collection, reconcile the table with Member A's actual harness
+interfaces: durations, user counts, step/pace settings, IP and account
+mapping, exact scripts/hashes, output root, run order and warm-up must be
+committed as an executable prospective matrix. Confirm every ID/path unused
+and the VM checkout clean. The *kernel* pair needs a revised prospective
+traffic-control method that matches HTTP/reservation context and relative
+windows; do not silently loosen v5's pairing rule. Any A-owned journey or
+harness change requires explicit ownership review and its own revision/hash.
+Collect one job at a time; stop and preserve the evidence on any readiness,
+accounting, probe, provenance, unknown-outcome or sensor-loss failure. No
+automatic replacement cohort or failed-ID retry. DB15 is for isolated
+smokes only after confirming it is empty; never flush it.
+
+## Frozen independent acceptance
+
+Compare new candidate and pinned C3 on identical, joined test rows, using
+the original criteria in `CONDITIONAL_SPENDING_PROTOCOL.md`:
+
+1. Candidate DoW recall at **each** of the three paces at least C3, with
+   zero C3-only detections; aggregate threat recall within one percentage
+   point of C3.
+2. On the declared varied benign chat cohort, candidate flags strictly
+   fewer than C3, at most 10% overall and **each** step group, and aggregate
+   candidate rate no more than C3 plus one percentage point. Report fixed
+   benign, per-run and per-step counts too, without selecting a subgroup.
+3. Report precision/recall by family, model scoring overhead, unknowns,
+   sensor availability and C3 fallback rows separately. C1 raw flags are
+   not enforcement FPR.
+4. Qualifying kernel contribution requires matched controlled rows/windows,
+   measured source-specific connection uplift, a candidate mask-dependent
+   flag change on churn and zero control flag changes. Preserve unpaired and
+   context-mismatched rows and report a non-qualification if control fails.
+5. **Only after** the offline gates pass: deploy the exact frozen artifact
+   through the intended application fallback and run new joint integration
+   and enforcing benign tests with zero autobans and at most 1% enforcement
+   FPR. No default C4 startup before joint acceptance.
+
+The independent test is opened only once after artifact and code are frozen.
+No historical v5 result can be counted in a new denominator. Failure is a
+finished, publishable outcome, not an instruction to retune.
+
+## Member B execution boundary
+
+First B-only code is `ml/freeze_conditional_v2.py`, with synthetic guard
+tests in `tests/test_conditional_v2_freeze.py`. It accepts only the ten
+predeclared fit/calibration IDs at the new root, requires disjoint measured
+UUIDs, exact step coverage and one clean capture revision, and validates
+journey hashes, sensor/feature joins and API/mock accounting before freezing.
+It refuses any test directory and never overwrites a model. **This is
+unverified implementation preparation, not a fitted artifact**; run the
+focused tests on the VM before calling the entry point. Next B-only work:
+finish/review the v2 offline evaluator and model-manifest checks, then
+reconcile A's capture matrix and controlled probe before any traffic.
+Member A's real-sensor run definitions and controlled probe require a
+separate review before VM traffic. Joint IT-1–IT-6, matched C0–C4/G5,
+presentation and C4 acceptance remain separate milestones.

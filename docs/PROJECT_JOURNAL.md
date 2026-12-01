@@ -2715,3 +2715,22 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   gate; the kernel pair is not qualifying under the predeclared rule; exact-
   candidate integration, IT-1–IT-6, matched C0–C4/G5 and C4 acceptance remain
   joint work with Member B.
+- 2026-12-01, Member B follow-up: Started the next **B-owned** work after the
+  rejected v5 candidate. `docs/MEMBER_B_POST_V5_MODEL_PROTOCOL.md` records a
+  single prospective diverse-benign refit hypothesis, new and disjoint fit,
+  calibration and held-out roles, unchanged scorer/threshold recipe, exact
+  acceptance and stop rules, and the A-owned traffic review boundary. No v5
+  row is eligible for refitting or an independent denominator. No new
+  traffic, model, threshold or C4 enablement occurred. Next: implement a
+  separate guarded B freeze/evaluator path and tests; reconcile capture
+  parameters and the controlled kernel probe with A before VM collection.
+- Implemented the B-only prospective freeze entry point at
+  `ml/freeze_conditional_v2.py`, separate from historical v1, and synthetic
+  guard coverage in `tests/test_conditional_v2_freeze.py`. It refuses old
+  roots, unexpected IDs, any opened test directory, mixed revisions,
+  overlapping UUIDs, missing step support, dirty captures and existing
+  artifacts; `load_test_run` and `audit_run` verify sensor-backed joins,
+  journey hashes and API/mock usage before fitting. New artifact/manifest
+  names are distinct from v1. Local Python 3.15 has no scikit-learn/pytest
+  environment, so focused runtime tests still need the Linux VM; compilation
+  and diff checks were the only local checks. No data/model has been opened.
