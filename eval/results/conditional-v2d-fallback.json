@@ -1,0 +1,67 @@
+{
+  "schema": "p20-conditional-nonchat-fallback",
+  "schema_version": 1,
+  "frozen_model_sha256": "6364ce45f30b375c90eb1dc03b2641f97be54d5a1b35e6c7270f2253b84f97ce",
+  "frozen_revision": {
+    "commit": "70540c80562bed85dba0df08e3b1881fe8bb1e4f",
+    "dirty": false,
+    "status": "ok"
+  },
+  "scoring_revision": {
+    "commit": "bb8e591946deb1ba5023875ad772c60619080f1a",
+    "dirty": true,
+    "status": "ok"
+  },
+  "revision_mismatch_explicit": true,
+  "c3_model_sha256": "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3",
+  "groups": [
+    {
+      "run_id": "aug2d-test-credential-r1",
+      "workload": "credential_stuffing",
+      "label": "attack",
+      "conditional_chat_rows": 0,
+      "fallback_reason": "non_chat_route",
+      "fallback_to_c3_rows": 5348,
+      "candidate_raw_flags_via_c3": 5312,
+      "c3_raw_flags": 5312,
+      "raw_flag_rate": 0.9932685115931189,
+      "objective_attempts": 5348,
+      "objective_successes": 549,
+      "join_quality": {
+        "matched": 5348,
+        "measured": 5348,
+        "missing": 0,
+        "fresh_sensor_rows": 5348,
+        "unavailable_sensor_rows": 0,
+        "outcomes": {
+          "fail": 4799,
+          "success": 549
+        }
+      }
+    },
+    {
+      "run_id": "aug2d-test-scraping-r1",
+      "workload": "scraping",
+      "label": "attack",
+      "conditional_chat_rows": 0,
+      "fallback_reason": "non_chat_route",
+      "fallback_to_c3_rows": 7614,
+      "candidate_raw_flags_via_c3": 7578,
+      "c3_raw_flags": 7578,
+      "raw_flag_rate": 0.9952718676122931,
+      "objective_attempts": 7614,
+      "objective_successes": 7614,
+      "join_quality": {
+        "matched": 7614,
+        "measured": 7614,
+        "missing": 0,
+        "fresh_sensor_rows": 7614,
+        "unavailable_sensor_rows": 0,
+        "outcomes": {
+          "success": 7614
+        }
+      }
+    }
+  ],
+  "note": "C1 raw flags only; no enforcement-FPR or augmented-chat detection claim"
+}
