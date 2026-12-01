@@ -80,8 +80,10 @@ def validate_matrix(group: str) -> None:
     jobs = expected_runs(group)
     if len({job["run_id"] for job in jobs}) != len(jobs):
         raise ValueError("duplicate run id in the declared matrix")
-    if len({job["seed"] for job in jobs}) != len(jobs):
-        raise ValueError("duplicate seed in the declared matrix")
+    # The matched kernel arms deliberately share one seed; the style is part of
+    # the identity, so (seed, style) must be unique rather than seed alone.
+    if len({(job["seed"], job["style"]) for job in jobs}) != len(jobs):
+        raise ValueError("duplicate seed/style in the declared matrix")
 
 
 def harness_command(job: dict, args, out: Path) -> list[str]:
