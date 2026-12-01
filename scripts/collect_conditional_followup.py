@@ -57,9 +57,10 @@ def expected_runs(matrix: str = "v1") -> list[dict]:
     return jobs
 
 
-def command_for(job: dict, args, out: Path) -> list[str]:
+def command_for(job: dict, args, out: Path, *,
+                harness_script: str = "eval/harness.py") -> list[str]:
     command = [
-        args.python, "eval/harness.py", "--runs", str(out / "runs"),
+        args.python, harness_script, "--runs", str(out / "runs"),
         "--redis-url", args.redis_url, "--python", args.python,
         "run", "--config", "C1", "--sensor",
         "--sensor-python", args.sensor_python, "--sensor-warmup", "75",

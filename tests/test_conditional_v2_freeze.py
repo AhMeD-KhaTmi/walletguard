@@ -203,3 +203,12 @@ def test_armed_campaign_requires_sensor_startup_evidence(tmp_path, monkeypatch):
     })
     with pytest.raises(ValueError, match="sensor arming evidence is missing"):
         collect.audit(tmp_path, collect.jobs("v2c")[0], "capture", campaign="v2c")
+
+
+def test_armed_campaign_requires_supervised_lifecycle(tmp_path, monkeypatch):
+    monkeypatch.setattr(collect, "load_group", lambda *args: {
+        "manifest": {"sensor": {"attached": {
+            "perf_page_cnt": 64, "capture_armed_after_perf_setup": True}}},
+    })
+    with pytest.raises(ValueError, match="supervised worker lifecycle is missing"):
+        collect.audit(tmp_path, collect.jobs("v2c")[0], "capture", campaign="v2c")

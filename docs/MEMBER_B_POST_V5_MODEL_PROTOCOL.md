@@ -13,11 +13,11 @@ benign chat rows versus 585/1,095 C3 flags. Its kernel-mask ablation changed
 zero varied benign flags. The controlled kernel comparison also failed its
 pairing rule despite a measured churn signal. These facts motivate *new*
 prospective work; they do not authorize finding a favorable threshold,
-discarding a step group, fitting on any opened v1–v5 capture, or rescoring v5
+discarding a step group, fitting on any opened v1â€“v5 capture, or rescoring v5
 as a new independent test.
 
 Keep the existing model, C3 default, budgets, application behavior, feature
-version 3, schema 2 and C0–C4 meanings unchanged. Ordinary C4 remains
+version 3, schema 2 and C0â€“C4 meanings unchanged. Ordinary C4 remains
 disabled. Member B owns model/freeze/evaluation code in `ml/` and application
 integration in `app/` and `waf/`; the traffic, sensor and capture harness in
 `locust/`, `ebpf/` and `eval/` remain Member A-owned and read-only here.
@@ -66,13 +66,13 @@ these roles are written down.
 
 | Role | New run IDs (each repetition is separate) | Seeds | Purpose |
 |---|---|---|---|
-| Fit fixed | `aug2-fit-fixed-r1`…`r3` | 1701–1703 | Supported ordinary steps and spending |
-| Fit varied | `aug2-fit-varied-r1`…`r3` | 1711–1713 | Legitimate varied tasks/shared sources |
-| Calibrate fixed | `aug2-cal-fixed-r1`…`r2` | 1721–1722 | Separate benign threshold group |
-| Calibrate varied | `aug2-cal-varied-r1`…`r2` | 1731–1732 | Separate benign threshold group |
-| Test fixed | `aug2-test-fixed-r1`…`r3` | 1741–1743 | Independent control benign |
-| Test varied | `aug2-test-varied-r1`…`r3` | 1751–1753 | Independent varied benign gate |
-| Test DoW | `aug2-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1761–1763 | Independent labeled attack by pace |
+| Fit fixed | `aug2-fit-fixed-r1`â€¦`r3` | 1701â€“1703 | Supported ordinary steps and spending |
+| Fit varied | `aug2-fit-varied-r1`â€¦`r3` | 1711â€“1713 | Legitimate varied tasks/shared sources |
+| Calibrate fixed | `aug2-cal-fixed-r1`â€¦`r2` | 1721â€“1722 | Separate benign threshold group |
+| Calibrate varied | `aug2-cal-varied-r1`â€¦`r2` | 1731â€“1732 | Separate benign threshold group |
+| Test fixed | `aug2-test-fixed-r1`â€¦`r3` | 1741â€“1743 | Independent control benign |
+| Test varied | `aug2-test-varied-r1`â€¦`r3` | 1751â€“1753 | Independent varied benign gate |
+| Test DoW | `aug2-test-dow-pace-0_5`, `-1_0`, `-2_0` | 1761â€“1763 | Independent labeled attack by pace |
 | Kernel diagnostic | `aug2-test-kernel-keepalive-r1`, `-churn-r1` | 1771, 1771 | New controlled comparison, **not** fit |
 | Non-chat fallback | `aug2-test-credential-r1`, `-scraping-r1` | 1781, 1782 | C3-only, separate from chat recall |
 
@@ -102,8 +102,8 @@ controlled design. The current v5 pair had 798 context mismatches, eight
 relative-window shifts and two unmatched control rows; merely repeating it
 under a new ID is not a qualifying prospective control.
 
-Order must be **ten fit/calibration runs → verified model freeze → commit the
-exact artifact/manifest → nine independent offline test runs**. Independent
+Order must be **ten fit/calibration runs â†’ verified model freeze â†’ commit the
+exact artifact/manifest â†’ nine independent offline test runs**. Independent
 test collection must refuse a missing/uncommitted artifact; the evaluator
 requires its exact bytes in the recorded test-capture commit. Kernel and
 non-chat probes are reported separately. A-owned collection needs an
@@ -187,7 +187,7 @@ another job, it checks the existing index and re-audits prior captures.
 Failed or unindexed artifacts prevent collection from continuing. The
 freezer also checks the complete index and hashes again before fitting.
 
-**VM — goal: check all ten benign commands without traffic or resets.**
+**VM â€” goal: check all ten benign commands without traffic or resets.**
 On the intended clean feature revision:
 
 ```bash
@@ -198,7 +198,7 @@ sudo .venv/bin/python scripts/collect_conditional_v2_benign.py \
 A dry-run cannot demonstrate live sensor readiness. Live collection still
 requires confirming the dedicated VM instance is ready. This tool covers
 only fit/calibration. The controlled comparison and independent test
-collection are separate, as are IT-1–IT-6, matched C0–C4/G5 and C4 acceptance.
+collection are separate, as are IT-1â€“IT-6, matched C0â€“C4/G5 and C4 acceptance.
 
 ### Collection outcome at `805bb83`
 
@@ -248,12 +248,12 @@ idle, dedicated VM DB0. DB15 remains reserved for isolated smokes.
 
 | Role | Fresh run IDs | Seeds |
 |---|---|---|
-| Fit fixed | `aug2b-fit-fixed-r1` through `r3` | 1701–1703 |
-| Fit varied | `aug2b-fit-varied-r1` through `r3` | 1711–1713 |
-| Calibrate fixed | `aug2b-cal-fixed-r1` through `r2` | 1721–1722 |
-| Calibrate varied | `aug2b-cal-varied-r1` through `r2` | 1731–1732 |
+| Fit fixed | `aug2b-fit-fixed-r1` through `r3` | 1701â€“1703 |
+| Fit varied | `aug2b-fit-varied-r1` through `r3` | 1711â€“1713 |
+| Calibrate fixed | `aug2b-cal-fixed-r1` through `r2` | 1721â€“1722 |
+| Calibrate varied | `aug2b-cal-varied-r1` through `r2` | 1731â€“1732 |
 
-**VM — goal: dry-run the approved replacement without measured traffic.**
+**VM â€” goal: dry-run the approved replacement without measured traffic.**
 Use `scripts/collect_conditional_v2_benign.py --campaign v2b
 --redis-url redis://127.0.0.1:6379/0 --dry-run` from the clean capture revision
 with the VM virtualenv and root privileges. Confirm all ten preflights pass
@@ -323,10 +323,10 @@ Six fitting jobs precede four calibration jobs:
 
 | Role | Fresh run IDs | Seeds |
 |---|---|---|
-| Fit fixed | `aug2c-fit-fixed-r1` through `r3` | 1701–1703 |
-| Fit varied | `aug2c-fit-varied-r1` through `r3` | 1711–1713 |
-| Calibrate fixed | `aug2c-cal-fixed-r1` through `r2` | 1721–1722 |
-| Calibrate varied | `aug2c-cal-varied-r1` through `r2` | 1731–1732 |
+| Fit fixed | `aug2c-fit-fixed-r1` through `r3` | 1701â€“1703 |
+| Fit varied | `aug2c-fit-varied-r1` through `r3` | 1711â€“1713 |
+| Calibrate fixed | `aug2c-cal-fixed-r1` through `r2` | 1721â€“1722 |
+| Calibrate varied | `aug2c-cal-varied-r1` through `r2` | 1731â€“1732 |
 
 The recipes, journey hashes, user counts, durations, seeds, timeout,
 75-second warm-up and 64-page setting match v2b. The sensor incorporates the
@@ -357,3 +357,28 @@ or failed outcomes; classify it using the preserved attempt and driver
 logs. The failed capture remains unindexed. The last five jobs never
 started, no model was fitted, and neither a retry nor a replacement
 campaign was authorized.
+
+### Failure classification and supervised-lifecycle remedy
+
+The preserved run reported five attempt files, 550 successful measured
+requests, ten successful setup logins, one measured `unknown`, zero
+`lost_perf_events` and zero `perf_lost_records`. The unknown was a chat on
+`10.20.0.13` that ended about 1 ms after it started with reason
+`GreenletExit`. The harness had already reported clean readiness, a warm
+sensor and a complete 120.32-second measured window, so this was not sensor
+loss, accounting loss or a join gap.
+
+The cause is the default worker lifecycle: on deadline, `_past_deadline`
+calls `runner.quit()` from inside a user task, which can interrupt another
+user's in-flight request. `scripts/supervised_harness.py` opts into the
+already recorded `supervised_deadline_v1` lifecycle: expired users stop
+themselves and a separate supervisor greenlet quits Locust. It also extends
+the non-gated `-t` by ten seconds and uses `--stop-timeout 5`, so in-flight
+requests drain before shutdown. The manifest records the lifecycle name,
+the stop timeout and the hashes of both the driver and this wrapper.
+
+This wrapper does not edit `eval/`, does not change journey code, seeds,
+duration or the 64-page sensor setting, and does not relax the
+attempt-outcome, accounting, sensor-loss or join gates. `v2c` remains
+closed at 4/10. A fresh campaign may be proposed only after the wrapper
+passes an isolated smoke and the owner explicitly authorizes new IDs.

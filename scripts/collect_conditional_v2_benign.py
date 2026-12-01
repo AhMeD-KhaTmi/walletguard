@@ -17,6 +17,7 @@ from eval.manifest import git_revision
 from ml.freeze_conditional_v2 import CAMPAIGNS, campaign_settings, load_group
 from ml.freeze_conditional import sha256_file
 from scripts.collect_conditional_followup import command_for
+from scripts.supervised_harness import DRIVER, LIFECYCLE, STOP_TIMEOUT_S, WRAPPER
 
 JOURNEY_HASHES = {
     "fixed-v1": "c7b81ba73fff55e84c8d575c9af114bb7a6fc151d40484d38a40b512348370ac",
@@ -43,6 +44,14 @@ def audit(out: Path, job: dict, revision: str, *, campaign: str = "v2") -> dict:
     attached = manifest["sensor"]["attached"]
     if campaign == "v2c" and attached.get("capture_armed_after_perf_setup") is not True:
         raise ValueError(f"{run_id}: sensor arming evidence is missing")
+    if campaign == "v2c" and (
+            manifest.get("worker_lifecycle") != LIFECYCLE
+            or manifest.get("worker_stop_timeout_s") != STOP_TIMEOUT_S
+            or manifest.get("worker_driver_sha256")
+            != sha256_file(DRIVER)):
+        raise ValueError(f"{run_id}: supervised worker lifecycle is missing")
+    if campaign == "v2c" and manifest.get("worker_wrapper_sha256") != sha256_file(WRAPPER):
+        raise ValueError(f"{run_id}: supervised worker wrapper is missing")
     if (manifest.get("code_revision", {}).get("commit") != revision
             or manifest.get("code_revision", {}).get("dirty") is not False
             or manifest.get("readiness") != "ok"
@@ -78,6 +87,8 @@ def main() -> int:
     args.python = str(ROOT / ".venv/bin/python")
     args.sensor_python = "python3"
     sensor_options = ["--sensor-perf-pages", str(SENSOR_PERF_PAGES)]
+    harness_script = ("scripts/supervised_harness.py" if args.campaign == "v2c"
+                      else "eval/harness.py")
 
     revision = git_revision(ROOT)
     if revision.get("dirty") is not False or not revision.get("commit"):
@@ -101,7 +112,9 @@ def main() -> int:
             raise ValueError("campaign path already exists; preserve it")
         for job in matrix:
             print(f"PREFLIGHT {job['run_id']}", flush=True)
-            subprocess.run(command_for(job, args, out) + sensor_options + ["--dry-run"],
+            subprocess.run(command_for(job, args, out,
+                                       harness_script=harness_script)
+                           + sensor_options + ["--dry-run"],
                            cwd=ROOT, check=True)
         print("DRY RUN COMPLETE: 10/10 benign jobs; no measured traffic")
         return 0
@@ -135,7 +148,9 @@ def main() -> int:
     if args.run_id != job["run_id"]:
         raise ValueError(f"the next declared job is {job['run_id']}")
     with (out / f"{args.run_id}.log").open("x", encoding="utf-8") as log:
-        subprocess.run(command_for(job, args, out) + sensor_options, cwd=ROOT,
+        subprocess.run(command_for(job, args, out,
+                                   harness_script=harness_script) + sensor_options,
+                       cwd=ROOT,
                        stdout=log, stderr=subprocess.STDOUT, check=True,
                        env={**os.environ, "WAF_TELEMETRY_LIMIT": "100000"})
     index.append(audit(out, job, plan["revision"], campaign=args.campaign))

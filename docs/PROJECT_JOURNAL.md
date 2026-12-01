@@ -2847,3 +2847,13 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   reached that gate after sensor verification. No model was fitted and the
   last five jobs did not start. Leave the failed run and index intact;
   inspect raw attempts before classifying the failure.
+- The preserved `aug2c-fit-varied-r2` evidence shows 550 successful measured
+  requests, ten setup logins, one measured `unknown`, and zero sensor losses.
+  The unknown was a chat that ended ~1 ms after start with `GreenletExit`.
+  That matches the default lifecycle quitting the runner from inside a user
+  task, not sensor or accounting loss. Added opt-in
+  `scripts/supervised_harness.py`, which records `supervised_deadline_v1`,
+  stops expired users individually and quits from a supervisor greenlet.
+  v2c collection and freeze now require the arming and lifecycle markers.
+  Added transform/metadata and audit tests. `v2c` stays closed at 4/10; an
+  isolated smoke must pass before proposing new campaign IDs.

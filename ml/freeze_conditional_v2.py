@@ -172,10 +172,19 @@ def load_splits(runs: Path, *, campaign: str = "v2") -> dict[str, list[dict]]:
                 or not driver_log.is_file()
                 or entry.get("driver_log_sha256") != sha256_file(driver_log)):
             raise FreezeV2Error(f"{group['run_id']}: indexed evidence changed")
-        if campaign == "v2c" and (
-                group["manifest"]["sensor"]["attached"].get(
+        if campaign == "v2c":
+            manifest = group["manifest"]
+            if (manifest["sensor"]["attached"].get(
                     "capture_armed_after_perf_setup") is not True):
-            raise FreezeV2Error(f"{group['run_id']}: sensor arming evidence is missing")
+                raise FreezeV2Error(f"{group['run_id']}: sensor arming evidence is missing")
+            if (manifest.get("worker_lifecycle") != "supervised_deadline_v1"
+                    or manifest.get("worker_stop_timeout_s") != 5
+                    or manifest.get("worker_driver_sha256") != sha256_file(
+                        ROOT / "scripts/locust_deadline_driver.py")
+                    or manifest.get("worker_wrapper_sha256") != sha256_file(
+                        ROOT / "scripts/supervised_harness.py")):
+                raise FreezeV2Error(
+                    f"{group['run_id']}: supervised worker lifecycle is missing")
     return groups
 
 
