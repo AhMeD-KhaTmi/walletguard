@@ -2768,3 +2768,12 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   gates; `docs/FINAL_DEFENSE.md` drafts all 18 slides and links the demo
   walkthrough. Rehearsals and the backup recording were not performed.
   No fresh capture, model or C4 acceptance was claimed.
+- Rendered `docs/WalletGuard_Defense.pptx` (18 slides, package integrity
+  checked) and produced `docs/WalletGuard_Backup_Walkthrough.mp4` from archived
+  screenshots with synthesized narration (audio/video decode checked). This
+  is the fallback walkthrough; live rehearsals remain open. Rechecked both
+  frozen model hashes, v5 completeness and non-qualification, and the 81
+  benchmark CSV rows (27 per C0/C2/C3). The four detailed C4 diagnostic
+  reports referenced by the readiness decision were absent from fetched
+  origin branch histories. Noninteractive SSH reached the VM but could not
+  authenticate, so the original VM worktrees could not be inventoried.

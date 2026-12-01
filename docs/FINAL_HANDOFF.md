@@ -18,12 +18,22 @@ remains disabled, and the final matched C0–C4 benchmark was not run.
 | Exact-candidate IT-1–IT-6 and ordinary C4 | Open; the [readiness decision](C4_READINESS_DECISION.md) summarizes prior diagnostics on a different configuration | [Acceptance tests](MASTER_PLAN.md#8-integration-acceptance-tests) |
 | Matched C0–C4 benchmark | Not run; no C4 values to report | [Measurement protocol](MASTER_PLAN.md#7-evaluation-specification) |
 | Post-v5 model experiment | Preparation only; VM reported 43 focused tests passing at `7dc4a6c`, with one import-order warning. No new capture or fit | [Protocol](MEMBER_B_POST_V5_MODEL_PROTOCOL.md) |
-| Defense | [18-slide content](FINAL_DEFENSE.md) and demo script prepared; rehearsals and backup recording still to be done | This handoff |
+| Defense | [18-slide PowerPoint](WalletGuard_Defense.pptx), [slide source](FINAL_DEFENSE.md), demo script and [narrated backup walkthrough](WalletGuard_Backup_Walkthrough.mp4) prepared; two rehearsals pending | This handoff |
 
 The four v5 reports were published in `00fcf4f`. The raw v5 captures remain on
 the VM under `~/walletguard-audit-d54bc9f/eval/runs/conditional-followup-v5/`.
 The older application campaign's raw archive has a separate location and
 checksum in its report. Keep the campaigns separate in the submission.
+
+### G4 evidence still to recover
+
+The readiness decision names `SENSOR_INTEGRATION_RESULTS.md`,
+`CORROBORATED_LIVE_RESULTS.md`, `TRAFFIC_TOKEN_CROSSCHECK_RESULTS.md`, and
+`BENIGN_SAFETY_RESULTS.md`. They were not found in the fetched `origin`
+branch histories. Check the original VM worktrees or team archives. Record
+the measured revision, backend and raw artifact locations if recovered.
+Those reports describe earlier diagnostics, so recovering them does not
+qualify the rejected v5 candidate.
 
 ## Demo script
 
@@ -53,15 +63,16 @@ cd ~/walletguard-audit-d54bc9f
 
 If the presentation browser is on a different machine, use the project's
 loopback access through an SSH local port forward rather than exposing the
-management dashboard. The archived dashboard screenshots in the README and
-the committed reports can support a walkthrough if the VM is unavailable.
+management dashboard. The backup video uses archived development screenshots
+and synthesized narration. It is suitable as a fallback walkthrough; it
+does not capture a fresh live run or show C4 enforcement.
 
 ## Before submitting
 
-- Rehearse the 18-slide walkthrough twice. Make a backup recording and
-  verify that it plays. These are separate from the source and evidence.
-- Submit the feature branch and this handoff, the rendered slide deck if the
-  submission requires one, and the recording. Preserve the VM raw archives.
+- Rehearse the 18-slide walkthrough twice and check playback in the
+  presentation environment. Record the live demo if required by the rubric.
+- Submit the feature branch, this handoff, the PowerPoint and the backup
+  video. Preserve the VM raw archives.
 - If the original rubric requires accepted C4 and G5, report them as open.
   The proposed fresh experiment alone has about 69 minutes of nominal warm-up
   and measured time, before setup, validation, fitting and integration.
