@@ -2734,3 +2734,11 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   names are distinct from v1. Local Python 3.15 has no scikit-learn/pytest
   environment, so focused runtime tests still need the Linux VM; compilation
   and diff checks were the only local checks. No data/model has been opened.
+- Added `ml/evaluate_conditional_v2.py` with a fixed, fresh nine-run test
+  matrix and synthetic guard coverage. It refuses old roots, incorrect
+  frozen split IDs, uncommitted/changed model/C3 artifacts, dirty or
+  mismatched revisions and wrong test identity/pace, and checks the frozen
+  scoring code across recorded revisions. Varied benign plus DoW determine
+  offline acceptance; fixed benign is reported separately. No real test
+  data were opened and no score was produced. VM tests and A-owned capture
+  preflight are still pending; C4 remains off.

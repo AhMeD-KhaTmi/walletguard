@@ -124,9 +124,20 @@ UUIDs, exact step coverage and one clean capture revision, and validates
 journey hashes, sensor/feature joins and API/mock accounting before freezing.
 It refuses any test directory and never overwrites a model. **This is
 unverified implementation preparation, not a fitted artifact**; run the
-focused tests on the VM before calling the entry point. Next B-only work:
-finish/review the v2 offline evaluator and model-manifest checks, then
-reconcile A's capture matrix and controlled probe before any traffic.
+focused tests on the VM before calling the entry point.
+
+The matching B-owned `ml/evaluate_conditional_v2.py` and
+`tests/test_conditional_v2_evaluator.py` prepare the independent fixed,
+varied and DoW scoring. The evaluator refuses old paths or split IDs,
+uncommitted/changed candidate artifacts, mismatched source code and
+incomplete test manifests. It computes acceptance only over varied benign
+and DoW rows, with fixed-benign diagnostics separate. A completed frozen
+artifact and all nine *new* test groups are required before running it;
+it has not been run on real rows. The controlled kernel pair and non-chat
+fallback remain separate reports, not optional criteria.
+
+Next: run/review the focused VM tests, then reconcile A's capture matrix
+and controlled probe before any traffic; do not fit on historical data.
 Member A's real-sensor run definitions and controlled probe require a
 separate review before VM traffic. Joint IT-1–IT-6, matched C0–C4/G5,
 presentation and C4 acceptance remain separate milestones.

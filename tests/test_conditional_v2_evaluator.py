@@ -1,0 +1,105 @@
+"""Synthetic evaluator tests: never use historical or independent rows."""
+
+import json
+
+import pytest
+
+from ml import evaluate_conditional_v2 as evaluate
+from ml.freeze_conditional_v2 import SPLITS
+
+
+def model_manifest():
+    return {
+        "schema_version": 2, "agent_steps": [1, 3, 5, 8],
+        "model_sha256": "synthetic",
+        "dataset_sha256": "synthetic",
+        "code_revision": {"commit": "capture"},
+        "runs": {
+            role: [{"run_id": run_id} for run_id, _, _ in entries]
+            for role, entries in SPLITS.items()
+        },
+    }
+
+
+def test_model_requires_exact_new_split_ids():
+    manifest = model_manifest()
+    evaluate.validate_model_manifest(manifest)
+    manifest["runs"]["fit"][0]["run_id"] = "conditional-v5-varied-benign-r1"
+    with pytest.raises(evaluate.V2EvaluationError, match="declared aug2 splits"):
+        evaluate.validate_model_manifest(manifest)
+
+
+def test_test_run_requires_exact_new_identity_and_pace():
+    expected = evaluate.TESTS[-1]
+    run_id, seed, workload, journey, pace = expected
+    valid = {
+        "run_id": run_id, "seed": seed, "workload": workload,
+        "journey": journey, "dow_pace_s": pace, "invalid": False,
+        "invalid_reasons": [],
+    }
+    evaluate.validate_test_manifest(valid, expected)
+    for changed in ({"seed": 701}, {"dow_pace_s": 1.0},
+                    {"invalid": True}, {"run_id": "conditional-v5-dow"}):
+        with pytest.raises(evaluate.V2EvaluationError, match="undeclared"):
+            evaluate.validate_test_manifest({**valid, **changed}, expected)
+
+
+def test_preflight_refuses_old_runs_before_opening_any_rows(tmp_path):
+    old = tmp_path / "conditional-followup-v5" / "runs"
+    old.mkdir(parents=True)
+    with pytest.raises(evaluate.V2EvaluationError, match="new aug2 paths"):
+        evaluate.preflight(old, evaluate.ARTIFACT, evaluate.REPORT)
+
+
+def test_fixed_benign_does_not_hide_varied_acceptance(
+        tmp_path, monkeypatch):
+    class Scorer:
+        threshold = -0.5
+
+        def __init__(self, field):
+            self.field = field
+
+        def score_many(self, rows, *, mask_kernel=False):
+            return [-1 if row[self.field] else 0 for row in rows]
+
+    monkeypatch.setattr(evaluate, "load_test_run",
+                        lambda root, run_id: {
+                            "run_id": run_id,
+                            "label": ("benign" if "dow" not in run_id else "attack"),
+                            "workload": ("benign" if "dow" not in run_id else "dow"),
+                            "dow_pace_s": next(
+                                e[4] for e in evaluate.TESTS if e[0] == run_id),
+                            "quality": {"passed": True},
+                            "rows": [
+                                {
+                                    "request_id": f"{run_id}-{i}",
+                                    "agent_steps": (1, 3, 5, 8)[i % 4],
+                                    "candidate": run_id.startswith(
+                                        ("aug2-test-fixed-", "aug2-test-dow-")),
+                                    "baseline": run_id.startswith(
+                                        ("aug2-test-varied-", "aug2-test-dow-")),
+                                }
+                                for i in range(8)
+                            ],
+                        })
+    monkeypatch.setattr(evaluate, "timed", lambda *a, **kw: 0.0)
+    root = tmp_path / "runs"
+    for run_id, seed, workload, journey, pace in evaluate.TESTS:
+        path = root / run_id
+        path.mkdir(parents=True)
+        (path / "manifest.json").write_text(json.dumps({
+            "run_id": run_id, "seed": seed, "workload": workload,
+            "journey": journey, "dow_pace_s": pace,
+            "invalid": False, "code_revision": {
+                "commit": "capture", "dirty": False},
+        }))
+        (path / "features.jsonl").write_text("{}\n")
+
+    report = evaluate.score(
+        root, Scorer("candidate"), Scorer("baseline"),
+        model_manifest(), "capture")
+    assert report["offline_passed"] is True
+    assert all(c["passed"] for c in report["acceptance"])
+    assert sum(g["candidate_flags"] for g in report["fixed_benign_groups"]) == 24
+    assert sum(g["candidate_flags"] for g in report["varied_and_dow_groups"]
+               if g["label"] == "benign") == 0
