@@ -345,3 +345,15 @@ with `ml.freeze_conditional_v2 --campaign v2c`. The outputs are
 `ml/artifacts/model_conditional_v2c.joblib` and its JSON manifest. Commit
 both before opening held-out data. This approval covers benign fit and
 calibration only. Independent evaluation is a separate gate.
+
+### Collection outcome at `98554a5`
+
+The VM passed 19 focused tests and all ten no-traffic preflights.
+`augmented-v2c` stopped at **4/10 indexed**: the first three fixed fitting
+runs and the first varied fitting run passed. The audit rejected
+`aug2c-fit-varied-r2` at the attempt-outcome gate, after the sensor gate.
+The broad exception does not distinguish missing attempts from unresolved
+or failed outcomes; classify it using the preserved attempt and driver
+logs. The failed capture remains unindexed. The last five jobs never
+started, no model was fitted, and neither a retry nor a replacement
+campaign was authorized.

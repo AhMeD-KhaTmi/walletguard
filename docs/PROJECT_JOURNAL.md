@@ -2841,3 +2841,9 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   archived sensor-arming marker without relaxing the zero-loss gate.
   Added matrix parity, isolation and arming-marker tests. No measured
   traffic started; Linux tests and no-traffic preflight are pending.
+- At `98554a5`, the VM passed 19 focused tests and all ten preflights.
+  The `augmented-v2c` campaign stopped at 4/10 indexed when
+  `aug2c-fit-varied-r2` failed the attempt-outcome gate. Its audit had
+  reached that gate after sensor verification. No model was fitted and the
+  last five jobs did not start. Leave the failed run and index intact;
+  inspect raw attempts before classifying the failure.
