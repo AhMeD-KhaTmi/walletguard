@@ -1,7 +1,7 @@
 # Member B: prospective augmented-model recovery after v5
 
-**Status (2026-12-01): design for review only. No new captures, fitted model,
-threshold, validation result or C4 authorization exists under this protocol.**
+**Status (2026-12-01): fit/calibration collection stopped at 8/10;
+no fitted model, threshold, independent validation or C4 authorization.**
 The seven-run v5 matrix is complete and immutable; it is not another fitting,
 calibration or test pool. This is a new model experiment, **not v6** of the
 stopped follow-up campaign.
@@ -199,3 +199,26 @@ A dry-run cannot demonstrate live sensor readiness. Live collection still
 requires confirming the dedicated VM instance is ready. This tool covers
 only fit/calibration. The controlled comparison and independent test
 collection are separate, as are IT-1–IT-6, matched C0–C4/G5 and C4 acceptance.
+
+### Collection outcome at `805bb83`
+
+The VM passed the nine focused tests and all ten benign dry-runs. Six fitting
+and two fixed calibration captures were indexed. The first varied calibration
+capture, `aug2-cal-varied-r1`, stopped cleanly but reported **two failed BPF
+perf submissions** (`lost_perf_events: 2`) and zero callback-reported lost
+records (`perf_lost_records: 0`). The summary's `lost_events: 2` triggered the
+collector's loss gate despite an empty `invalid_reasons` list. The sensor used
+64 perf buffer pages. The available counters do not establish why the
+submissions failed.
+
+The failed capture is unindexed, `aug2-cal-varied-r2` was not started, and
+the campaign is closed as incomplete. Do not reuse either ID, edit the index,
+fit on the eight indexed captures, or automatically declare a replacement.
+The VM preserves the evidence under `eval/runs/augmented-v2/`.
+
+| File relative to that root | SHA-256 |
+|---|---|
+| `index.json` | `d90f420a02972c460e79ce6427dab0d46010483af010b9d7b8458d70b2e87c59` |
+| `runs/aug2-cal-varied-r1/manifest.json` | `d7694955013ca1c17b4dabcd0874b8d2e1d33d71cdddf02f6e15beb786372f27` |
+| `runs/aug2-cal-varied-r1/sensor.log` | `23c44d2ebcb5d13f8a9553474338ccb02518c8a8e1e6fac9e1301f47ca27e780` |
+| `aug2-cal-varied-r1.log` | `41151f52bc0b94dff00dd4a5bd262f80a1e45fd3acec3f79ce0009403e78b7ed` |

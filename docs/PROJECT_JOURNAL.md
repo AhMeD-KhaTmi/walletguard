@@ -2794,3 +2794,10 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   The v2 freezer now requires the complete index and checks all raw and
   driver-log hashes before fitting. No live collection or model freeze
   was performed; the Linux preflight and the new regression remain to run.
+- At `805bb83` the Linux VM passed nine focused tests and all ten benign
+  dry-runs. The fit/calibration campaign stopped at **8/10 indexed** when
+  `aug2-cal-varied-r1` reported two BPF perf submission losses and zero
+  perf-buffer callback losses, with 64 pages configured. The final varied
+  calibration job never started. The protocol records the original index
+  and failed evidence hashes; no fit, ID retry or replacement campaign was
+  performed. C4 and G5 remain open.

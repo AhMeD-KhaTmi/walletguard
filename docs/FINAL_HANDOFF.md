@@ -17,7 +17,7 @@ remains disabled, and the final matched C0–C4 benchmark was not run.
 | Real-sensor independent v5 evaluation | 7/7 indexed and verified; no retuning | [Results](CONDITIONAL_V5_RESULTS.md), [verification](../eval/results/conditional-v5-verification.json), [benign](../eval/results/conditional-v5-benign.json), [kernel](../eval/results/conditional-v5-kernel.json), [fallback](../eval/results/conditional-v5-fallback.json) |
 | Exact-candidate IT-1–IT-6 and ordinary C4 | Open; the [readiness decision](C4_READINESS_DECISION.md) summarizes prior diagnostics on a different configuration | [Acceptance tests](MASTER_PLAN.md#8-integration-acceptance-tests) |
 | Matched C0–C4 benchmark | Not run; no C4 values to report | [Measurement protocol](MASTER_PLAN.md#7-evaluation-specification) |
-| Post-v5 model experiment | Preparation only; VM reported 43 focused tests passing at `7dc4a6c`, with one import-order warning. No new capture or fit | [Protocol](MEMBER_B_POST_V5_MODEL_PROTOCOL.md) |
+| Post-v5 model experiment | Interrupted at 8/10 fit/calibration captures at `805bb83`: two reported sensor losses on the first varied calibration run. No model fitted | [Protocol and failure evidence](MEMBER_B_POST_V5_MODEL_PROTOCOL.md#collection-outcome-at-805bb83) |
 | Defense | [18-slide PowerPoint](WalletGuard_Defense.pptx), [slide source](FINAL_DEFENSE.md), demo script and [narrated backup walkthrough](WalletGuard_Backup_Walkthrough.mp4) prepared; two rehearsals pending | This handoff |
 
 The four v5 reports were published in `00fcf4f`. The raw v5 captures remain on
@@ -79,5 +79,5 @@ does not capture a fresh live run or show C4 enforcement.
 - Submit the feature branch, this handoff, the PowerPoint and the backup
   video. Preserve the VM raw archives.
 - If the original rubric requires accepted C4 and G5, report them as open.
-  The proposed fresh experiment alone has about 69 minutes of nominal warm-up
-  and measured time, before setup, validation, fitting and integration.
+  The post-v5 fit/calibration campaign stopped on sensor loss. There is no
+  replacement model to qualify.
