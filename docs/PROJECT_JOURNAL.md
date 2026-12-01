@@ -2828,3 +2828,10 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   was a plausible contributor, not a proven cause of either loss. Added
   a mocked startup/loss regression; 14 sensor/signals unit tests passed
   locally. Linux BCC compilation and a live benign smoke are pending.
+- VM at `7e60746`: 14 focused sensor/signals tests passed. The Unix-socket
+  smoke stopped before BCC initialization because the system Redis client
+  rejected its socket timeout option. A separate loopback TCP DB15 smoke
+  passed on the unchanged revision: BCC armed after perf setup, both loss
+  counters were zero, fresh joins were 100%, and accounting passed. The
+  original 64-page setting was retained. No new fit/calibration campaign
+  or freeze was started.

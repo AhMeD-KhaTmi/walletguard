@@ -295,5 +295,22 @@ attached before the perf buffers opened. The sensor now arms BPF output
 after buffer setup, starts the freshness clock at arming, and records when
 any later perf-submit loss was observed. Post-arming loss still invalidates
 sensor evidence. The 64-page setting and zero-loss acceptance are unchanged.
-Verify this change with an isolated benign fixed-journey smoke before
-considering another declared campaign. No replacement is authorized here.
+
+### Verification of the sensor startup change
+
+At `7e60746`, all 14 focused sensor/signals tests passed on the VM. The
+first smoke, `aug-sensor-smoke-armed-fixed-r1`, stopped before measurement:
+the system `redis-py` rejected `socket_connect_timeout` on a Unix-domain
+socket. The sensor had not reached BCC initialization.
+
+The separate `aug-sensor-smoke-armed-fixed-tcp-r1` used a private loopback
+Redis instance with DB15 verified empty. With the original 64-page
+setting, the fixed benign journey ran for 120 seconds with 10 users and
+seed 1701 after the 75-second warm-up. The archived attach record confirmed
+`capture_armed_after_perf_setup: true`. The harness archived 480 decisions
+and 480 feature rows, and the read-only accounting audit passed with
+100% fresh join coverage and both loss counters at zero. The original
+smoke artifacts and the two interrupted campaigns remain separate under
+`eval/runs/`. This is a passing smoke on the revised startup path, not
+proof of the cause of the earlier losses. It is excluded from model splits.
+No further campaign is authorized here.
