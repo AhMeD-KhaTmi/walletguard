@@ -2869,3 +2869,12 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   same sensor/recipe settings. Collector and freezer now accept v2d and
   require the arming plus lifecycle markers. Matrix parity and guard tests
   extended. No measured traffic started; VM tests and preflight pending.
+- `v2d` passed 29 focused tests and all ten preflights at `70540c8`, then
+  collected 10/10 valid benign fit/calibration runs in declared order with
+  the supervised lifecycle, arming marker and zero sensor loss. Froze on the
+  same clean revision before opening test data: model SHA-256
+  `6364ce45f30b375c90eb1dc03b2641f97be54d5a1b35e6c7270f2253b84f97ce`,
+  threshold `-0.68705738692722`, dataset
+  `5045f8eae9fbd233e96ba9ec24c74b82b98f3f79d1a905d33ce23ba3e47e6381`,
+  1,906 fit and 1,273 calibration rows. Artifact and manifest committed at
+  `8e00d30`. No test capture opened.
