@@ -222,3 +222,18 @@ The VM preserves the evidence under `eval/runs/augmented-v2/`.
 | `runs/aug2-cal-varied-r1/manifest.json` | `d7694955013ca1c17b4dabcd0874b8d2e1d33d71cdddf02f6e15beb786372f27` |
 | `runs/aug2-cal-varied-r1/sensor.log` | `23c44d2ebcb5d13f8a9553474338ccb02518c8a8e1e6fac9e1301f47ca27e780` |
 | `aug2-cal-varied-r1.log` | `41151f52bc0b94dff00dd4a5bd262f80a1e45fd3acec3f79ce0009403e78b7ed` |
+
+### Benign sensor smoke after the interruption
+
+`aug-sensor-smoke-64-r1` used isolated DB15 (empty before start), the
+existing 64-page perf-buffer setting, the varied benign journey, seed 1731,
+10 users, 75 seconds of sensor warm-up and 120 seconds of measured traffic.
+The harness reported clean readiness and shutdown and archived 564 decision
+records and 564 feature rows. The read-only loader and accounting audit passed:
+`lost_perf_events: 0`, `perf_lost_records: 0`, and fresh join coverage `1.0`.
+The evidence is separate under `eval/runs/augmented-sensor-smoke/`.
+
+The original setting worked for this smoke. The earlier loss remains
+unexplained; the smoke is not fitting, calibration, or held-out evidence.
+No new measured campaign is declared here. A replacement requires an
+explicit prospective declaration with a new root and run IDs.

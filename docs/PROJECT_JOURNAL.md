@@ -2801,3 +2801,8 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   calibration job never started. The protocol records the original index
   and failed evidence hashes; no fit, ID retry or replacement campaign was
   performed. C4 and G5 remain open.
+- An isolated varied-benign DB15 smoke (`aug-sensor-smoke-64-r1`) passed
+  using the original 64-page sensor setting: zero failed perf submissions,
+  zero callback losses, fresh join coverage `1.0`, and successful accounting
+  audit. DB15 was checked empty before use and was not flushed. The smoke
+  stays outside all model splits and does not explain the earlier loss.
