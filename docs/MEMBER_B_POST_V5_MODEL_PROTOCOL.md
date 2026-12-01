@@ -129,7 +129,9 @@ focused tests on the VM before calling the entry point.
 The matching B-owned `ml/evaluate_conditional_v2.py` and
 `tests/test_conditional_v2_evaluator.py` prepare the independent fixed,
 varied and DoW scoring. The evaluator refuses old paths or split IDs,
-uncommitted/changed candidate artifacts, mismatched source code and
+uncommitted/changed candidate artifacts, requires that the **exact model
+and manifest blobs were already present in the recorded test-capture
+commit**, and rejects mismatched source code and
 incomplete test manifests. It computes acceptance only over varied benign
 and DoW rows, with fixed-benign diagnostics separate. A completed frozen
 artifact and all nine *new* test groups are required before running it;

@@ -8,6 +8,7 @@ own evaluators and are never counted as augmented chat recall.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -39,6 +40,24 @@ REPORT = ROOT / "eval/results/conditional-v2-independent.json"
 
 class V2EvaluationError(ValueError):
     """A test group, frozen artifact or provenance gate is missing."""
+
+
+def require_model_at_capture(capture_revision: str, model: Path) -> None:
+    """The exact artifact and manifest must already exist in the capture commit.
+
+    Merely being tracked in today's checkout would allow fitting after the
+    independent test was opened. Compare both committed blobs to the exact
+    files being scored; no timestamp or branch-name inference is needed.
+    """
+    for path in (model, model.with_suffix(".json")):
+        relative = path.relative_to(ROOT).as_posix()
+        committed = subprocess.run(
+            ["git", "show", f"{capture_revision}:{relative}"],
+            cwd=ROOT, capture_output=True)
+        if (committed.returncode
+                or hashlib.sha256(committed.stdout).hexdigest() != sha256_file(path)):
+            raise V2EvaluationError(
+                f"candidate artifact/manifest was absent or changed at test capture: {relative}")
 
 
 def validate_test_manifest(manifest: dict, expected: tuple) -> None:
@@ -90,7 +109,8 @@ def preflight(runs: Path, model: Path, report: Path,
     # An uncommitted artifact could be generated after test traffic began.
     for path in (model, manifest_path):
         tracked = subprocess.run(
-            ["git", "ls-files", "--error-unmatch", "--", str(path.relative_to(ROOT))],
+            ["git", "ls-files", "--error-unmatch", "--",
+             path.relative_to(ROOT).as_posix()],
             cwd=ROOT, capture_output=True)
         if tracked.returncode:
             raise V2EvaluationError(f"freeze artifact was not committed: {path}")
@@ -118,6 +138,7 @@ def preflight(runs: Path, model: Path, report: Path,
     if len(capture_revisions) != 1:
         raise V2EvaluationError("test captures use different revisions")
     capture_revision = capture_revisions.pop()
+    require_model_at_capture(capture_revision, model)
     if (capture_revision != freeze_revision and not allow_revision_mismatch):
         raise V2EvaluationError("capture/freeze revision mismatch needs explicit approval")
     if capture_revision != freeze_revision:

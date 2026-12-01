@@ -2742,3 +2742,12 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   offline acceptance; fixed benign is reported separately. No real test
   data were opened and no score was produced. VM tests and A-owned capture
   preflight are still pending; C4 remains off.
+- VM at `5791701` verified the two new B test modules plus scorer and
+  follow-up regressions: **42 passed, 1 Locust/gevent import-order warning**,
+  no traffic or Redis changes. Review then identified a provenance gap:
+  merely checking that the v2 artifact is *currently* tracked does not
+  establish that it existed before the test capture. The evaluator now
+  requires identical committed model **and manifest** bytes at the
+  test-capture revision (`git show <commit>:<path>`); synthetic regression
+  checks cover absent and changed blobs. Re-run focused VM tests on this
+  revision. No new fit, calibration, test or C4 execution occurred.

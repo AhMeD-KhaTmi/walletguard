@@ -1,6 +1,7 @@
 """Synthetic evaluator tests: never use historical or independent rows."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -49,6 +50,38 @@ def test_preflight_refuses_old_runs_before_opening_any_rows(tmp_path):
     old.mkdir(parents=True)
     with pytest.raises(evaluate.V2EvaluationError, match="new aug2 paths"):
         evaluate.preflight(old, evaluate.ARTIFACT, evaluate.REPORT)
+
+
+def test_model_must_precede_capture_with_identical_committed_bytes(
+        tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    model = root / "ml/artifacts/model_conditional_v2.joblib"
+    model.parent.mkdir(parents=True)
+    model.write_bytes(b"synthetic model")
+    manifest = model.with_suffix(".json")
+    manifest.write_bytes(b'{"test": "synthetic"}')
+    monkeypatch.setattr(evaluate, "ROOT", root)
+
+    committed = {
+        "ml/artifacts/model_conditional_v2.joblib": model.read_bytes(),
+        "ml/artifacts/model_conditional_v2.json": manifest.read_bytes(),
+    }
+
+    def git_show(command, **kwargs):
+        assert command[:2] == ["git", "show"]
+        assert command[2].startswith("capture:")
+        path = command[2].split(":", 1)[1]
+        return SimpleNamespace(returncode=int(path not in committed),
+                               stdout=committed.get(path, b""))
+
+    monkeypatch.setattr(evaluate.subprocess, "run", git_show)
+    evaluate.require_model_at_capture("capture", model)
+    committed["ml/artifacts/model_conditional_v2.joblib"] = b"older model"
+    with pytest.raises(evaluate.V2EvaluationError, match="absent or changed"):
+        evaluate.require_model_at_capture("capture", model)
+    committed.pop("ml/artifacts/model_conditional_v2.joblib")
+    with pytest.raises(evaluate.V2EvaluationError, match="absent or changed"):
+        evaluate.require_model_at_capture("capture", model)
 
 
 def test_fixed_benign_does_not_hide_varied_acceptance(
