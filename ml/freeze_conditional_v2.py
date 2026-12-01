@@ -44,10 +44,16 @@ SPLITS = {
 }
 REPLACEMENT_RUNS_ROOT = ROOT / "eval/runs/augmented-v2b/runs"
 REPLACEMENT_ARTIFACT = ROOT / "ml/artifacts/model_conditional_v2b.joblib"
-REPLACEMENT_SPLITS = {
-    role: tuple((run_id.replace("aug2-", "aug2b-", 1), seed, journey)
-                for run_id, seed, journey in entries)
-    for role, entries in SPLITS.items()
+ARMED_RUNS_ROOT = ROOT / "eval/runs/augmented-v2c/runs"
+ARMED_ARTIFACT = ROOT / "ml/artifacts/model_conditional_v2c.joblib"
+CAMPAIGNS = ("v2", "v2b", "v2c")
+CAMPAIGN_SPLITS = {
+    campaign: {
+        role: tuple((run_id.replace("aug2-", f"aug{campaign[1:]}-", 1), seed, journey)
+                    for run_id, seed, journey in entries)
+        for role, entries in SPLITS.items()
+    }
+    for campaign in CAMPAIGNS
 }
 
 
@@ -55,7 +61,9 @@ def campaign_settings(campaign: str) -> tuple[Path, Path, dict]:
     if campaign == "v2":
         return RUNS_ROOT, ARTIFACT, SPLITS
     if campaign == "v2b":
-        return REPLACEMENT_RUNS_ROOT, REPLACEMENT_ARTIFACT, REPLACEMENT_SPLITS
+        return REPLACEMENT_RUNS_ROOT, REPLACEMENT_ARTIFACT, CAMPAIGN_SPLITS[campaign]
+    if campaign == "v2c":
+        return ARMED_RUNS_ROOT, ARMED_ARTIFACT, CAMPAIGN_SPLITS[campaign]
     raise ValueError(f"unknown benign campaign {campaign!r}")
 
 
@@ -138,7 +146,8 @@ def load_splits(runs: Path, *, campaign: str = "v2") -> dict[str, list[dict]]:
         raise FreezeV2Error(f"{campaign} freeze requires the new augmented-{campaign} run root")
     # Even *presence* of test data makes a prospective freeze too late.
     observed = {path.name for path in runs.iterdir()}
-    if any(name.startswith(("aug2-test-", "aug2b-test-")) for name in observed):
+    if any(name.startswith(("aug2-test-", "aug2b-test-", "aug2c-test-"))
+           for name in observed):
         raise FreezeV2Error("test data already exists; freeze must precede testing")
     expected = {run_id for entries in splits.values() for run_id, _, _ in entries}
     if observed != expected or any(not (runs / name).is_dir() for name in expected):
@@ -163,12 +172,16 @@ def load_splits(runs: Path, *, campaign: str = "v2") -> dict[str, list[dict]]:
                 or not driver_log.is_file()
                 or entry.get("driver_log_sha256") != sha256_file(driver_log)):
             raise FreezeV2Error(f"{group['run_id']}: indexed evidence changed")
+        if campaign == "v2c" and (
+                group["manifest"]["sensor"]["attached"].get(
+                    "capture_armed_after_perf_setup") is not True):
+            raise FreezeV2Error(f"{group['run_id']}: sensor arming evidence is missing")
     return groups
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--campaign", choices=("v2", "v2b"), default="v2")
+    parser.add_argument("--campaign", choices=CAMPAIGNS, default="v2")
     parser.add_argument("--runs", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -227,8 +240,8 @@ def main() -> int:
         "created_utc": manifest_mod.utc_now(),
         "notes": ["prospective diverse-benign fit; no independent test data opened"],
     }
-    if args.campaign == "v2b":
-        report["campaign"] = "augmented-v2b"
+    if args.campaign != "v2":
+        report["campaign"] = f"augmented-{args.campaign}"
     manifest_out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
                             encoding="utf-8")
     print(f"FROZEN {out} sha256={report['model_sha256']} threshold={model.threshold}")

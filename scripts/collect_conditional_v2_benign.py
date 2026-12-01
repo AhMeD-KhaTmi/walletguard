@@ -14,7 +14,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from eval.manifest import git_revision
-from ml.freeze_conditional_v2 import campaign_settings, load_group
+from ml.freeze_conditional_v2 import CAMPAIGNS, campaign_settings, load_group
 from ml.freeze_conditional import sha256_file
 from scripts.collect_conditional_followup import command_for
 
@@ -36,10 +36,13 @@ def jobs(campaign: str = "v2") -> list[dict]:
     ]
 
 
-def audit(out: Path, job: dict, revision: str) -> dict:
+def audit(out: Path, job: dict, revision: str, *, campaign: str = "v2") -> dict:
     run_id = job["run_id"]
     group = load_group(out / "runs", run_id, job["seed"], job["journey"])
     manifest = group["manifest"]
+    attached = manifest["sensor"]["attached"]
+    if campaign == "v2c" and attached.get("capture_armed_after_perf_setup") is not True:
+        raise ValueError(f"{run_id}: sensor arming evidence is missing")
     if (manifest.get("code_revision", {}).get("commit") != revision
             or manifest.get("code_revision", {}).get("dirty") is not False
             or manifest.get("readiness") != "ok"
@@ -48,7 +51,7 @@ def audit(out: Path, job: dict, revision: str) -> dict:
             or manifest.get("client_timeout_s") != job["timeout"]
             or manifest.get("repetition") != job["repetition"]
             or manifest.get("sensor_warmup_s") != 75
-            or manifest["sensor"]["attached"].get("perf_page_cnt") != SENSOR_PERF_PAGES
+            or attached.get("perf_page_cnt") != SENSOR_PERF_PAGES
             or (job["journey"] == "fixed-v1"
                 and manifest.get("journey_cadence_s") != 2.5)):
         raise ValueError(f"{run_id}: capture settings or revision differ from the plan")
@@ -61,7 +64,7 @@ def audit(out: Path, job: dict, revision: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--campaign", choices=("v2", "v2b"), default="v2")
+    parser.add_argument("--campaign", choices=CAMPAIGNS, default="v2")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--run-id")
@@ -89,8 +92,10 @@ def main() -> int:
     out = run_root.parent
     plan = {"revision": revision["commit"], "journey_sha256": JOURNEY_HASHES,
             "redis_url": args.redis_url, "jobs": matrix}
-    if args.campaign == "v2b":
-        plan.update(campaign="augmented-v2b", sensor_perf_pages=SENSOR_PERF_PAGES)
+    if args.campaign != "v2":
+        plan.update(campaign=f"augmented-{args.campaign}", sensor_perf_pages=SENSOR_PERF_PAGES)
+    if args.campaign == "v2c":
+        plan["capture_armed_after_perf_setup"] = True
     if args.dry_run:
         if out.exists():
             raise ValueError("campaign path already exists; preserve it")
@@ -114,7 +119,7 @@ def main() -> int:
         if ({path.name for path in out.iterdir()} != expected
                 or {path.name for path in run_root.iterdir()} != ids):
             raise ValueError("unindexed or missing evidence; preserve and stop")
-        if any(entry != audit(out, job, plan["revision"])
+        if any(entry != audit(out, job, plan["revision"], campaign=args.campaign)
                for entry, job in zip(index, matrix)):
             raise ValueError("previous capture evidence changed; preserve and stop")
     else:
@@ -133,7 +138,7 @@ def main() -> int:
         subprocess.run(command_for(job, args, out) + sensor_options, cwd=ROOT,
                        stdout=log, stderr=subprocess.STDOUT, check=True,
                        env={**os.environ, "WAF_TELEMETRY_LIMIT": "100000"})
-    index.append(audit(out, job, plan["revision"]))
+    index.append(audit(out, job, plan["revision"], campaign=args.campaign))
     pending_index = index_path.with_suffix(".pending")
     with pending_index.open("x", encoding="utf-8") as handle:
         json.dump(index, handle, indent=2)

@@ -2835,3 +2835,9 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
   counters were zero, fresh joins were 100%, and accounting passed. The
   original 64-page setting was retained. No new fit/calibration campaign
   or freeze was started.
+- After explicit approval, declared `augmented-v2c` with the same ten
+  benign fitting/calibration jobs on the revised sensor, new `aug2c-*`
+  IDs and a separate root and artifact. Collection and freeze check the
+  archived sensor-arming marker without relaxing the zero-loss gate.
+  Added matrix parity, isolation and arming-marker tests. No measured
+  traffic started; Linux tests and no-traffic preflight are pending.

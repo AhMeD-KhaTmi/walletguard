@@ -314,3 +314,34 @@ smoke artifacts and the two interrupted campaigns remain separate under
 `eval/runs/`. This is a passing smoke on the revised startup path, not
 proof of the cause of the earlier losses. It is excluded from model splits.
 No further campaign is authorized here.
+
+### Approved replacement fit/calibration matrix: `augmented-v2c`
+
+The project owner reviewed the isolated smoke and approved a fresh benign
+campaign using the revised sensor. Its root is `eval/runs/augmented-v2c/`.
+Six fitting jobs precede four calibration jobs:
+
+| Role | Fresh run IDs | Seeds |
+|---|---|---|
+| Fit fixed | `aug2c-fit-fixed-r1` through `r3` | 1701–1703 |
+| Fit varied | `aug2c-fit-varied-r1` through `r3` | 1711–1713 |
+| Calibrate fixed | `aug2c-cal-fixed-r1` through `r2` | 1721–1722 |
+| Calibrate varied | `aug2c-cal-varied-r1` through `r2` | 1731–1732 |
+
+The recipes, journey hashes, user counts, durations, seeds, timeout,
+75-second warm-up and 64-page setting match v2b. The sensor incorporates the
+verified startup ordering change at `7e60746`. Every indexed run must record
+`capture_armed_after_perf_setup: true` and zero reported loss. The old
+campaigns and smoke runs are excluded in their entirety.
+
+Run focused VM tests and the collector's `--campaign v2c --dry-run` before
+using the dedicated idle VM DB0 for measured runs. Collect one job at a
+time, in table order. The first invalid or unindexed run stops the
+campaign. Preserve evidence, never retry a failed ID, and do not
+automatically replace this campaign again.
+
+Only after 10/10 valid runs, freeze from the same clean capture revision
+with `ml.freeze_conditional_v2 --campaign v2c`. The outputs are
+`ml/artifacts/model_conditional_v2c.joblib` and its JSON manifest. Commit
+both before opening held-out data. This approval covers benign fit and
+calibration only. Independent evaluation is a separate gate.
