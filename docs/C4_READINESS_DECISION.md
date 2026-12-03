@@ -1,5 +1,55 @@
 # C4 readiness decision — 2026-11-27
 
+## G4 entry review — 2026-12-03
+
+The frozen `joint-step-v1` candidate at `d5c695d` passed independent benign
+and kernel attribution checks. The offline fallback diagnostic also matched
+C3 on all 1,155 joined benign non-chat requests. The VM inventory found no
+eligible captures for the remaining independent spending-abuse and non-chat
+workload checks at this checkpoint. Ordinary C4 stays disabled and G4 is
+pending those two results.
+[Benign report](../eval/results/conditional-joint-step-v1-benign.json) ·
+[Kernel report](../eval/results/conditional-joint-step-v1-kernel.json) ·
+[Routing inventory](../eval/results/conditional-joint-step-v1-routing-inventory.json)
+
+Run `python scripts/check_g4_entry.py` to check the archived pass reports
+and see the two missing evidence items. When the held-out replay report is
+available, pass it with `--remaining-report`. The checker links the results
+to the frozen checkpoint and exact C3 artifact. A passing entry review clears
+the model prerequisite for IT-1–IT-6. Ordinary C4 requires acceptance of the
+integrated stack after those tests.
+
+The present qualification runtime loads the older compound policy.
+`joint-step-v1` needs the causal `prior_requested_tokens_60s` feature. The
+opt-in `WAF_OBSERVE_RESERVATION_HISTORY=1` collects this field for chat in
+sensor-backed C1 with ML off. It uses the same timestamp as the feature
+event, excludes requests at that exact timestamp, and expires observations
+at 60 seconds. The single-worker history is bounded by `max_events`. During
+warm-up, after a disruptive clock change, or when capacity has dropped
+in-window history, the feature is unavailable and the observation records
+`reservation_history_available=0`.
+
+The optional `WAF_SHADOW_MODEL_MANIFEST` points to the frozen joint-step-v1
+JSON manifest next to its model file. With reservation history enabled, the
+C1 scorer checks the manifest, candidate and C3 hashes at startup. It scores
+fresh supported chat with joint-step-v1 and selects pinned C3 for non-chat
+or unavailable context. The feature stream records `shadow_model`,
+`shadow_fallback_reason`, `shadow_score` and `shadow_flag`. Shadow flags
+are observational and do not enter the strike or enforcement decision.
+
+The [Ubuntu observe smoke](../eval/results/joint-step-v1-ubuntu-observe-smoke.json)
+loaded the exact artifacts and real eBPF sensor. It verified 85 augmented
+chat scores, 65 non-chat C3 scores and 15 reservation histories with zero
+mismatches. Live unavailable-chat fallback and enforcement backend checks
+still need evidence. Record the actual attach mode during joint testing.
+[Current runtime](../waf/qualification.py) ·
+[Observe-mode history](../waf/reservation_history.py) ·
+[Observe-mode routing](../waf/shadow_detector.py) ·
+[Offline feature derivation](../ml/reservation_history.py) ·
+[IT-1–IT-6](MASTER_PLAN.md#8-integration-acceptance-tests)
+
+## Earlier compound-policy diagnostics
+
 **Keep ordinary C4 disabled.** The compound policy's declared offline and live
 qualification checks now pass. This is an integration milestone, not acceptance
 of the original augmented-forest deliverable or the final benchmark.

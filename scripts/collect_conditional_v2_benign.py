@@ -1,4 +1,4 @@
-"""Preflight or collect one declared benign fit/calibration run for v2."""
+"""Preflight or collect a declared benign augmented-detector fit/calibration run."""
 
 from __future__ import annotations
 

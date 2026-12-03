@@ -82,6 +82,26 @@ def test_freeze_refuses_opened_test_directory_before_loading_fit(
         freeze.load_splits(root)
 
 
+def test_joint_campaign_uses_fresh_groups_and_refuses_held_out_data(tmp_path, monkeypatch):
+    campaign = freeze.JOINT_CAMPAIGN
+    historical = {job["seed"] for old in freeze.HISTORICAL_CAMPAIGNS
+                  for job in collect.jobs(old)}
+    jobs = collect.jobs(campaign)
+    assert len(jobs) == len({job["seed"] for job in jobs}) == 10
+    assert not historical.intersection(job["seed"] for job in jobs)
+    assert campaign in freeze.SUPERVISED_CAMPAIGNS
+
+    campaign_root = tmp_path / "augmented-joint-v1"
+    held_out = tmp_path / "augmented-joint-v1-kernel"
+    held_out.mkdir()
+    monkeypatch.setattr(freeze, "JOINT_RUNS", campaign_root)
+    monkeypatch.setattr(freeze, "JOINT_HELD_OUT", (held_out,))
+    monkeypatch.setattr(freeze, "load_group",
+                        lambda *args: pytest.fail("fit data must not be opened"))
+    with pytest.raises(freeze.FreezeV2Error, match="independent capture path already exists"):
+        freeze.load_splits(campaign_root / "runs", campaign=campaign)
+
+
 def test_freeze_refuses_wrong_root_without_loading_any_data(
         tmp_path, monkeypatch):
     root = tmp_path / "augmented-v2" / "runs"

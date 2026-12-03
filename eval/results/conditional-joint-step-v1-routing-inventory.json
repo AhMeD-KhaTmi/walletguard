@@ -1,0 +1,47 @@
+{
+  "candidate_manifests": [],
+  "checkpoint_verified": true,
+  "fixture_check": {
+    "c3_flagged_rows": 4,
+    "decision_mismatches": 0,
+    "fixture_rows": 6
+  },
+  "recorded_benign_nonchat_parity": [
+    {
+      "joined": 200,
+      "mismatches": 0,
+      "nonchat_attempts": 200,
+      "run_id": "augjointstep1-test-fixed-r1"
+    },
+    {
+      "joined": 200,
+      "mismatches": 0,
+      "nonchat_attempts": 200,
+      "run_id": "augjointstep1-test-fixed-r2"
+    },
+    {
+      "joined": 200,
+      "mismatches": 0,
+      "nonchat_attempts": 200,
+      "run_id": "augjointstep1-test-fixed-r3"
+    },
+    {
+      "joined": 185,
+      "mismatches": 0,
+      "nonchat_attempts": 185,
+      "run_id": "augjointstep1-test-varied-r1"
+    },
+    {
+      "joined": 185,
+      "mismatches": 0,
+      "nonchat_attempts": 185,
+      "run_id": "augjointstep1-test-varied-r2"
+    },
+    {
+      "joined": 185,
+      "mismatches": 0,
+      "nonchat_attempts": 185,
+      "run_id": "augjointstep1-test-varied-r3"
+    }
+  ]
+}

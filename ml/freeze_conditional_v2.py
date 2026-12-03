@@ -20,6 +20,7 @@ from eval import manifest as manifest_mod
 from ml.conditional_spending import INPUTS, ConditionalSpendingScorer
 from ml.evaluate_conditional import BENIGN_JOURNEYS, load_test_run
 from ml.freeze_conditional import dataset_digest, dependency_versions, sha256_file
+from ml.joint_spending import MODEL_FEATURES, TRANSFORM, JointSpendingScorer
 from scripts.audit_conditional_accounting import audit_run
 from waf.features import FEATURE_VERSION
 
@@ -48,15 +49,26 @@ ARMED_RUNS_ROOT = ROOT / "eval/runs/augmented-v2c/runs"
 ARMED_ARTIFACT = ROOT / "ml/artifacts/model_conditional_v2c.joblib"
 RECOVERED_RUNS_ROOT = ROOT / "eval/runs/augmented-v2d/runs"
 RECOVERED_ARTIFACT = ROOT / "ml/artifacts/model_conditional_v2d.joblib"
-CAMPAIGNS = ("v2", "v2b", "v2c", "v2d")
-SUPERVISED_CAMPAIGNS = frozenset({"v2c", "v2d"})
+JOINT_CAMPAIGN = "joint-v1"
+JOINT_RUNS = ROOT / "eval/runs/augmented-joint-v1"
+JOINT_ARTIFACT = ROOT / "ml/artifacts/model_conditional_joint_v1.joblib"
+JOINT_HELD_OUT = tuple(JOINT_RUNS.with_name(f"{JOINT_RUNS.name}-{role}")
+                       for role in ("test", "kernel", "fallback"))
+HISTORICAL_CAMPAIGNS = ("v2", "v2b", "v2c", "v2d")
+CAMPAIGNS = (*HISTORICAL_CAMPAIGNS, JOINT_CAMPAIGN)
+SUPERVISED_CAMPAIGNS = frozenset({"v2c", "v2d", JOINT_CAMPAIGN})
 CAMPAIGN_SPLITS = {
     campaign: {
         role: tuple((run_id.replace("aug2-", f"aug{campaign[1:]}-", 1), seed, journey)
                     for run_id, seed, journey in entries)
         for role, entries in SPLITS.items()
     }
-    for campaign in CAMPAIGNS
+    for campaign in HISTORICAL_CAMPAIGNS
+}
+CAMPAIGN_SPLITS[JOINT_CAMPAIGN] = {
+    role: tuple((run_id.replace("aug2-", "augjoint1-", 1), seed + 7700, journey)
+                for run_id, seed, journey in entries)
+    for role, entries in SPLITS.items()
 }
 
 
@@ -69,6 +81,8 @@ def campaign_settings(campaign: str) -> tuple[Path, Path, dict]:
         return ARMED_RUNS_ROOT, ARMED_ARTIFACT, CAMPAIGN_SPLITS[campaign]
     if campaign == "v2d":
         return RECOVERED_RUNS_ROOT, RECOVERED_ARTIFACT, CAMPAIGN_SPLITS[campaign]
+    if campaign == JOINT_CAMPAIGN:
+        return JOINT_RUNS / "runs", JOINT_ARTIFACT, CAMPAIGN_SPLITS[campaign]
     raise ValueError(f"unknown benign campaign {campaign!r}")
 
 
@@ -149,6 +163,8 @@ def load_splits(runs: Path, *, campaign: str = "v2") -> dict[str, list[dict]]:
     run_root, _, splits = campaign_settings(campaign)
     if runs.resolve() != run_root.resolve():
         raise FreezeV2Error(f"{campaign} freeze requires the new augmented-{campaign} run root")
+    if campaign == JOINT_CAMPAIGN and any(path.exists() for path in JOINT_HELD_OUT):
+        raise FreezeV2Error("independent capture path already exists; freeze must precede testing")
     # Even *presence* of test data makes a prospective freeze too late.
     observed = {path.name for path in runs.iterdir()}
     if any(name.startswith(("aug2-test-", "aug2b-test-", "aug2c-test-", "aug2d-test-"))
@@ -213,7 +229,8 @@ def main() -> int:
         raise FreezeV2Error("freeze requires the clean capture revision")
     fitting = [row for group in groups["fit"] for row in group["rows"]]
     calibration = [row for group in groups["calibration"] for row in group["rows"]]
-    model = ConditionalSpendingScorer.fit(fitting, calibration)
+    scorer = JointSpendingScorer if args.campaign == JOINT_CAMPAIGN else ConditionalSpendingScorer
+    model = scorer.fit(fitting, calibration)
 
     # No test archive has been opened. This artifact and manifest must be
     # committed before any independent test run is collected.
@@ -256,6 +273,15 @@ def main() -> int:
     }
     if args.campaign != "v2":
         report["campaign"] = f"augmented-{args.campaign}"
+    if args.campaign == JOINT_CAMPAIGN:
+        report["estimator"].update(transform=TRANSFORM, features=list(MODEL_FEATURES))
+        report["scorer_source_sha256"] = sha256_file(ROOT / "ml/joint_spending.py")
+        report["transform_parameters"] = {
+            "scales_by_step": {step: scale.tolist() for step, scale in model.scales.items()},
+            "floors_by_step": {step: floor.tolist() for step, floor in model.floors.items()},
+            "log_spending_ceiling": model.spending_ceiling,
+            "kernel_mask": "benign-fitting median normalized accepts per step",
+        }
     manifest_out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
                             encoding="utf-8")
     print(f"FROZEN {out} sha256={report['model_sha256']} threshold={model.threshold}")

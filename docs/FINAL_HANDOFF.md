@@ -6,8 +6,9 @@ reviewer’s sign-off nor evidence that a technical gate passed.
 
 **Submission status:** The application and C2/C3 comparisons are documented.
 The final seven-run sensor-backed C1 evaluation completed and was verified.
-The trained augmented candidate failed independent acceptance. Ordinary C4
-remains disabled, and the final matched C0–C4 benchmark was not run.
+Joint-step-v1 passed the independent benign and kernel attribution gates.
+Two independent workload checks remain open. Ordinary C4 remains disabled
+and the final matched C0–C4 benchmark is pending.
 
 | Deliverable | Status | Evidence |
 |---|---|---|
@@ -25,6 +26,63 @@ The four v5 reports were published in `00fcf4f`. The raw v5 captures remain on
 the VM under `~/walletguard-audit-d54bc9f/eval/runs/conditional-followup-v5/`.
 The older application campaign's raw archive has a separate location and
 checksum in its report. Keep the campaigns separate in the submission.
+
+The [joint spending and transport candidate](JOINT_AUGMENTED_MODEL_PROTOCOL.md)
+completed ten fresh benign fitting and calibration runs and was frozen on the
+VM. The artifact and manifest were committed together at `e649fdb`. Eight
+independent captures validated. The kernel attribution gate passed and the
+benign gate failed, so joint-v1 did not qualify. Ordinary C4 stays disabled.
+The [kernel report](../eval/results/conditional-joint-v1-kernel.json) records
+155/160 churn flag changes and zero control changes. The
+[benign report](../eval/results/conditional-joint-v1-benign.json) records
+38/295 one-step flags against the 10% per-group limit.
+
+The [one-step calibration follow-up](JOINT_STEP_CALIBRATION_PROTOCOL.md) was
+frozen at `d5c695d`. It recorded 0/296 flags in the fresh varied one-step
+cohort and passed the matched kernel check. Independent spending-abuse and
+C3 fallback checks remain open for this artifact. See the
+[freeze manifest](../eval/results/conditional-joint-step-v1-manifest.json),
+[benign report](../eval/results/conditional-joint-step-v1-benign.json), and
+[kernel report](../eval/results/conditional-joint-step-v1-kernel.json).
+The [offline routing check](../eval/results/conditional-joint-step-v1-routing-inventory.json)
+matched C3 on all 1,155 recorded benign non-chat requests. The VM inventory
+found no eligible independent workload captures for the outstanding gates.
+The [Ubuntu observe smoke](../eval/results/joint-step-v1-ubuntu-observe-smoke.json)
+passed with the real sensor, exact frozen artifacts, and 150 successful benign
+requests. Enforcement remained disabled.
+
+Use the existing C0/C2/C3 demo for the first rehearsal.
+
+### Member B verification
+
+From the repository root, install `requirements.txt` in the project virtual
+environment and run the local routing and safety checks.
+
+```bash
+python -m pytest -q tests/test_live_reservation_history.py tests/test_reservation_history.py tests/test_shadow_detector.py tests/test_scoring_queue.py
+python scripts/check_g4_entry.py
+```
+
+The entry check currently reports passed benign and kernel gates and missing
+spending and fallback evidence. Use the
+[offline checker](../scripts/check_joint_step_offline.py) for approved saved
+evidence. Run `python -m scripts.check_joint_step_offline --fixtures` for the
+local C3 routing fixtures.
+
+To reproduce the benign observe smoke on Ubuntu, use the project’s existing
+Linux lab environment. Keep the VM-exported
+`model_conditional_joint_step_v1.joblib` and its exact JSON manifest together.
+The archived [manifest](../eval/results/conditional-joint-step-v1-manifest.json)
+records the binary checksum. Member A's VM checkout
+`~/walletguard-joint-step-v1-run` retains the frozen files.
+
+```bash
+bash scripts/run_g4_observe.sh /path/to/model_conditional_joint_step_v1.json
+```
+
+The launcher uses a dedicated loopback Redis instance and alternate lab API
+and mock ports. It writes new evidence under `eval/runs/` and runs only the
+benign fixed journey in C1 observe mode.
 
 ### G4 evidence still to recover
 
@@ -94,8 +152,11 @@ does not capture a fresh live run or show C4 enforcement.
 
 ## Before submitting
 
-- Rehearse the 20-slide walkthrough and check playback in the
-  presentation environment. Record the live demo if required by the rubric.
+- Rehearse the 20-slide walkthrough with the current C0/C2/C3 prototype.
+  Time the walkthrough and practice switching from the live provider to the mock.
+- Rehearse again with the submission revision on the presentation machine.
+  Confirm the backup video's picture and audio, and note the revision,
+  presenters, runtime, and any follow-up in the project journal.
 - Submit the feature branch, this handoff, the HTML deck and the backup
   video. Preserve the VM raw archives.
 - Report C4 and G5 as open. The v2d candidate failed the independent kernel

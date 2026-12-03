@@ -21,6 +21,8 @@ class Config:
     enable_honeypot: bool = True
     enable_ml: bool = False
     use_ebpf_signals: bool = False
+    observe_reservation_history: bool = False
+    shadow_model_manifest: str = ""
     c4_qualify: bool = False
     c4_qualification_manifest: str = ""
     c4_eval_retry_s: float = .5
@@ -67,6 +69,12 @@ class Config:
     })
 
     def __post_init__(self):
+        if self.shadow_model_manifest and not self.observe_reservation_history:
+            raise ValueError("shadow detector requires observe-only reservation history")
+        if self.observe_reservation_history and (
+            self.mode != "observe" or not self.use_ebpf_signals or self.enable_ml
+        ):
+            raise ValueError("reservation history requires sensor-backed observe mode with ML off")
         for name, maximum in (("sensor_ip_max_age_ms", 3000), ("sensor_host_max_age_ms", 5000),
                               ("sensor_read_timeout_ms", 1000)):
             if type(getattr(self, name)) is not int or not 0 < getattr(self, name) <= maximum:
@@ -116,6 +124,8 @@ class Config:
             enable_honeypot=flag("WAF_HONEYPOT", "1"),
             enable_ml=flag("WAF_ML", "0"),
             use_ebpf_signals=flag("WAF_EBPF_SIGNALS", "0"),
+            observe_reservation_history=flag("WAF_OBSERVE_RESERVATION_HISTORY", "0"),
+            shadow_model_manifest=os.getenv("WAF_SHADOW_MODEL_MANIFEST", ""),
             c4_qualify=flag("WAF_C4_QUALIFY", "0"),
             c4_qualification_manifest=os.getenv("WAF_C4_QUALIFICATION_MANIFEST", ""),
             sensor_read_timeout_ms=int(os.getenv("WAF_SENSOR_READ_TIMEOUT_MS", "100")),

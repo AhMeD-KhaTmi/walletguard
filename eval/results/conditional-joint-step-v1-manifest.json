@@ -1,0 +1,51 @@
+{
+  "c3_sha256": "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3",
+  "calibration_percentile": 0.5,
+  "calibration_runs": [
+    "augjointstep1-cal-varied-r1",
+    "augjointstep1-cal-varied-r2",
+    "augjointstep1-cal-varied-r3",
+    "augjointstep1-cal-varied-r4"
+  ],
+  "calibrator_sha256": "8e03d4b51ff9e93aa95583b298bc76a7d87902f014548b59bed614cbf454f6be",
+  "code_revision": {
+    "commit": "0892508f87d64c97512aa82981325c8266f741d3",
+    "dirty": false,
+    "status": "ok"
+  },
+  "dataset_sha256": "47df6d8cbf14617a515c07e6a74217f4f536d5b95f26e0ab80cb1a8af9eb69b0",
+  "feature_version": 3,
+  "input_order": [
+    "agent_steps",
+    "task_token_budget",
+    "prior_requested_tokens_60s",
+    "req_10s",
+    "ebpf_conn_rate_10s"
+  ],
+  "inputs": [
+    "agent_steps",
+    "task_token_budget",
+    "prior_requested_tokens_60s",
+    "req_10s",
+    "ebpf_conn_rate_10s"
+  ],
+  "model_file": "model_conditional_joint_step_v1.joblib",
+  "model_sha256": "10e6d6c7191c919153d961c617a32392fe51732d6aabfeebb2e7bf5bfb16305a",
+  "one_step_calibration_rows": 385,
+  "one_step_threshold": -0.7216334402171458,
+  "original_threshold": -0.6682571643469567,
+  "parent_commit": "e649fdb1548d55a7bbf0f97bd3f1f92d22fa7bd6",
+  "parent_manifest_sha256": "a561ea783c6029a7c1442f8185f1de5ca2a3abe1600b77a10e8822594c94a7de",
+  "parent_model_sha256": "9c6a04351fdd6a7a4828c15460430ada00351284a929d10a6337bf8fb13ba026",
+  "runner_sha256": "0c8e7592bcaf12c630bf0e3bb7fbfd7137c2db1d16065508ca0da235115b12c1",
+  "schema": "p20-conditional-model",
+  "schema_version": 3,
+  "software": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "python": "3.12.3",
+    "scikit-learn": "1.9.1"
+  },
+  "threshold": 0.0
+}

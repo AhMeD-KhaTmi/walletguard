@@ -1,4 +1,4 @@
-"""Score the predeclared independent augmented-v2/v2d test groups.
+"""Score fresh, predeclared independent augmented-model test groups.
 
 No v1-v5 rows may enter this evaluator. The varied-benign acceptance is
 separate from fixed-benign diagnostics; kernel and non-chat probes have their
@@ -23,8 +23,9 @@ from ml.evaluate_conditional import (
     C3_DEFAULT, Scorer, acceptance, aggregate_metrics, load_test_run,
     sha256_file, summarize, timed, verify_frozen,
 )
-from ml.freeze_conditional_v2 import (ARTIFACT, RUNS_ROOT, SPLITS,
+from ml.freeze_conditional_v2 import (ARTIFACT, JOINT_CAMPAIGN, JOINT_RUNS, RUNS_ROOT, SPLITS,
                                       campaign_settings)
+from ml.joint_spending import MODEL_FEATURES, TRANSFORM
 
 C3_SHA256 = "1eb84211004b6abe42cd2b8ec03e4b06b8504884ad0a8b9c1ca81ce2f55829e3"
 TESTS = (
@@ -48,15 +49,29 @@ CAMPAIGN_TESTS = {
         ("aug2d-test-dow-pace-1_0", 1792, "dow", None, 1.0),
         ("aug2d-test-dow-pace-2_0", 1793, "dow", None, 2.0),
     ),
+    JOINT_CAMPAIGN: (
+        *[(f"augjoint1-test-fixed-r{i}", 9440 + i, "benign", "fixed-v1", None)
+          for i in (1, 2, 3)],
+        *[(f"augjoint1-test-varied-r{i}", 9450 + i, "benign", "varied-v1", None)
+          for i in (1, 2, 3)],
+        ("augjoint1-test-dow-pace-0_5", 9461, "dow", None, 0.5),
+        ("augjoint1-test-dow-pace-1_0", 9462, "dow", None, 1.0),
+        ("augjoint1-test-dow-pace-2_0", 9463, "dow", None, 2.0),
+    ),
 }
 CAMPAIGN_REPORTS = {
     "v2": REPORT,
     "v2d": ROOT / "eval/results/conditional-v2d-independent.json",
+    JOINT_CAMPAIGN: ROOT / "eval/results/conditional-joint-v1-independent.json",
 }
 CAMPAIGN_TEST_ROOTS = {
     "v2": RUNS_ROOT,
     "v2d": ROOT / "eval/runs/augmented-v2d-test/runs",
+    JOINT_CAMPAIGN: JOINT_RUNS.with_name(f"{JOINT_RUNS.name}-test") / "runs",
 }
+SCORER_PATHS = ("ml/conditional_spending.py", "ml/reservation_history.py",
+                "scripts/augmented_data.py", "waf/features.py")
+JOINT_SCORER_PATH = "ml/joint_spending.py"
 
 
 def campaign_paths(campaign: str = "v2") -> tuple[Path, Path, dict, tuple, Path]:
@@ -117,6 +132,13 @@ def validate_model_manifest(manifest: dict, campaign: str = "v2") -> None:
     fit_ids = {run_id for run_ids in expected.values() for run_id in run_ids}
     if fit_ids & {run_id for run_id, *_ in CAMPAIGN_TESTS[campaign]}:
         raise V2EvaluationError("fit/calibration and test identities overlap")
+    if campaign == JOINT_CAMPAIGN:
+        estimator = manifest.get("estimator") or {}
+        if (manifest.get("campaign") != f"augmented-{campaign}"
+                or estimator.get("transform") != TRANSFORM
+                or estimator.get("features") != list(MODEL_FEATURES)
+                or manifest.get("scorer_source_sha256") != sha256_file(ROOT / JOINT_SCORER_PATH)):
+            raise V2EvaluationError("joint scorer or model inputs differ from the freeze")
 
 
 def preflight(runs: Path, model: Path, report: Path,
@@ -151,10 +173,10 @@ def preflight(runs: Path, model: Path, report: Path,
     if revision.get("dirty") is not False:
         raise V2EvaluationError("scoring checkout is dirty")
     freeze_revision = model_manifest["code_revision"]["commit"]
+    scorer_paths = (SCORER_PATHS + (JOINT_SCORER_PATH,)
+                    if campaign == JOINT_CAMPAIGN else SCORER_PATHS)
     check = subprocess.run(
-        ["git", "diff", "--quiet", freeze_revision, revision["commit"], "--",
-         "ml/conditional_spending.py", "ml/reservation_history.py",
-         "scripts/augmented_data.py", "waf/features.py"],
+        ["git", "diff", "--quiet", freeze_revision, revision["commit"], "--", *scorer_paths],
         cwd=ROOT)
     if check.returncode:
         raise V2EvaluationError("frozen model inputs/scorer changed before scoring")
@@ -176,9 +198,7 @@ def preflight(runs: Path, model: Path, report: Path,
         raise V2EvaluationError("capture/freeze revision mismatch needs explicit approval")
     if capture_revision != freeze_revision:
         check = subprocess.run(
-            ["git", "diff", "--quiet", freeze_revision, capture_revision, "--",
-             "ml/conditional_spending.py", "ml/reservation_history.py",
-             "scripts/augmented_data.py", "waf/features.py"],
+            ["git", "diff", "--quiet", freeze_revision, capture_revision, "--", *scorer_paths],
             cwd=ROOT)
         if check.returncode:
             raise V2EvaluationError("frozen model inputs/scorer changed during collection")
@@ -189,7 +209,8 @@ def score(runs: Path, model, c3, manifest: dict, capture_revision: str,
           campaign: str = "v2") -> dict:
     """Load each new labeled test once; keep fixed and varied denominators apart."""
     _, _, _, tests, _ = campaign_paths(campaign)
-    prefix = "aug2d-test-" if campaign == "v2d" else "aug2-test-"
+    fixed_ids = {run_id for run_id, _, _, journey, _ in tests if journey == "fixed-v1"}
+    varied_ids = {run_id for run_id, _, _, journey, _ in tests if journey == "varied-v1"}
     records = []
     run_reports = []
     for expected in tests:
@@ -224,10 +245,8 @@ def score(runs: Path, model, c3, manifest: dict, capture_revision: str,
             "feature_sha256": sha256_file(runs / run_id / "features.jsonl"),
             "join_quality": run["quality"],
         })
-    varied = [row for row in records
-              if row["run"]["run_id"].startswith(f"{prefix}varied-")]
-    fixed = [row for row in records
-             if row["run"]["run_id"].startswith(f"{prefix}fixed-")]
+    varied = [row for row in records if row["run"]["run_id"] in varied_ids]
+    fixed = [row for row in records if row["run"]["run_id"] in fixed_ids]
     attacks = [row for row in records if row["run"]["workload"] == "dow"]
     groups = summarize([*varied, *attacks])
     checks = acceptance(groups)

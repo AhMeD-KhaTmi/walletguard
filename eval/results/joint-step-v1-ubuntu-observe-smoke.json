@@ -1,0 +1,12 @@
+{
+  "joint_step_rows": 85,
+  "nonchat_c3_rows": 65,
+  "chat_context_fallback_rows": 0,
+  "history_parity_rows": 15,
+  "decision_mismatches": 0,
+  "run_id": "g4-observe-ZwDsPvHR",
+  "observe_mode": true,
+  "enforcement_enabled": false,
+  "measured_benign_requests": 150,
+  "shadow_smoke_passed": true
+}

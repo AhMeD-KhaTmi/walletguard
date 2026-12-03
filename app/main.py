@@ -44,6 +44,9 @@ def create_app(settings: Settings | None = None, waf_config: Config | None = Non
     if policy.use_ebpf_signals and not policy.c4_qualify and (policy.mode != "observe" or policy.enable_ml):
         raise ValueError("eBPF enforcement/model integration is pending; sensor collection requires observe mode with ML off")
     runtime = State(policy)
+    if policy.shadow_model_manifest:
+        from waf.shadow_detector import ShadowDetector
+        runtime.shadow_detector = ShadowDetector.load(policy.shadow_model_manifest, policy)
     if policy.enable_ml and policy.mode != "off":
         from waf.scoring import Scorer
         runtime.scorer = Scorer(policy.model_path)

@@ -2965,3 +2965,274 @@ IT-1–IT-6. Current acceptance failures must remain visible until fresh tests p
 - Added `scripts/check_live_defense.py` for a fresh Windows-side check of both
   FreeLLMAPI demo ports. It checks ordinary sign-in and catalogue access, then
   matches C3's budget denial to its new request ID in dashboard evidence.
+
+### 2026-12-02 — prepare the joint augmented detector
+
+- Added the [prospective joint model protocol](JOINT_AUGMENTED_MODEL_PROTOCOL.md)
+  and `ml/joint_spending.py`. The new offline IsolationForest learns separate
+  reservation and accepted-connection inputs. The paired ablation uses the
+  benign fitting reference for the connection input while holding spending fixed.
+- Extended the existing supervised benign collector and freezer with ten
+  fresh `joint-v1` fit/calibration groups and separate artifact/capture paths.
+  Extended the offline evaluator with nine distinct holdout IDs and a joint
+  scorer hash check. C3, v2d, prior reports, WAF defaults, and Member A's source
+  files retain their existing revisions.
+- Corrected the team checklist to reflect the delivered kernel components and
+  completed observe-mode data collection. Updated the deadline handoff with
+  the current C0/C2/C3 rehearsal and final playback checks.
+- Python compilation and `git diff --check` passed. The focused local suite
+  passed 57 tests with only the project's pytest asyncio plugin enabled.
+  Initial runs hit Windows DLL load errors during collection. Synthetic tests
+  cover the joint forest, a joblib round trip, kernel masking, and freeze
+  and holdout provenance.
+- The Ubuntu VM responded to SSH but rejected authentication. No traffic was
+  started and no candidate artifact was fitted or frozen. Review the new
+  declaration and restore VM access before running the benign preflight.
+
+### 2026-12-02 — Ubuntu preflight passed
+
+- The owner ran the uploaded dry-run bundle in a separate Ubuntu checkout
+  using the existing Python 3.12.3 environment. The original demo checkout
+  contained local changes and was left in place.
+- The supplied terminal log records **57 focused tests passed** and all
+  **10/10** declared benign fitting/calibration preflights completed. The
+  Git line-ending messages were warnings and the run completed.
+- The preflight started no workloads and reset no state. No sensor data
+  were captured and no model was fitted or frozen. The experiment
+  declaration awaits explicit owner approval before measured capture.
+
+- The owner subsequently approved `joint-v1`. The benign capture launcher
+  targets the isolated preflight checkout, uses only the declared fitting
+  and calibration jobs, stops on the first failed capture, and freezes
+  only after all ten runs validate. Automated SSH still requires interactive
+  authentication. Capture and freeze remain pending.
+
+### 2026-12-02 — joint-v1 fit and freeze completed on Ubuntu
+
+- The owner's VM log records all ten runs as valid: six fresh benign fitting
+  runs and four fresh benign calibration runs. Capture revision
+  `d986a7611ff1ceabeb4589c22fc014d442cd143b`.
+- The freezer reported threshold `-0.6682571643469567` and model SHA-256
+  `9c6a04351fdd6a7a4828c15460430ada00351284a929d10a6337bf8fb13ba026`.
+  The model and adjacent manifest are in `ml/artifacts/` in the isolated VM
+  checkout. The campaign index and raw evidence are in
+  `eval/runs/augmented-joint-v1/` in that same checkout.
+- Commit the exact model and manifest in the VM checkout before any independent
+  capture. The commit and the independent acceptance results remain pending.
+
+### 2026-12-02 — joint-v1 artifact checkpoint and diagnostics prepared
+
+- The owner verified the model SHA-256 on the VM and committed the model and
+  manifest together at `e649fdb1548d55a7bbf0f97bd3f1f92d22fa7bd6`. The checkpoint
+  contains the artifact bytes required by the independent evaluator.
+- Prepared an external VM launcher for the six declared benign tests and the
+  two arms of the controlled kernel test. It checks the checkpoint and artifact
+  hashes, runs only the benign diagnostics, validates captures with the existing
+  audits, and writes individual diagnostic reports in the test and kernel roots.
+  It does not change the checkpoint or the previous campaign.
+
+### 2026-12-03 — joint-v1 kernel attribution passed and benign gate failed
+
+- The owner supplied the VM output for the frozen `e649fdb` checkpoint. All
+  eight captures validated, including three fixed benign runs, three varied
+  benign runs and both controlled kernel arms.
+- The benign report returned `benign_checks_passed=False`. The kernel report
+  returned `qualifying_flag_flip_observed=True`, which requires matched
+  context and windows, a mask-dependent flag change with measured connection
+  uplift, and zero control flag changes.
+- The VM retains the reports under `eval/runs/augmented-joint-v1-test/` and
+  `eval/runs/augmented-joint-v1-kernel/` as `diagnostic-report.json`. The
+  terminal output did not include the detailed counts or failed benign
+  subchecks. Retrieve the existing reports for read-only analysis.
+- Joint-v1 did not qualify. Leave the frozen model, opened cohorts and raw
+  evidence intact. The spending-abuse and fallback checks remain unmeasured
+  for this candidate. C4 stays disabled and G4/G5 remain open.
+
+### 2026-12-03 — joint-v1 reports verified and retained
+
+- The [benign report](../eval/results/conditional-joint-v1-benign.json) and
+  [kernel report](../eval/results/conditional-joint-v1-kernel.json) were copied
+  byte-for-byte from the downloaded reports. Both record the expected capture
+  revision, frozen model, manifest, C3 and runner hashes. The runner hash
+  also matches the local launcher.
+- On varied benign traffic, joint-v1 flagged **38/1,114 (3.41%)**, compared
+  with C3's **585/1,114 (52.51%)**. The only failed benign check was the
+  one-step group at **38/295 (12.88%)**, above the **10%** per-group limit.
+  All one-step flags disappeared when the kernel input was masked. Their
+  per-run counts were **14/95**, **24/100** and **0/100**. Joint-v1 flagged
+  **0/810** fixed benign chats.
+- The controlled kernel test matched **160** rows with no context or window
+  mismatches. Mean connections per 10 seconds rose from **0.125** to
+  **11.1875**. Masking changed **155/160** flags in the churn arm and **0/160**
+  in control. The model demonstrated kernel sensitivity. The benign gate
+  still prevents qualification, and the opened data remain out of tuning.
+
+### 2026-12-03 — one-step threshold follow-up prepared
+
+- The owner approved a new [one-step calibration experiment](JOINT_STEP_CALIBRATION_PROTOCOL.md).
+  It reuses the committed joint-v1 forest and higher-step cutoffs. Four fresh
+  varied-benign runs determine the one-step cutoff. The new artifact and manifest
+  must be committed before the fresh benign holdout. The matched kernel holdout
+  follows only if the new model passes the benign gate.
+- Added the offline calibrator, tests, and a VM launcher that creates a separate
+  checkout from the verified parent commit. No prior raw observations are read
+  and no measured captures have started for this experiment.
+- Both focused calibrator tests passed locally. Python and Bash syntax checks
+  passed, and the VM bundle contains the launcher, protocol, scorer, experiment
+  driver and tests. The VM SSH endpoint still requires interactive authentication.
+- The first VM launch stopped during archive extraction because the launcher
+  passed two stray `+` arguments to tar. Fixed the argument list and verified
+  extraction by executing the launcher from the replacement archive locally.
+  The replacement uses a new VM checkout path. The first attempt did not
+  reach measured capture.
+
+### 2026-12-03 — joint-step-v1 passed benign and kernel checks
+
+- The owner supplied the VM output. All 32 focused tests passed, all four
+  fresh calibration captures validated, and the calibrated one-step cutoff
+  was `-0.7216334402171458`. The new binary SHA-256 is
+  `10e6d6c7191c919153d961c617a32392fe51732d6aabfeebb2e7bf5bfb16305a`.
+- The model and manifest were committed at
+  `d5c695d2691caf670f64263c52283805b11afd7e` before held-out capture. All six
+  fresh benign runs and both kernel arms validated. The varied one-step
+  cohort recorded **0/296** flags. The summary reports
+  `benign_checks_passed=True` and `qualifying_flag_flip_observed=True`.
+- The frozen manifest and both diagnostic reports are retained on the VM
+  in the `walletguard-joint-step-v1-run` checkout. Their detailed contents
+  are pending local archival and review. The spending-abuse and C3 fallback
+  checks remain open for this exact candidate. Keep ordinary C4 disabled.
+
+### 2026-12-03 — joint-step-v1 reports verified and retained
+
+- Archived the [freeze manifest](../eval/results/conditional-joint-step-v1-manifest.json),
+  [benign report](../eval/results/conditional-joint-step-v1-benign.json), and
+  [kernel report](../eval/results/conditional-joint-step-v1-kernel.json) byte
+  for byte. The report hashes agree on the frozen model, manifest, C3 baseline
+  and source provenance. The runner and calibrator hashes match the local files.
+- The cutoff used 385 fresh one-step calibration rows. The fresh holdouts
+  yielded **0/296** one-step flags, **0/1,118** varied-benign flags
+  versus **585/1,118** for C3, and **0/810** fixed-benign flags.
+- The kernel comparison matched **160** rows, with zero context or window
+  mismatches. Masking changed **155/160** churn flags and **0/160** control
+  flags. The changed-request IDs are disjoint from the earlier joint-v1 report.
+  These checks advance the frozen artifact to the remaining independent gates.
+
+### 2026-12-03 — pre-G4 evidence and fallback routing check
+
+- Ran a local offline routing check against the hash-pinned C3 model. On six
+  synthetic login and catalogue feature rows, the proposed fallback selected
+  C3 for every row and matched all six direct C3 decisions, four of which
+  were flags. See the [fixture report](../eval/results/conditional-joint-step-v1-routing-fixtures.json).
+- The local workspace has the joint-step-v1 manifest and the benign and kernel
+  reports. It contains no eligible spending-abuse or non-chat fallback captures
+  for that checkpoint. Its frozen binary and remaining raw artifacts are on
+  the VM. Noninteractive SSH reached authentication but was rejected.
+- Prepared a read-only VM checker that verifies the exact artifact and can
+  score predeclared archived traces or check C3 parity on saved non-chat rows
+  from the benign campaign. The fixture check does not close independent
+  fallback acceptance or prove live fallback. Both qualification gates and
+  G4 remain open.
+
+### 2026-12-03 — verified VM benign fallback parity
+
+- The owner ran the read-only checker on the VM. The checker verified the
+  exact committed model and manifest at `d5c695d`. All **1,155/1,155**
+  benign non-chat attempts joined to features from six archived holdout runs.
+  Offline fallback reproduced all pinned C3 decisions, with zero mismatches.
+- The checker found zero spending-abuse or declared non-chat fallback workload
+  manifests at this checkpoint in the experiment checkout's run tree. Preserve
+  the historical reports and leave both independent workload gates open.
+  Ordinary C4 and G4 remain pending.
+- Archived the [owner-supplied VM output](../eval/results/conditional-joint-step-v1-routing-inventory.json).
+
+### 2026-12-03 — exact-candidate G4 entry audit
+
+- Added a read-only [entry checker](../scripts/check_g4_entry.py) for the
+  archived joint-step-v1 reports. It verifies checkpoint and comparator
+  provenance and requires both outstanding workload checks before G4 entry.
+- The qualification runtime still uses the earlier compound policy. The
+  [readiness review](C4_READINESS_DECISION.md#g4-entry-review--2026-12-03) records
+  the live reservation-history feature and exact-candidate routing needed
+  during G4. No enforcement settings changed.
+
+### 2026-12-03 — prepare causal reservation observations for G4
+
+- Added a bounded per-source history to the actual ASGI observe path behind
+  the opt-in `WAF_OBSERVE_RESERVATION_HISTORY` setting. It accepts
+  sensor-backed C1 with ML off, uses the feature event timestamp, excludes
+  same-timestamp requests and expires observations at 60 seconds.
+- The history is local to one worker. Warm-up, clock rollback and eviction
+  of in-window history mark the feature unavailable. There are no new Redis
+  keys. Ordinary C4 stays disabled and both independent workload reports
+  are still required.
+- All 11 reservation-history tests passed, including two in-process ASGI
+  cases with fake Redis that verify opt-in and default-off telemetry. The
+  G4 entry checker still reports the two independent workload gates missing.
+
+### 2026-12-03 — Member A confirmed the missing G4 entry evidence
+
+- Member A confirmed that the three independent spending-abuse pace runs and
+  the two independent non-chat fallback runs were never collected for
+  `joint-step-v1` at `d5c695d`. There are no run folders to recover.
+- The completed campaign contains four calibration runs, six benign holdout
+  runs, and two kernel comparison runs. Keep their evidence and the frozen
+  checkpoint. The G4 entry checker must continue to show both independent
+  workload gates as missing until eligible evidence is assessed or the
+  project’s acceptance scope is formally revised.
+
+### 2026-12-03 — wire the frozen candidate into observe mode
+
+- Confirmed the user owns both tracks. Added opt-in C1 shadow scoring with
+  startup checks for the frozen joint-step-v1 manifest, candidate binary,
+  and pinned C3 hashes. The scorer runs through the existing bounded queues.
+- Fresh supported chat uses the augmented route. Non-chat requests, stale
+  telemetry, missing reservation history, unsupported steps, and unavailable
+  candidate scores use C3. Feature events show the observed score and route.
+  Shadow outcomes have no effect on WAF responses. The two independent
+  workload evidence gates remain missing.
+- All 20 focused tests passed, including in-process ASGI shadow routing,
+  score-failure fallback, timestamp parity, and scoring queue regressions.
+  The exact frozen model startup has not yet been exercised on Ubuntu
+  with the new observer.
+
+### 2026-12-03 — prepare the Ubuntu observe integration run
+
+- Prepared an isolated checkout from the frozen `d5c695d` candidate for a
+  short benign C1 run. The launcher uses its own loopback Redis instance and
+  alternate API and mock ports, loads both pinned artifacts and attaches the
+  existing real sensor. C4 qualification stays disabled.
+- The [report checker](../scripts/check_shadow_smoke.py) compares recorded
+  shadow decisions with the loaded model and C3 and checks reservation
+  history parity after the first full archived window. The run is G4
+  preparation. The five required held-out workload runs remain missing.
+- Verified the bundle extraction locally and exercised the report checker
+  with passing and mismatched fixture decisions. The VM reached SSH
+  authentication and still needs the owner's interactive login.
+
+### 2026-12-03 — Ubuntu observe integration smoke passed
+
+- The owner ran the benign smoke at observe revision
+  `edc6b9c510165f3d161739eed32e0a9b21cf3a41`, based on frozen checkpoint
+  `d5c695d`. The exact joint-step-v1 and pinned C3 artifacts loaded, the
+  real eBPF sensor became ready, and the isolated C1 run completed.
+- All **150** measured benign requests succeeded. The report counts **85**
+  joint-step-v1 chat scores and **65** non-chat C3 scores, with zero decision
+  mismatches. All **15** comparable reservation histories matched the offline
+  calculation. The benign traffic exercised zero chat-context fallbacks.
+- Enforcement was disabled and zero ban records were archived. Raw evidence
+  and the original report remain in the VM checkout's
+  `eval/runs/g4-observe/g4-observe-ZwDsPvHR/`. The
+  [archived summary](../eval/results/joint-step-v1-ubuntu-observe-smoke.json)
+  reproduces the owner-supplied terminal output. This closes the observe
+  smoke. The independent workload gates and formal G4 remain open.
+
+### 2026-12-03 — prepare Member B's review branch
+
+- Collected the detector changes, tests, protocols, journal, and archived
+  results for review. Added a portable benign Ubuntu observe launcher and
+  copied the read-only offline checker into the repository. The
+  [handoff](FINAL_HANDOFF.md#member-b-verification) records how to run them.
+- The review tests passed all 55 cases. The offline routing fixtures
+  matched C3 on all six rows. Bash syntax and Git whitespace checks passed.
+- The frozen model binary and raw VM captures remain in the original VM
+  checkout. The handoff includes the verified manifest and derived reports.

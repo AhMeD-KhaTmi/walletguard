@@ -51,6 +51,28 @@ def test_v2d_binding_requires_v2d_splits_and_separate_roots(tmp_path):
         evaluate.preflight(tmp_path / "wrong", artifact, report, campaign="v2d")
 
 
+def test_joint_manifest_binds_the_new_scorer_and_independent_groups():
+    campaign = evaluate.JOINT_CAMPAIGN
+    _, artifact, splits, tests, report = evaluate.campaign_paths(campaign)
+    manifest = model_manifest()
+    manifest.update(
+        campaign=f"augmented-{campaign}",
+        runs={role: [{"run_id": run_id} for run_id, _, _ in entries]
+              for role, entries in splits.items()},
+        estimator={"transform": evaluate.TRANSFORM, "features": list(evaluate.MODEL_FEATURES)},
+        scorer_source_sha256=evaluate.sha256_file(evaluate.ROOT / evaluate.JOINT_SCORER_PATH),
+    )
+    evaluate.validate_model_manifest(manifest, campaign)
+    assert len(tests) == 9 and all(test[0].startswith("augjoint1-test-") for test in tests)
+    assert {test[1] for test in tests}.isdisjoint(
+        seed for groups in splits.values() for _, seed, _ in groups)
+    assert artifact.name == "model_conditional_joint_v1.joblib"
+    assert report.name == "conditional-joint-v1-independent.json"
+    manifest["scorer_source_sha256"] = "changed"
+    with pytest.raises(evaluate.V2EvaluationError, match="joint scorer or model inputs"):
+        evaluate.validate_model_manifest(manifest, campaign)
+
+
 def test_test_run_requires_exact_new_identity_and_pace():
     expected = evaluate.TESTS[-1]
     run_id, seed, workload, journey, pace = expected

@@ -18,6 +18,7 @@ from waf.bans import BanStore
 from waf.buckets import TokenBucket, SpendLedger
 from common.pricing import cost_microusd, reserve_microusd
 from waf.features import FEATURE_VERSION, FeatureStore
+from waf.reservation_history import ReservationHistory
 
 QUERY_INT = TypeAdapter(int)  # Match FastAPI's accepted integer query forms.
 
@@ -76,6 +77,10 @@ class WAFMiddleware:
         # Redis pub/sub spans databases. Live demo bans must stay in the application.
         self.bans = BanStore(state, shadow=self.cfg.mode == "observe", publish=not live_chat)
         self.features = FeatureStore(state)
+        self.reservation_history = (
+            ReservationHistory(self.cfg.max_events, int(time.time() * 1000))
+            if self.cfg.observe_reservation_history else None
+        )
         state.waf = self
 
     async def __call__(self, scope, receive, send):
@@ -122,12 +127,21 @@ class WAFMiddleware:
                 scoring_ms = (time.perf_counter()-before)*1000
         composed = self.state.qualification.compose(extracted, score) if self.state.qualification is not None and score is not None else None
         if cfg.mode == "observe":
-            await self.state.log(cfg.features_stream, {
+            observed_ms = int(time.time() * 1000)
+            if path == "/chat" and self.reservation_history is not None:
+                prior = self.reservation_history.observe(ip, observed_ms, extracted["task_token_budget"])
+                extracted["reservation_history_available"] = int(prior is not None)
+                if prior is not None:
+                    extracted["prior_requested_tokens_60s"] = prior
+            observation = {
                 **extracted, "run_id": cfg.run_id, "request_id": request_id,
-                "ts_ms": int(time.time()*1000), "ip": ip, "method": method,
+                "ts_ms": observed_ms, "ip": ip, "method": method,
                 "route": path, "feature_version": FEATURE_VERSION,
                 "body_truncated": int(oversize),
-            }, 500_000)
+            }
+            if self.state.shadow_detector is not None:
+                observation.update(await self.state.shadow_detector.observe(observation))
+            await self.state.log(cfg.features_stream, observation, 500_000)
         verdict = await self._decide(ip, user, method, path, parsed, oversize, score,
                                     query=scope.get('query_string',b''),request_id=request_id,composed=composed)
         decision_ms = int(time.time()*1000)

@@ -22,6 +22,7 @@ class State:
         self.dropped_timings = 0
         self.cache_evictions = 0
         self.scorer = None
+        self.shadow_detector = None
         self.qualification = None
         self.sensor_reader = None
         if config.use_ebpf_signals:
@@ -44,6 +45,8 @@ class State:
         if self.scoring_queue is not None:
             await self.scoring_queue.close()
             self.scoring_queue = None
+        if self.shadow_detector is not None:
+            await self.shadow_detector.close()
 
     async def eval(self, *args):
         if self.config.c4_qualify and time.monotonic()<self.eval_retry_after:

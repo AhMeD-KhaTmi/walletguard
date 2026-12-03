@@ -672,6 +672,7 @@ stand. The kernel gate failed, so the frozen candidate stays inactive,
 ordinary C4 stays disabled, and G4/G5 remain blocked. Preserve all opened
 evidence. A new model experiment would require a prospective declaration,
 explicit owner approval and fresh data; there is no automatic replacement.
+See the [proposed joint spending and transport experiment](JOINT_AUGMENTED_MODEL_PROTOCOL.md).
 
 ### Milestones after model qualification
 

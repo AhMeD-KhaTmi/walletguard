@@ -39,10 +39,18 @@
 
 ## In parallel — C4 kernel work
 
-- [ ] **A:** Deliver the app-scoped connect/execve sensor and Redis signals, plus expiring XDP enforcement or a documented generic/skb, tc/nftables/WAF fallback and its measured telemetry.
-- [ ] **Both — integrate here:** Once A's kernel code runs on the VM and publishes real [Redis schema v2](../contract/redis_schema.md) signals, connect it to B's app in observe mode to collect sensor data.
-- [ ] **B:** Train and evaluate the augmented model on separate runs with real sensor data. Enable C4 once the model and kernel are ready.
-- [ ] **Both:** Run IT‑1–IT‑6 together, then complete the matched C0–C4 benchmark and publish the combined results. [Integration tests](MASTER_PLAN.md#8-integration-acceptance-tests)
+- [x] **A:** Deliver the app-scoped sensor and expiring XDP consumer. [Kernel component handoff](https://github.com/AhMeD-KhaTmi/walletguard/blob/codex/member-a-kernel/docs/KERNEL_HANDOFF.md)
+- [x] **Both:** Collect real [Redis schema v2](../contract/redis_schema.md) telemetry in observe mode. [Sensor-backed evidence](CONDITIONAL_V5_RESULTS.md)
+- [x] **B:** Freeze and independently evaluate v2d. The matched kernel comparison produced zero flag changes, so the candidate remains inactive. [Decision](MEMBER_B_POST_V5_MODEL_PROTOCOL.md#final-v2d-qualification-decision)
+- [x] **Both:** Run the new joint detector's Ubuntu dry run. The focused suite passed 57 tests and all ten benign preflights completed. [Journal](PROJECT_JOURNAL.md#2026-12-02--ubuntu-preflight-passed)
+- [x] **Both:** Approve the [new joint detector declaration](JOINT_AUGMENTED_MODEL_PROTOCOL.md), validate all ten benign fitting and calibration runs, and freeze the candidate. [Journal](PROJECT_JOURNAL.md#2026-12-02--joint-v1-fit-and-freeze-completed-on-ubuntu)
+- [x] **Both:** Commit the frozen candidate and manifest before independent capture. [Journal](PROJECT_JOURNAL.md#2026-12-02--joint-v1-artifact-checkpoint-and-diagnostics-prepared)
+- [x] **Both:** Run six independent benign tests and both matched kernel arms for joint-v1. The kernel attribution gate passed and the benign gate failed. [Journal](PROJECT_JOURNAL.md#2026-12-03--joint-v1-kernel-attribution-passed-and-benign-gate-failed)
+- [x] **Both:** Calibrate and freeze joint-step-v1, then pass the fresh benign and kernel attribution checks. [Journal](PROJECT_JOURNAL.md#2026-12-03--joint-step-v1-passed-benign-and-kernel-checks)
+- [x] **Both:** Archive and verify the joint-step-v1 freeze manifest and diagnostic reports. [Journal](PROJECT_JOURNAL.md#2026-12-03--joint-step-v1-reports-verified-and-retained)
+- [ ] **Both:** Complete the independent spending-abuse and C3 fallback checks on the frozen joint-step-v1 candidate.
+- [ ] **Both:** Retain IT‑1–IT‑6 evidence for the qualified stack and actual enforcement mode before enabling ordinary C4. [Integration tests](MASTER_PLAN.md#8-integration-acceptance-tests)
+- [ ] **Both:** Complete and publish the fresh matched C0–C4 results with manifests and raw evidence. [Evaluation protocol](MASTER_PLAN.md#7-evaluation-specification)
 
 ## Finish
 
