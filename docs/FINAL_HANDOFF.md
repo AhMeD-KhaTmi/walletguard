@@ -84,6 +84,30 @@ The launcher uses a dedicated loopback Redis instance and alternate lab API
 and mock ports. It writes new evidence under `eval/runs/` and runs only the
 benign fixed journey in C1 observe mode.
 
+#### Transfer the frozen artifacts and raw runs
+
+Run [the VM export script](../scripts/export_vm_handoff.sh) as the owner of
+the original VM checkouts. It checks both frozen files against their
+published digests. It exports the joint-v1 and joint-step-v1 calibration and
+diagnostic runs, the Ubuntu observe run, both model artifacts, and a Git
+bundle that retains the actual freeze and observe checkpoints. It prints
+the archive and SHA-256 sidecar paths. Share both files privately with
+Member B because the GitHub source repository is public.
+
+On the receiving PC, check the archive's SHA-256 against the sidecar and
+extract it into a fresh clone of the review branch. The archive keeps the
+repository-relative layout for `ml/artifacts/` and `eval/runs/`. Import
+the VM commit history alongside the review branch when the offline checker
+needs the original capture revision:
+
+```bash
+git fetch ./provenance/walletguard-vm.bundle HEAD:refs/heads/vm/g4-evidence
+git cat-file -t d5c695d2691caf670f64263c52283805b11afd7e
+```
+
+The expected second output is `commit`. Keep the review branch checked out
+to use the verification code above.
+
 ### G4 evidence still to recover
 
 The readiness decision names `SENSOR_INTEGRATION_RESULTS.md`,
